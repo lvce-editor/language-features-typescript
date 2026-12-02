@@ -29,6 +29,7 @@ import {
   type SourceFile,
 } from 'typescript7/ast'
 import {
+  CompletionItemKind,
   fileNameToDocumentURI,
   SymbolFlags,
   TypeFormatFlags,
@@ -389,12 +390,21 @@ export const createFeatures = (
       .entries()
       .flatMap(([name, symbols]) => {
         if (name === 'default' || !name.toLowerCase().startsWith(prefix.toLowerCase())) return []
-        return symbols.map((symbol) => ({
-          completionSource: uriOf(declarations(symbol)[0].getSourceFile()),
-          kind: symbol.flags & SymbolFlags.Function ? 3 : 6,
-          name,
-          sortText: '16',
-        }))
+        return symbols.map((symbol) => {
+          const flags = resolveAlias(symbol).flags
+          const kind =
+            flags & SymbolFlags.Function
+              ? CompletionItemKind.Function
+              : flags & (SymbolFlags.Type | SymbolFlags.Namespace)
+                ? CompletionItemKind.Value
+                : CompletionItemKind.Variable
+          return {
+            completionSource: uriOf(declarations(symbol)[0].getSourceFile()),
+            kind,
+            name,
+            sortText: '16',
+          }
+        })
       })
       .toArray()
   }

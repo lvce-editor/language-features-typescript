@@ -8,6 +8,7 @@ import {
   type CompletionEntry,
 } from 'typescript7/sync'
 import { WasmTransport, type WasmReactorInstance } from 'typescript7/wasm'
+import { convertTs7CompletionItemKind } from '../ConvertTs7CompletionItemKind/ConvertTs7CompletionItemKind.ts'
 import { getDiagnosticSeverity } from '../GetDiagnosticSeverity/GetDiagnosticSeverity.ts'
 import { getPositionAt } from '../GetPositionAt/GetPositionAt.ts'
 import { createFeatures } from '../Ts7Features/Ts7Features.ts'
@@ -226,7 +227,7 @@ export const createSession = (
           detail: entry.detail,
           filterText: entry.filterText,
           flags: 0,
-          kind: entry.kind ?? 0,
+          kind: convertTs7CompletionItemKind(entry.kind),
           label: entry.name,
           snippet: entry.insertText ?? entry.name,
           sortText: entry.sortText,
