@@ -8,6 +8,16 @@ const registerCommand = jest.fn((command: { readonly id: string; readonly execut
   return { dispose }
 })
 const providerDispose = jest.fn()
+const fileProviderDispose = jest.fn()
+const registerFileReferenceProvider = jest.fn(
+  (_provider: {
+    readonly languageId: string
+    readonly provideFileReferences: (document: any) => Promise<unknown>
+  }) => ({
+    dispose: fileProviderDispose,
+  }),
+)
+const invokeWorker = jest.fn()
 const serverDispose = jest.fn()
 const registerLanguageServer = jest.fn((_options: unknown) => ({ dispose: serverDispose }))
 const registerProviders = jest.fn(() => [{ dispose: providerDispose }])
@@ -17,13 +27,17 @@ jest.unstable_mockModule('@lvce-editor/api', () => ({
   activate: activateApi,
   getPreference,
   registerCommand,
+  registerFileReferenceProvider,
   registerLanguageServer,
 }))
 jest.unstable_mockModule('../src/parts/RegisterProviders/RegisterProviders.ts', () => ({ registerProviders }))
 jest.unstable_mockModule('../src/parts/Providers/Providers.ts', () => ({ provider: {} }))
 jest.unstable_mockModule('../src/parts/DiskWatch/DiskWatch.ts', () => ({ stopAll: jest.fn() }))
 jest.unstable_mockModule('../src/parts/Rpc/Rpc.ts', () => ({ invoke: jest.fn() }))
-jest.unstable_mockModule('../src/parts/TypeScriptWorker/TypeScriptWorker.ts', () => ({ dispose: jest.fn() }))
+jest.unstable_mockModule('../src/parts/TypeScriptWorker/TypeScriptWorker.ts', () => ({
+  dispose: jest.fn(),
+  getInstance: async () => ({ invoke: invokeWorker }),
+}))
 jest.unstable_mockModule('../src/parts/WatchDiagnostics/WatchDiagnostics.ts', () => ({ dispose: jest.fn() }))
 jest.unstable_mockModule('../src/parts/ShowPerformanceTrace/ShowPerformanceTrace.ts', () => ({
   showPerformanceTrace: jest.fn(),
@@ -133,4 +147,25 @@ test('worker providers are registered while the backend preference is unresolved
     preference.resolve(false)
     await activating
   }
+})
+
+test('file reference lookup uses the worker even when symbol features use native TypeScript', async () => {
+  getPreference.mockResolvedValue(true)
+  const { activate } = await import('../src/parts/Activate/Activate.ts')
+  await activate()
+
+  expect(registerFileReferenceProvider.mock.calls.map(([provider]) => provider.languageId)).toEqual([
+    'javascript',
+    'javascriptreact',
+    'typescript',
+    'typescriptreact',
+  ])
+  expect(fileProviderDispose).not.toHaveBeenCalled()
+
+  const document = { uri: '/target.ts', languageId: 'typescript', text: '' }
+  invokeWorker.mockReturnValueOnce([{ uri: '/consumer.ts' }])
+  await expect(registerFileReferenceProvider.mock.calls[2][0].provideFileReferences(document)).resolves.toEqual([
+    { uri: '/consumer.ts' },
+  ])
+  expect(invokeWorker).toHaveBeenCalledWith('References.provideFileReferences', document)
 })

@@ -16,5 +16,5 @@
     "forceConsistentCasingInFileNames": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src", "fixtures"]
+  "include": ["src", "fixtures", "file-references/src"]
 }
