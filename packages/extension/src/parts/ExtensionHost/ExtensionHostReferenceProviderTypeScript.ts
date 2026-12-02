@@ -15,8 +15,3 @@ export const provideReferences2 = async (
   const worker = await TypeScriptWorker.getInstance()
   return worker.invoke('References.provideReferences2', { position, uri })
 }
-
-export const provideFileReferences = async (textDocument: any): Promise<any> => {
-  const worker = await TypeScriptWorker.getInstance()
-  return worker.invoke('References.provideFileReferences', textDocument)
-}

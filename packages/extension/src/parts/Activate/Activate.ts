@@ -2,6 +2,7 @@ import {
   activate as activateExtensionApi,
   getPreference,
   registerCommand,
+  registerFileReferenceProvider,
   registerLanguageServer,
 } from '@lvce-editor/api'
 import * as DiskWatch from '../DiskWatch/DiskWatch.ts'
@@ -52,7 +53,23 @@ export const activate = async (): Promise<void> => {
     }),
   ]
   const workerProviders = RegisterProviders.registerProviders(Object.values(Providers), requireWorkerBackend)
-  const nativeServers = ['javascript', 'javascriptreact', 'typescript', 'typescriptreact'].map((languageId) =>
+  const languageIds = ['javascript', 'javascriptreact', 'typescript', 'typescriptreact']
+  for (const languageId of languageIds) {
+    registerFileReferenceProvider({
+      id: `typescript.provideFileReferences.${languageId}`,
+      languageId,
+      async provideFileReferences(textDocument: {
+        readonly uri: string
+        readonly text: string
+        readonly languageId: string
+      }) {
+        await activation.promise
+        const worker = await TypeScriptWorker.getInstance()
+        return worker.invoke('References.provideFileReferences', textDocument)
+      },
+    })
+  }
+  const nativeServers = languageIds.map((languageId) =>
     registerLanguageServer({
       argv: ['--lsp', '--stdio'],
       id: `typescript.ts7.${languageId}`,

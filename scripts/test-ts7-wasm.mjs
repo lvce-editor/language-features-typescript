@@ -499,3 +499,32 @@ test('asynchronous TS7 snapshots resolve cross-file rename and refresh changed d
   files.set(`${base}/model.ts`, 'export const model = { title: "updated" };')
   assert.deepEqual(await run(async () => session.diagnostics(doc, [doc.uri])), [])
 })
+
+test('TS7 file references locate imports and re-exports of the target module', async (t) => {
+  const { base, document, files, session } = await setup(t)
+  const target = document(files.get(`${base}/model.ts`), 'model.ts')
+  const sources = {
+    'consumer.ts': '\nimport { model } from "./model.ts";\nconsole.log(model);',
+    'entry.ts': '\nexport { model } from "./model.js";',
+    'unrelated.ts': 'const model = 2;',
+  }
+  for (const [name, text] of Object.entries(sources)) {
+    files.set(`${base}/${name}`, text)
+  }
+
+  const references = session.feature(target, [target.uri], (features) => features.fileReferences())
+
+  assert.deepEqual(
+    references
+      .map((reference) => ({
+        uri: reference.uri,
+        line: reference.startRowIndex,
+        text: files.get(reference.uri).slice(reference.startOffset, reference.endOffset),
+      }))
+      .sort((a, b) => a.uri.localeCompare(b.uri)),
+    [
+      { uri: `${base}/consumer.ts`, line: 1, text: '"./model.ts"' },
+      { uri: `${base}/entry.ts`, line: 1, text: '"./model.js"' },
+    ],
+  )
+})
