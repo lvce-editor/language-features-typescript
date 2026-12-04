@@ -10,7 +10,7 @@
     "typescript.useTs7": {
       "type": "boolean",
       "default": false,
-      "description": "Use the application-bundled native TypeScript 7 language server instead of the bundled TypeScript 7 WebAssembly worker. Requires a native LVCE host. Reload the window after changing this setting."
+      "description": "Use the application-bundled native TypeScript 7 language server instead of the bundled TypeScript 7 WebAssembly worker. Requires a native LVCE host. Remote workspaces use the WebAssembly worker. Reload the window after changing this setting."
     }
   },
   "rpc": [

@@ -1,6 +1,7 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
 
 const getPreference = jest.fn<(key: string) => Promise<unknown>>()
+const getWorkspaceUri = jest.fn<() => Promise<string>>()
 const disposals: { readonly id: string; readonly dispose: ReturnType<typeof jest.fn> }[] = []
 const registerCommand = jest.fn((command: { readonly id: string; readonly execute: (...args: any[]) => unknown }) => {
   const dispose = jest.fn()
@@ -26,6 +27,7 @@ const activateApi = jest.fn<() => Promise<void>>()
 jest.unstable_mockModule('@lvce-editor/api', () => ({
   activate: activateApi,
   getPreference,
+  getWorkspaceUri,
   registerCommand,
   registerFileReferenceProvider,
   registerLanguageServer,
@@ -47,6 +49,7 @@ beforeEach(() => {
   jest.resetModules()
   jest.clearAllMocks()
   disposals.length = 0
+  getWorkspaceUri.mockResolvedValue('file:///workspace')
 })
 
 test.each([undefined, false, 'true'])('preserves worker providers when useTs7 is %p', async (value) => {
@@ -58,6 +61,18 @@ test.each([undefined, false, 'true'])('preserves worker providers when useTs7 is
   expect(registerCommand).toHaveBeenCalledTimes(3)
   expect(serverDispose).toHaveBeenCalledTimes(4)
 })
+
+test.each(['remote-ssh://user@host/workspace', 'remote-server://host/workspace'])(
+  'keeps the filesystem-aware worker when native mode is enabled in %s',
+  async (workspace) => {
+    getPreference.mockResolvedValue(true)
+    getWorkspaceUri.mockResolvedValue(workspace)
+    const { activate } = await import('../src/parts/Activate/Activate.ts')
+    await activate()
+    expect(providerDispose).not.toHaveBeenCalled()
+    expect(serverDispose).toHaveBeenCalledTimes(4)
+  },
+)
 
 test('native mode disposes worker registrations and retains four native document languages', async () => {
   getPreference.mockResolvedValue(true)
