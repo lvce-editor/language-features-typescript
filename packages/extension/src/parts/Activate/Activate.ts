@@ -1,6 +1,7 @@
 import {
   activate as activateExtensionApi,
   getPreference,
+  getWorkspaceUri,
   registerCommand,
   registerFileReferenceProvider,
   registerLanguageServer,
@@ -79,7 +80,11 @@ export const activate = async (): Promise<void> => {
   )
   try {
     await activateExtensionApi()
-    state.native = (await getPreference('typescript.useTs7')) === true
+    if ((await getPreference('typescript.useTs7')) === true) {
+      // The local native server cannot resolve imports from a remote filesystem.
+      const workspace = await getWorkspaceUri()
+      state.native = !workspace.startsWith('remote-ssh://') && !workspace.startsWith('remote-server://')
+    }
     if (state.native) {
       for (const registration of [...workerCommands, ...workerProviders]) registration.dispose()
     } else {
