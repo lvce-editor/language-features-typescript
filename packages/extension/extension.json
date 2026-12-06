@@ -6,6 +6,7 @@
   "browser": "dist/languageFeaturesTypeScriptMain.js",
   "isolated": true,
   "contentSecurityPolicy": ["default-src 'none'", "script-src 'self'", "connect-src 'self'"],
+  "permissions": ["terminal.execute"],
   "configuration": {
     "typescript.useTs7": {
       "type": "boolean",
@@ -64,7 +65,8 @@
     "onSignatureHelp:typescript",
     "onSignatureHelp:typescriptreact",
     "onTabCompletion:javascript",
-    "onTabCompletion:typescript"
+    "onTabCompletion:typescript",
+    "onCommand:typescript.installDependencies"
   ],
   "completionProviders": [
     {
@@ -110,6 +112,10 @@
     {
       "id": "typescript.getProjectCacheStatistics",
       "label": "TypeScript: Get Project Cache Statistics"
+    },
+    {
+      "id": "typescript.installDependencies",
+      "label": "TypeScript: Install Dependencies"
     }
   ],
   "languages": [

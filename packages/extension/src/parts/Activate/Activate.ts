@@ -7,6 +7,7 @@ import {
   registerLanguageServer,
 } from '@lvce-editor/api'
 import * as DiskWatch from '../DiskWatch/DiskWatch.ts'
+import * as InstallDependencies from '../InstallDependencies/InstallDependencies.ts'
 import * as Providers from '../Providers/Providers.ts'
 import * as RegisterProviders from '../RegisterProviders/RegisterProviders.ts'
 import * as Rpc from '../Rpc/Rpc.ts'
@@ -52,6 +53,8 @@ export const activate = async (): Promise<void> => {
       },
       id: 'typescript.getProjectCacheStatistics',
     }),
+    // Offered by worker diagnostics for missing packages.
+    registerCommand({ execute: InstallDependencies.installDependencies, id: InstallDependencies.commandId }),
   ]
   const workerProviders = RegisterProviders.registerProviders(Object.values(Providers), requireWorkerBackend)
   const languageIds = ['javascript', 'javascriptreact', 'typescript', 'typescriptreact']

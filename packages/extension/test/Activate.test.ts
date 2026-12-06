@@ -31,6 +31,8 @@ jest.unstable_mockModule('@lvce-editor/api', () => ({
   registerCommand,
   registerFileReferenceProvider,
   registerLanguageServer,
+  runInTerminal: jest.fn(),
+  stat: jest.fn(),
 }))
 jest.unstable_mockModule('../src/parts/RegisterProviders/RegisterProviders.ts', () => ({ registerProviders }))
 jest.unstable_mockModule('../src/parts/Providers/Providers.ts', () => ({ provider: {} }))
@@ -58,7 +60,7 @@ test.each([undefined, false, 'true'])('preserves worker providers when useTs7 is
   await activate()
   await activate()
   expect(registerProviders).toHaveBeenCalledTimes(1)
-  expect(registerCommand).toHaveBeenCalledTimes(3)
+  expect(registerCommand).toHaveBeenCalledTimes(4)
   expect(serverDispose).toHaveBeenCalledTimes(4)
 })
 
