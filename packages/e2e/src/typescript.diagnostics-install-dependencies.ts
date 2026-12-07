@@ -49,13 +49,22 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, S
   await Command.executeExtensionCommand('typescript.installDependencies', root)
 
   // assert
+  // npm can start slowly on macOS runners; wait for the installed package before checking the exit status.
+  const installedPackage = `${root}/node_modules/left-pad/package.json`
+  const deadline = Date.now() + 25_000
+  while (true) {
+    try {
+      await Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.readFile', installedPackage)
+      break
+    } catch (error) {
+      if (Date.now() > deadline) {
+        throw error
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+  }
   const terminal = Locator('.Terminal')
   await expect(terminal).toContainText('Process exited with code 0')
-  await Command.execute(
-    'WebView.compatSharedProcessInvoke',
-    'FileSystemDisk.readFile',
-    `${root}/node_modules/left-pad/package.json`,
-  )
   // Refresh explicitly: this checks the installed package, not dependency watcher timing.
   await Command.execute('GetActiveEditor.updateAllDiagnostics')
   await expect(errors).toHaveCount(0)
