@@ -1,5 +1,6 @@
 import { createDiagnosticScheduler } from '../DiagnosticScheduler/DiagnosticScheduler.ts'
 import * as IgnoreDiagnostics from '../IgnoreDiagnostics/IgnoreDiagnostics.ts'
+import * as InstallDependencies from '../InstallDependencies/InstallDependencies.ts'
 import * as TypeScriptWorker from '../TypeScriptWorker/TypeScriptWorker.ts'
 import * as WatchDiagnostics from '../WatchDiagnostics/WatchDiagnostics.ts'
 
@@ -13,5 +14,6 @@ const scheduleDiagnostics = createDiagnosticScheduler(async (textDocument: any):
 
 export const provideDiagnostics = async (textDocument: any): Promise<readonly unknown[]> => {
   await WatchDiagnostics.ensure()
-  return scheduleDiagnostics(textDocument, WatchDiagnostics.getRevision())
+  const diagnostics = await scheduleDiagnostics(textDocument, WatchDiagnostics.getRevision())
+  return InstallDependencies.addInstallDependenciesActions(textDocument.uri, diagnostics)
 }
