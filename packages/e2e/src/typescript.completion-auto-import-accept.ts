@@ -2,9 +2,6 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.completion-auto-import-accept'
 
-// TODO enable once the editor ships a completion worker that applies additional edits
-export const skip = 1
-
 export const test: Test = async ({ Editor, expect, FileSystem, KeyBoard, Locator, Main, Workspace }) => {
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/completion-auto-import-accept')
