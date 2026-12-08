@@ -179,9 +179,20 @@ export const commandMap = {
   'CodeActions.getCodeActions': feature((features, offset: number) => features.quickFixes(offset)),
   'Comment.provide': () => ['/*', '*/'],
   'Completion.getCompletions': completion,
-  'Completion.resolveCompletion': (document: Document, offset: number, name: string, item: Record<string, unknown>) =>
+  'Completion.resolveCompletion': (
+    document: Document,
+    offset: number,
+    name: string,
+    item: Record<string, unknown>,
+    autoImport?: boolean,
+  ) =>
     request((backend, uris) =>
-      backend.feature(document, uris, (features) => features.resolveCompletion(offset, name, item), true),
+      backend.feature(
+        document,
+        uris,
+        (features) => features.resolveCompletion(offset, name, item, autoImport !== false),
+        true,
+      ),
     ),
   'Definition.getDefinition': feature((features, offset: number) => features.definition(offset)),
   'Diagnostic.getDiagnostics': diagnostics,

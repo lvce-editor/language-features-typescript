@@ -438,6 +438,27 @@ test('TS7 auto-import completion resolves the import it requires', async (t) => 
   assert.equal(resolve(imported, item).additionalEdits, undefined)
 })
 
+test('TS7 auto-import completion omits the import when completionAutoImport is disabled', async (t) => {
+  const { document, session } = await setup(t)
+  const doc = document('export const value = mod')
+  const item = session.completion(doc, doc.text.length, [doc.uri]).find((item) => item.label === 'model')
+  assert(item)
+  const resolve = (autoImport) =>
+    session.feature(
+      doc,
+      [doc.uri],
+      (features) => features.resolveCompletion(doc.text.length, 'model', item, autoImport),
+      true,
+    )
+  const disabled = resolve(false)
+  assert.equal(disabled.additionalEdits, undefined)
+  assert.equal(disabled.snippet, 'model')
+  assert(disabled.detail.includes('model'))
+  assert.deepEqual(resolve(true).additionalEdits, [
+    { endOffset: 0, inserted: 'import { model } from "./model.js";\n\n', startOffset: 0 },
+  ])
+})
+
 test('TS7 auto-import fixture offers its unreferenced exported function', async (t) => {
   const { base, document, files, session } = await setup(t, 'memfs:///fixture')
   files.clear()

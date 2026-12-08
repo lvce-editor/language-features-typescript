@@ -436,7 +436,12 @@ export const createFeatures = (
     // Ambiguous candidates belong in a user choice, never an arbitrary import.
     return matching.length === 1 ? matching[0] : undefined
   }
-  const resolveCompletion = (offset: number, requestedName: string, item: Record<string, unknown>) => {
+  const resolveCompletion = (
+    offset: number,
+    requestedName: string,
+    item: Record<string, unknown>,
+    autoImport = true,
+  ) => {
     const name = typeof item.completionName === 'string' ? item.completionName : requestedName
     const entry = project.languageService
       .getCompletionsAtPosition(source.fileName, offset, { includeSymbol: true })
@@ -447,14 +452,14 @@ export const createFeatures = (
     )
     const symbol = entry?.symbol ?? exported ?? autoImportSymbol(name, entry?.labelDetails?.description)
     if (!symbol) return item
-    // Completions for exports that are not in scope yet bring along their import.
+    // Completions for exports that are not in scope yet bring along their import when enabled.
     const inScope = checker.resolveName(
       name,
       SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace,
       { document: source.fileName, position: offset },
       false,
     )
-    const additionalEdits = inScope ? [] : actions.importEditsForSymbol(symbol)
+    const additionalEdits = autoImport && !inScope ? actions.importEditsForSymbol(symbol) : []
     const signature = checker.getTypeOfSymbol(symbol).getCallSignatures()[0]
     let snippet = typeof item.snippet === 'string' ? item.snippet : name
     if (signature && !source.text.slice(offset).trimStart().startsWith('(')) {
