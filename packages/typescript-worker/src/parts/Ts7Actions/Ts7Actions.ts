@@ -160,9 +160,18 @@ export const createActions = (project: Project, source: SourceFile) => {
     if (diagnostic.some((item) => [2739, 2741, 2345].includes(item.code))) actions.push(...missingProperties(offset))
     return actions
   }
+  const importEditsForSymbol = (symbol: CompilerSymbol) => {
+    try {
+      return editorEdits(languageService.getImportEditsForSymbols(source.fileName, [symbol]))
+    } catch {
+      // A completion must stay usable even when TypeScript cannot import its symbol.
+      return []
+    }
+  }
   return {
     addMissingImports: () => missingImports(),
     exportedSymbols,
+    importEditsForSymbol,
     organizeImports: () => editorEdits(importEdits()),
     quickFixes,
   }

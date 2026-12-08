@@ -48,6 +48,8 @@ const walk = (node: Node, visit: (node: Node) => void): void => {
   })
 }
 
+const withoutModuleExtension = (path: string): string => path.replace(/(\/index)?(\.d)?\.[cm]?[jt]sx?$/, '')
+
 const nameOf = (node: Node): Node => getNameOfDeclaration(node as Declaration) ?? node
 const isNameToken = (node: Node): boolean =>
   isIdentifier(node) ||
@@ -408,6 +410,32 @@ export const createFeatures = (
       })
       .toArray()
   }
+  const resolveModuleSpecifier = (specifier: string): string | undefined => {
+    if (!specifier.startsWith('./') && !specifier.startsWith('../')) return undefined
+    const parts = source.fileName.split('/').slice(0, -1)
+    for (const part of specifier.split('/')) {
+      if (part === '..') parts.pop()
+      else if (part !== '.') parts.push(part)
+    }
+    return parts.join('/')
+  }
+  // Native auto-import entries only describe the module that exports them.
+  const autoImportSymbol = (name: string, specifier: string | undefined) => {
+    if (!specifier) return undefined
+    const candidates = actions.exportedSymbols().get(name) ?? []
+    const target = resolveModuleSpecifier(specifier)
+    const matching =
+      target === undefined
+        ? candidates
+        : candidates.filter((symbol) =>
+            declarations(symbol).some(
+              (declaration) =>
+                withoutModuleExtension(declaration.getSourceFile().fileName) === withoutModuleExtension(target),
+            ),
+          )
+    // Ambiguous candidates belong in a user choice, never an arbitrary import.
+    return matching.length === 1 ? matching[0] : undefined
+  }
   const resolveCompletion = (offset: number, requestedName: string, item: Record<string, unknown>) => {
     const name = typeof item.completionName === 'string' ? item.completionName : requestedName
     const entry = project.languageService
@@ -417,8 +445,16 @@ export const createFeatures = (
     const exported = candidates.find((symbol) =>
       declarations(symbol).some((declaration) => uriOf(declaration.getSourceFile()) === item.completionSource),
     )
-    const symbol = entry?.symbol ?? exported
+    const symbol = entry?.symbol ?? exported ?? autoImportSymbol(name, entry?.labelDetails?.description)
     if (!symbol) return item
+    // Completions for exports that are not in scope yet bring along their import.
+    const inScope = checker.resolveName(
+      name,
+      SymbolFlags.Value | SymbolFlags.Type | SymbolFlags.Namespace,
+      { document: source.fileName, position: offset },
+      false,
+    )
+    const additionalEdits = inScope ? [] : actions.importEditsForSymbol(symbol)
     const signature = checker.getTypeOfSymbol(symbol).getCallSignatures()[0]
     let snippet = typeof item.snippet === 'string' ? item.snippet : name
     if (signature && !source.text.slice(offset).trimStart().startsWith('(')) {
@@ -434,7 +470,13 @@ export const createFeatures = (
       })
       snippet = `${name}(${required.map((parameter) => parameter.name).join(', ')})`
     }
-    return { ...item, detail: describe(symbol), documentation: symbol.getDocumentationComment(checker), snippet }
+    return {
+      ...item,
+      ...(additionalEdits.length > 0 && { additionalEdits }),
+      detail: describe(symbol),
+      documentation: symbol.getDocumentationComment(checker),
+      snippet,
+    }
   }
   return {
     fileReferences,
