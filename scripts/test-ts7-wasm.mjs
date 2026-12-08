@@ -388,6 +388,7 @@ test('TS7 completion discovers project exports and resolves local symbol documen
   )
   assert.equal(resolved.documentation, 'A local model.')
   assert(resolved.detail.includes('localModel'))
+  assert.equal(resolved.additionalEdits, undefined)
 })
 
 test('TS7 function completion retains required arguments and avoids duplicate call parentheses', async (t) => {
@@ -419,6 +420,22 @@ test('TS7 virtual completion discovers project exports and resolves local symbol
   )
   assert.equal(resolved.documentation, 'A local model.')
   assert(resolved.detail.includes('localModel'))
+})
+
+test('TS7 auto-import completion resolves the import it requires', async (t) => {
+  const { document, session } = await setup(t)
+  const doc = document('export const value = mod')
+  const item = session.completion(doc, doc.text.length, [doc.uri]).find((item) => item.label === 'model')
+  assert(item)
+  const resolve = (doc, item) =>
+    session.feature(doc, [doc.uri], (features) => features.resolveCompletion(doc.text.length, 'model', item), true)
+  const resolved = resolve(doc, item)
+  assert.equal(resolved.snippet, 'model')
+  assert.deepEqual(resolved.additionalEdits, [
+    { endOffset: 0, inserted: 'import { model } from "./model.js";\n\n', startOffset: 0 },
+  ])
+  const imported = document('import { model } from "./model.js";\n\nexport const value = mod')
+  assert.equal(resolve(imported, item).additionalEdits, undefined)
 })
 
 test('TS7 auto-import fixture offers its unreferenced exported function', async (t) => {
