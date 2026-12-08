@@ -12,6 +12,11 @@
       "type": "boolean",
       "default": false,
       "description": "Use the application-bundled native TypeScript 7 language server instead of the bundled TypeScript 7 WebAssembly worker. Requires a native LVCE host. Remote workspaces use the WebAssembly worker. Reload the window after changing this setting."
+    },
+    "typescript.completionAutoImport": {
+      "type": "boolean",
+      "default": true,
+      "description": "When accepting a completion for an export that is not imported yet, also add its import statement. Disable to insert only the completion text."
     }
   },
   "rpc": [
