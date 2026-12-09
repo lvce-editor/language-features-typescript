@@ -566,3 +566,164 @@ test('TS7 file references locate imports and re-exports of the target module', a
     ],
   )
 })
+
+const trackedSetup = async (t, tracked = () => true) => {
+  const base = 'file:///tracked'
+  const files = new Map([
+    [
+      `${base}/tsconfig.json`,
+      JSON.stringify({
+        compilerOptions: {
+          allowImportingTsExtensions: true,
+          module: 'esnext',
+          moduleResolution: 'bundler',
+          noEmit: true,
+          strict: true,
+          types: [],
+        },
+      }),
+    ],
+    [`${base}/model.ts`, '/** The model. */\nexport const model = 1;\n'],
+  ])
+  const reads = []
+  const directoryOf = (uri) => {
+    const prefix = uri.replace(/\/$/, '') + '/'
+    const entries = [...files.keys()].filter((path) => path.startsWith(prefix)).map((path) => path.slice(prefix.length))
+    if (!entries.length) return undefined
+    return {
+      directories: [...new Set(entries.filter((path) => path.includes('/')).map((path) => path.split('/')[0]))],
+      files: entries.filter((path) => !path.includes('/')),
+    }
+  }
+  const state = { changes: [], unknown: false }
+  const host = {
+    isTracked: (uri) => tracked(uri),
+    readChanges() {
+      if (state.unknown) {
+        state.unknown = false
+        state.changes = []
+        return {}
+      }
+      const uris = state.changes
+      state.changes = []
+      return { uris }
+    },
+    readDirectory(uri) {
+      reads.push(uri)
+      return directoryOf(uri)
+    },
+    readFile(uri) {
+      reads.push(uri)
+      return files.get(uri)
+    },
+  }
+  const session = createSession(await instantiateWasm(wasm), libraries, host)
+  t.after(() => session.close())
+  const write = (name, text) => {
+    const uri = `${base}/${name}`
+    if (text === undefined) files.delete(uri)
+    else files.set(uri, text)
+    state.changes.push(uri)
+  }
+  const measure = (fn) => {
+    reads.length = 0
+    const result = fn()
+    return { reads: reads.length, result }
+  }
+  const document = (text, name = 'main.ts') => ({ text, uri: `${base}/${name}` })
+  return { base, document, files, measure, session, state, write }
+}
+
+test('TS7 reuses tracked snapshots so repeated hovers avoid reloading the project', async (t) => {
+  const { base, document, files, measure, session } = await trackedSetup(t)
+  for (let index = 0; index < 200; index++)
+    files.set(`${base}/module${index}.ts`, `export const value${index} = ${index};`)
+  const text = 'import * as Model from "./model.ts";\nexport const items = [{ name: Model.model }];\n'
+  const doc = document(text)
+  const hover = (word, delta) =>
+    session.feature(doc, [doc.uri], (features) => features.hover(text.indexOf(word) + delta))
+  const cold = measure(() => hover('Model.model', 7))
+  assert.equal(cold.result.displayString, 'const model: 1')
+  assert.equal(cold.result.documentation, 'The model.')
+  assert(cold.reads > 200, `cold request read ${cold.reads} entries`)
+  const warm = measure(() => hover('Model.model', 7))
+  assert.equal(warm.result.displayString, 'const model: 1')
+  assert(warm.reads < 20, `warm request read ${warm.reads} entries`)
+  assert.equal(measure(() => hover('items', 1)).result.displayString, 'const items: { name: number; }[]')
+})
+
+test('TS7 reused snapshots observe changed, created, and deleted files reported by the host', async (t) => {
+  const { document, session, write } = await trackedSetup(t)
+  const text =
+    'import { model } from "./model.ts";\nimport { extra } from "./extra.ts";\nconst value: number = model;\nexport { extra, value };\n'
+  const doc = document(text)
+  const codes = () => session.diagnostics(doc, [doc.uri]).map((item) => item.code)
+  const hover = () => session.feature(doc, [doc.uri], (features) => features.hover(text.indexOf('model;') + 1))
+  assert.deepEqual(codes(), [2307])
+  write('extra.ts', 'export const extra = 1;')
+  assert.deepEqual(codes(), [])
+  write('model.ts', 'export const model = "changed";')
+  assert.equal(hover().displayString, 'const model: "changed"')
+  assert.deepEqual(codes(), [2322])
+  write('extra.ts', undefined)
+  assert.deepEqual(codes(), [2322, 2307].toSorted())
+})
+
+test('TS7 reused snapshots include files added to the configured project', async (t) => {
+  const { document, session, write } = await trackedSetup(t)
+  const text = 'export const value: number = globalValue;\n'
+  const doc = document(text)
+  const codes = () => session.diagnostics(doc, [doc.uri]).map((item) => item.code)
+  assert.deepEqual(codes(), [2304])
+  write('globals.d.ts', 'declare const globalValue: number;')
+  assert.deepEqual(codes(), [])
+})
+
+test('TS7 reused snapshots follow document overrides until their files change on disk', async (t) => {
+  const { base, document, files, measure, session, write } = await trackedSetup(t)
+  const main = 'import { model } from "./model.ts";\nexport const value = model;\n'
+  const doc = document(main)
+  const hover = (openUris) =>
+    session.feature(doc, openUris, (features) => features.hover(main.indexOf('model;'))).displayString
+  const model = (text) => document(text, 'model.ts')
+  files.set(`${base}/model.ts`, 'export const model = "saved";')
+  session.diagnostics(model('export const model = "saved";'), [doc.uri, model('').uri])
+  assert.equal(hover([doc.uri, model('').uri]), 'const model: "saved"')
+  session.diagnostics(model('export const model = "unsaved";'), [doc.uri, model('').uri])
+  assert.equal(hover([doc.uri, model('').uri]), 'const model: "unsaved"')
+  session.diagnostics(model('export const model = "saved";'), [doc.uri, model('').uri])
+  // Closing a tab whose contents match the disk keeps the project loaded.
+  const closed = measure(() => hover([doc.uri]))
+  assert.equal(closed.result, 'const model: "saved"')
+  assert(closed.reads < 20, `closing a saved tab read ${closed.reads} entries`)
+  // The open document keeps its contents until the editor closes it.
+  session.diagnostics(model('export const model = "saved";'), [doc.uri, model('').uri])
+  write('model.ts', 'export const model = "disk";')
+  assert.equal(hover([doc.uri, model('').uri]), 'const model: "saved"')
+  assert.equal(hover([doc.uri]), 'const model: "disk"')
+  // A closed file that changes later is not served from the earlier override.
+  session.diagnostics(model('export const model = "disk";'), [doc.uri, model('').uri])
+  assert.equal(hover([doc.uri]), 'const model: "disk"')
+  write('model.ts', 'export const model = "later";')
+  assert.equal(hover([doc.uri]), 'const model: "later"')
+})
+
+test('TS7 rebuilds snapshots after untracked reads or unknown host changes', async (t) => {
+  const untracked = await trackedSetup(t, (uri) => !uri.endsWith('/model.ts'))
+  const doc = untracked.document('import { model } from "./model.ts";\nexport const value = model;\n')
+  const hover = (setup) =>
+    setup.session.feature(doc, [doc.uri], (features) => features.hover(doc.text.indexOf('model;')))
+  untracked.measure(() => hover(untracked))
+  untracked.files.set(`${untracked.base}/model.ts`, 'export const model = "untracked";')
+  const rebuilt = untracked.measure(() => hover(untracked))
+  assert.equal(rebuilt.result.displayString, 'const model: "untracked"')
+
+  const unknown = await trackedSetup(t)
+  hover(unknown)
+  const warm = unknown.measure(() => hover(unknown))
+  unknown.files.set(`${unknown.base}/model.ts`, 'export const model = "unknown";')
+  unknown.state.unknown = true
+  const reset = unknown.measure(() => hover(unknown))
+  assert.equal(reset.result.displayString, 'const model: "unknown"')
+  assert(reset.reads > warm.reads, `unknown changes read ${reset.reads} entries, warm read ${warm.reads}`)
+})

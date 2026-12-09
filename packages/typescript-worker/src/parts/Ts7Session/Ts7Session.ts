@@ -6,6 +6,7 @@ import {
   fileNameToDocumentURI,
   type Diagnostic,
   type CompletionEntry,
+  type Snapshot,
 } from 'typescript7/sync'
 import { WasmTransport, type WasmReactorInstance } from 'typescript7/wasm'
 import { convertTs7CompletionItemKind } from '../ConvertTs7CompletionItemKind/ConvertTs7CompletionItemKind.ts'
@@ -18,7 +19,23 @@ export interface Document {
   readonly uri: string
 }
 
+export interface HostChanges {
+  /**
+  URIs changed since the previous call; omitted when the changes are unknown.
+  */
+  readonly uris?: readonly string[]
+}
+
 export interface Host {
+  /**
+  Whether readChanges reports changes to this host URI.
+  */
+  isTracked?(uri: string): boolean
+  /**
+  Reports changes since the previous call, or undefined when they are not
+  tracked. Snapshots are reused only while every host read is tracked.
+  */
+  readChanges?(): HostChanges | undefined
   readDirectory(uri: string): { files: string[]; directories: string[] } | undefined
   readFile(uri: string): string | undefined
 }
@@ -61,7 +78,11 @@ export const getHostUri = (path: string, documentUrl: URL): string | undefined =
   return uri
 }
 
-/** One compiler session; each request receives a fresh, immutable project snapshot. */
+/**
+One compiler session. Each request receives an immutable project snapshot.
+When the host tracks changes to every file it served, the next request derives
+its snapshot from the previous one, so unchanged projects are not reloaded.
+*/
 export const createSession = (
   instance: WasmReactorInstance,
   libraries: Record<string, string>,
@@ -70,6 +91,14 @@ export const createSession = (
 ) => {
   const libraryRoot = 'bundled:///libs/'
   let loadedFileCount = 0
+  // The retained snapshot and the host changes it has not yet received.
+  let base: Snapshot | undefined
+  let untrackedRead = false
+  const snapshotCounts = { derived: 0, rebuilt: 0, retained: 0 }
+  // Compiler paths of reported host changes, mapped to their host URIs.
+  const pendingChanges = new Map<string, string>()
+  const pinnedDocuments = new Set<string>()
+  const openedFiles = new Set<string>()
   const documents = new Map<string, string>()
   const savedDocuments = new Set<string>()
   const documentUris = new Map<string, string>()
@@ -78,10 +107,14 @@ export const createSession = (
   // on the next request, without relying on a watcher being available on the web.
   const files = new Map<string, string | undefined>()
   const directories = new Map<string, { files: string[]; directories: string[] } | undefined>()
+  const trackRead = (uri: string): void => {
+    if (!host.isTracked?.(uri)) untrackedRead = true
+  }
   const readFile = (path: string): string | undefined => {
     if (path.startsWith(libraryRoot)) return libraries[path.slice(libraryRoot.length)]
     if (!files.has(path)) {
       const uri = getHostUri(path, documentUrl)
+      if (uri) trackRead(uri)
       files.set(path, uri ? host.readFile(uri) : undefined)
     }
     return files.get(path)
@@ -92,6 +125,7 @@ export const createSession = (
     }
     if (!directories.has(path)) {
       const uri = getHostUri(path, documentUrl)
+      if (uri) trackRead(uri)
       directories.set(path, uri ? host.readDirectory(uri) : undefined)
     }
     return directories.get(path)
@@ -129,34 +163,97 @@ export const createSession = (
       directory = parent
     }
   }
-  const retireOverrides = (document: Document, openUris: readonly string[]) => {
+  const retireOverrides = (document: Document, openUris: readonly string[]): boolean => {
+    let retired = false
     for (const uri of documents.keys()) {
       // Preview tabs and older hosts can omit dirty documents from their tab
       // snapshot. Retire only overrides known to have reached the filesystem.
-      const savedAndClosed =
-        !openUris.includes(uri) &&
-        uri !== document.uri &&
-        (savedDocuments.has(uri) || host.readFile(uri) === documents.get(uri))
+      const closed = !openUris.includes(uri) && uri !== document.uri
+      if (!closed) pinnedDocuments.delete(uri)
+      const savedAndClosed = closed && (savedDocuments.has(uri) || host.readFile(uri) === documents.get(uri))
       const replacedAlias = uri !== document.uri && compilerPath(uri) === compilerPath(document.uri)
       if (!savedAndClosed && !replacedAlias) continue
+      // Derived snapshots keep serving every file a layer supplied. A closed
+      // override that matches the host stays until the host reports a change,
+      // so closing a tab does not reload the project.
+      if (
+        base &&
+        !replacedAlias &&
+        !pendingChanges.has(compilerPath(uri)) &&
+        (pinnedDocuments.has(uri) || host.readFile(uri) === documents.get(uri))
+      ) {
+        pinnedDocuments.add(uri)
+        continue
+      }
       documents.delete(uri)
       savedDocuments.delete(uri)
+      pinnedDocuments.delete(uri)
+      retired = true
     }
+    return retired
+  }
+  const dropBase = (): void => {
+    base?.dispose()
+    base = undefined
+    openedFiles.clear()
+    pendingChanges.clear()
+  }
+  // Classify by current host state: watcher event names differ across platforms.
+  const getFileNotifications = () => {
+    const changed: string[] = []
+    const created: string[] = []
+    const deleted: string[] = []
+    for (const [path, uri] of pendingChanges) {
+      if (host.readFile(uri) !== undefined) {
+        changed.push(path)
+        created.push(path)
+      } else if (host.readDirectory(uri) === undefined) {
+        deleted.push(path)
+      } else {
+        created.push(path)
+      }
+    }
+    return { changed, created, deleted }
+  }
+  const release = (snapshot: Snapshot, trusted: boolean): void => {
+    if (!trusted) {
+      snapshot.dispose()
+      dropBase()
+      return
+    }
+    base?.dispose()
+    base = snapshot
+    snapshotCounts.retained++
+  }
+  // Read changes before any file so later edits are reported to the next request.
+  const readHostChanges = (): boolean => {
+    const changes = host.readChanges?.()
+    if (changes?.uris) for (const uri of changes.uris) pendingChanges.set(compilerPath(uri), uri)
+    else dropBase()
+    return changes !== undefined
+  }
+  const updateBase = (params: Parameters<Snapshot['update']>[0], openPaths: ReadonlySet<string>): Snapshot => {
+    const closeFiles = [...openedFiles.difference(openPaths)]
+    const snapshot = (base as Snapshot).update({ ...params, closeFiles, fileNotifications: getFileNotifications() })
+    for (const path of closeFiles) openedFiles.delete(path)
+    return snapshot
   }
   const prepare = (document: Document, openUris: readonly string[], autoImports = false) => {
     if (typeof document.text !== 'string') throw new TypeError('TypeScript requests require the current document text')
     documentUrl = new URL(document.uri)
     files.clear()
     directories.clear()
-    retireOverrides(document, openUris)
+    const tracked = readHostChanges()
+    if (retireOverrides(document, openUris)) dropBase()
     if (documents.get(document.uri) !== document.text) savedDocuments.delete(document.uri)
     documents.set(document.uri, document.text)
     documentUris.clear()
     for (const uri of [...openUris, ...documents.keys()]) documentUris.set(compilerPath(uri), uri)
     documentUris.set(compilerPath(document.uri), document.uri)
     if (host.readFile(document.uri) === document.text) savedDocuments.add(document.uri)
+    untrackedRead = false
     const config = findProject(document.uri)
-    const snapshot = api.createSnapshot({
+    const params = {
       fileSystem: createFileSystemLayer(Array.from(documents, ([uri, text]) => [compilerPath(uri), text] as const)),
       openFiles: [compilerPath(document.uri)],
       ...(autoImports && { prepareAutoImports: compilerPath(document.uri) }),
@@ -166,7 +263,17 @@ export const createSession = (
         includeCompletionsForImportStatements: true,
         includeCompletionsForModuleExports: true,
       },
-    })
+    } as const
+    if (base) snapshotCounts.derived++
+    else snapshotCounts.rebuilt++
+    const snapshot = base
+      ? updateBase(params, new Set([...openUris, document.uri].map(compilerPath)))
+      : api.createSnapshot(params)
+    pendingChanges.clear()
+    openedFiles.add(compilerPath(document.uri))
+    // Retain only snapshots whose every host input reports later changes,
+    // including reads made while a feature runs.
+    const releaseSnapshot = () => release(snapshot, tracked && !untrackedRead)
     try {
       const path = compilerPath(document.uri)
       const configured = config ? snapshot.getConfiguredProject(config) : undefined
@@ -175,9 +282,9 @@ export const createSession = (
       const project = configured?.program.getSourceFile(path) ? configured : snapshot.getDefaultProjectForFile(path)
       if (!project) throw new Error(`TypeScript 7 could not load a project for ${document.uri}`)
       loadedFileCount = project.program.getSourceFileNames().length
-      return { project, snapshot }
+      return { project, release: releaseSnapshot }
     } catch (error) {
-      snapshot.dispose()
+      releaseSnapshot()
       throw error
     }
   }
@@ -185,6 +292,7 @@ export const createSession = (
     createFeatures(project, source, libraryUri, (path) => documentUris.get(path) ?? fileNameToDocumentURI(path))
   return {
     close() {
+      dropBase()
       api.close()
       documents.clear()
       savedDocuments.clear()
@@ -193,7 +301,7 @@ export const createSession = (
       directories.clear()
     },
     completion(document: Document, offset: number, openUris: readonly string[]) {
-      const { project, snapshot } = prepare(document, openUris, true)
+      const { project, release } = prepare(document, openUris, true)
       try {
         const result = project.languageService.getCompletionsAtPosition(compilerPath(document.uri), offset)
         const prefix = identifierPrefix(document.text, offset)
@@ -234,11 +342,11 @@ export const createSession = (
           source: 'ts',
         }))
       } finally {
-        snapshot.dispose()
+        release()
       }
     },
     diagnostics(document: Document, openUris: readonly string[]) {
-      const { project, snapshot } = prepare(document, openUris)
+      const { project, release } = prepare(document, openUris)
       try {
         const path = compilerPath(document.uri)
         const result = [
@@ -281,7 +389,7 @@ export const createSession = (
             }
           })
       } finally {
-        snapshot.dispose()
+        release()
       }
     },
     feature<T>(
@@ -290,19 +398,20 @@ export const createSession = (
       execute: (features: ReturnType<typeof createFeatures>) => T,
       autoImports = false,
     ): T {
-      const { project, snapshot } = prepare(document, openUris, autoImports)
+      const { project, release } = prepare(document, openUris, autoImports)
       try {
         const source = project.program.getSourceFile(compilerPath(document.uri))
         if (!source) throw new Error(`TypeScript 7 could not load ${document.uri}`)
         return execute(featuresFor(project, source))
       } finally {
-        snapshot.dispose()
+        release()
       }
     },
     statistics() {
       return {
         loadedFileCount,
         openDocumentCount: documents.size,
+        snapshots: { ...snapshotCounts },
         wasmMemoryBytes: (instance.exports as { memory: WebAssembly.Memory }).memory.buffer.byteLength,
       }
     },

@@ -55,7 +55,7 @@ which permits WebAssembly compilation. The current host rejects the narrower
   diagnostic scenarios plus the existing hover, navigation, reference, rename,
   implementation, selection, comment, brace, and source-action regressions, and new
   symbol/signature coverage. TS6 cache-internal tests remain separate because TS7
-  uses fresh snapshots.
+  tracks snapshot reuse with its own change journal.
 - After `npm run build` and `npm run build:static`, run
   `node scripts/test-ts7-static.mjs` to serve the actual Pages artifact without
   isolation headers and exercise completion, dependency types, imported unsaved
@@ -67,9 +67,20 @@ compression. CI and release builds create the extension archive normally.
 
 ## Current tradeoffs
 
-Each request gets a fresh immutable project snapshot. Filesystem results are cached
-within that request and rechecked on the next one, so correctness does not depend
-on filesystem watches. Incremental snapshot reuse is a later optimization.
+When the synchronous file client is used and the workspace watch is active, the
+worker keeps the previous project snapshot and derives the next one from it,
+passing journaled file changes as TS7 file notifications. Warm hovers on a
+1,300-file project drop from 16–25 seconds to under one second because the
+compiler no longer rereads the whole program on every request.
+
+The workspace watch excludes `node_modules` to stay within inotify limits.
+Dependency reads are instead validated by lockfile identity (`.package-lock.json`,
+`.modules.yaml`, `.yarn-state.yml`, `.yarn-integrity`) and by SHA-256 hashes of
+each dependency file the compiler read. A worker rebuilds the snapshot from
+scratch when the watch is unavailable or reset, the journal overflows, a
+dependency changes without lock state, a read falls outside tracked roots, or a
+retired document override would otherwise stay pinned in TS7's layered file
+system. The asynchronous file client still uses a fresh snapshot per request.
 
 Dirty overrides are retained when an older host's tab snapshot cannot establish
 that they were saved. Known saved overrides can retire when their tabs close.
@@ -95,8 +106,8 @@ failed HTTP requests and `crossOriginIsolated === false`.
 | Subsequent diagnostics |    74 ms |   276 ms |
 | Completion             |    37 ms |   357 ms |
 
-TS7 is slower on this fixture, particularly while editing. Fresh snapshots trade
-incremental reuse for straightforward filesystem consistency. These worker
+TS7 was slower on this fixture, particularly while editing. These numbers predate
+tracked snapshot reuse, when every request created a fresh snapshot. These worker
 measurements exclude editor rendering and browser startup and are not a
 large-project benchmark. Handler timing boundaries also differ slightly: the TS6
 instrumentation wraps its existing worker commands, while TS7 records the backend

@@ -32,6 +32,7 @@ const readDir = (uri: any): any => {
 export const commandMap = {
   'Completion.getCompletion': rpcInvoke,
   'DocumentLifecycle.getOpenUris': DocumentLifecycle.getOpenUris,
+  'FileCache.getChanges': DiskWatch.getChanges,
   'FileCache.getHandle': FileCacheApi.getHandle,
   'FileCache.getHashes': FileCacheApi.getHashes,
   'FileCache.getValidation': FileCacheApi.getValidation,

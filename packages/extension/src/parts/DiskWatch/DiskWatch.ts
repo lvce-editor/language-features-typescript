@@ -15,10 +15,18 @@ export interface WatchDescriptor {
   readonly roots: readonly string[]
 }
 
+interface Change {
+  readonly revision: number
+  readonly uri: string
+}
+
 interface Session {
   active: boolean
+  // Changes after journalStart that the consumer has not acknowledged.
+  readonly changes: Change[]
   eventCount: number
   readonly files: ReadonlySet<string>
+  journalStart: number
   lastEvent?: { readonly eventName: string; readonly uri: string }
   revision: number
   readonly roots: readonly string[]
@@ -28,6 +36,7 @@ interface Session {
 }
 
 const sessions = new Map<number, Session>()
+const maxJournalLength = 10_000
 const counters = { nextId: 0 }
 
 const normalizeDiskUri = (uri: string): string => {
@@ -62,15 +71,29 @@ export const stopAll = async (): Promise<void> => {
   await Promise.all(Array.from(sessions.keys(), stopWatching))
 }
 
-export const startWatching = async (): Promise<WatchDescriptor | null> => {
+export interface WatchOptions {
+  /**
+  Whether to watch dependency folders recursively. Without them, the watch
+  covers workspace sources and ancestor configuration files only, which keeps
+  large dependency trees from exhausting the system's file watch limit.
+  */
+  readonly dependencies?: boolean
+}
+
+export const startWatching = async (options: WatchOptions = {}): Promise<WatchDescriptor | null> => {
   const workspaceUri = await getWorkspaceUri()
   if (!workspaceUri.startsWith('file://')) return null
-  const { files, parents, roots } = getDiskWatchRoots(workspaceUri)
+  const dependencies = options.dependencies !== false
+  const planned = getDiskWatchRoots(workspaceUri)
+  const { files, parents } = planned
+  const roots = dependencies ? planned.roots : planned.roots.slice(0, 1)
   const id = ++counters.nextId
   const session: Session = {
     active: true,
+    changes: [],
     eventCount: 0,
     files: new Set(files.map(metadataKey)),
+    journalStart: 0,
     revision: 0,
     roots,
     starting: true,
@@ -86,10 +109,15 @@ export const startWatching = async (): Promise<WatchDescriptor | null> => {
       session.active = false
     } else if (session.files.has(metadataKey(event.uri)) || session.roots.some((root) => within(event.uri, root))) {
       session.revision++
+      session.changes.push({ revision: session.revision, uri: event.uri })
+      if (session.changes.length > maxJournalLength) {
+        session.journalStart = session.changes.shift()?.revision ?? session.revision
+      }
     }
   }
   try {
-    session.watchers.push(await createFileSystemWatcher({ exclude: ['.git'], roots }, handleEvent))
+    const exclude = dependencies ? ['.git'] : ['.git', 'node_modules']
+    session.watchers.push(await createFileSystemWatcher({ exclude, roots }, handleEvent))
     if (!session.active) throw new Error('TypeScript disk watch was cancelled')
     if (parents.length > 0) {
       const options = {
@@ -138,4 +166,39 @@ export const getWatchState = async (syncId: number, id: number): Promise<void> =
       revision: session.revision,
     }
   })
+}
+
+export interface WatchChanges {
+  readonly active: boolean
+  readonly revision: number
+  /**
+  Changed URIs after the requested revision; omitted when they are no longer known.
+  */
+  readonly uris?: readonly string[]
+}
+
+const isCurrent = async (id: number, session: Session): Promise<boolean> => {
+  if (session.active && session.workspaceUri === (await getWorkspaceUri())) return true
+  // A disconnected backend may leave disposal pending; callers must not wait for it.
+  void stopWatching(id).catch(() => {})
+  return false
+}
+
+export const readChanges = async (id: number, revision: number): Promise<WatchChanges> => {
+  const session = sessions.get(id)
+  if (!session) return { active: false, revision: 0 }
+  if (!(await isCurrent(id, session))) return { active: false, revision: session.revision }
+  if (revision < session.journalStart || revision > session.revision) {
+    return { active: true, revision: session.revision }
+  }
+  // Each watch has one consumer, so a request acknowledges all earlier changes.
+  const index = session.changes.findIndex((change) => change.revision > revision)
+  session.changes.splice(0, index === -1 ? session.changes.length : index)
+  session.journalStart = revision
+  const uris = [...new Set(session.changes.map((change) => change.uri))]
+  return { active: true, revision: session.revision, uris }
+}
+
+export const getChanges = async (syncId: number, id: number, revision: number): Promise<void> => {
+  await writeResult(syncId, () => readChanges(id, revision))
 }
