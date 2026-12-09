@@ -2,6 +2,7 @@ import { instantiateWasm } from 'typescript7/wasm'
 import { createSyncRpcClient } from '../CreateSyncRpcClient/CreateSyncRpcClient.ts'
 import { getOffset } from '../GetOffset/GetOffset.ts'
 import * as Rpc from '../Rpc/Rpc.ts'
+import { createChangeTracker, type WatchDescriptor } from '../Ts7ChangeTracker/Ts7ChangeTracker.ts'
 import { createSession, type Document, type Host, version } from '../Ts7Session/Ts7Session.ts'
 
 type Backend = ReturnType<typeof createSession>
@@ -14,6 +15,7 @@ const state = {
   pending: Promise.resolve() as Promise<unknown>,
   session: undefined as Backend | undefined,
   startupMs: 0,
+  tracker: undefined as ReturnType<typeof createChangeTracker> | undefined,
 }
 
 const readAsset = async (name: string) => {
@@ -46,16 +48,40 @@ const start = async (crossOriginIsolated: boolean) => {
     if (wasm.status === 'rejected') throw wasm.reason
     if (libraries.status === 'rejected') throw libraries.reason
     if (rpc.status === 'rejected') throw rpc.reason
+    const client = rpc.value
     const host: Host = {
-      readDirectory: (uri) => rpc.value.invokeSync('SyncApi.readDirectoryEntries', uri) ?? undefined,
-      readFile: (uri) => rpc.value.invokeSync('SyncApi.readFileOptional', uri) ?? undefined,
+      readDirectory: (uri) => client.invokeSync('SyncApi.readDirectoryEntries', uri) ?? undefined,
+      readFile: (uri) => {
+        const content = client.invokeSync('SyncApi.readFileOptional', uri) ?? undefined
+        if (typeof content === 'string') state.tracker?.recordFile(uri, content)
+        return content
+      },
     }
-    state.session = createSession(await instantiateWasm(wasm.value), libraries.value, host, (name) => {
+    // Replayed asynchronous reads are speculative, so their snapshots are never reused.
+    if (!client.runRequest) {
+      const tracker = createChangeTracker(
+        (method, ...params) => client.invokeSync(method, ...params),
+        // Dependencies are tracked by package manager state instead of recursive watches.
+        (): Promise<WatchDescriptor | null> => Rpc.invoke('FileCache.startWatching', { dependencies: false }),
+        (id) => Rpc.invoke('FileCache.stopWatching', id),
+      )
+      state.tracker = tracker
+      host.isTracked = (uri) => tracker.isTracked(uri)
+      host.readChanges = () => tracker.readChanges()
+    }
+    const [instance] = await Promise.all([instantiateWasm(wasm.value), state.tracker?.start()])
+    state.session = createSession(instance, libraries.value, host, (name) => {
       const url = new URL(`../../../.tmp/dist/typescript/${name}`, import.meta.url)
       return url.protocol === 'http:' || url.protocol === 'https:' ? `fetch://${url.host}${url.pathname}` : url.href
     })
     state.startupMs = performance.now() - started
   } catch (error) {
+    try {
+      await state.tracker?.dispose()
+    } catch {
+      // The extension also releases its watches when it deactivates.
+    }
+    state.tracker = undefined
     await state.client?.dispose?.()
     state.client = undefined
     state.initializing = undefined
@@ -85,9 +111,12 @@ const request = <T>(execute: (backend: Backend, uris: readonly string[]) => T) =
     const uris: readonly string[] = await Rpc.invoke('DocumentLifecycle.getOpenUris')
     const session = state.session
     const run = async () => execute(session, uris)
-    // Every TS7 operation creates and disposes its own immutable snapshot.
     // Replay only filesystem discovery when concurrent OPFS handles are unavailable.
-    return state.client?.runRequest ? state.client.runRequest(run, () => {}) : run()
+    try {
+      return await (state.client?.runRequest ? state.client.runRequest(run, () => {}) : run())
+    } finally {
+      await state.tracker?.flush()
+    }
   })()
   state.pending = settle(result)
   return result
@@ -143,6 +172,7 @@ const statistics = async () => {
     crossOriginIsolated: globalThis.crossOriginIsolated,
     diagnosticMs: [...state.diagnostics],
     startupMs: state.startupMs,
+    watchActive: state.tracker?.isActive() ?? false,
     ...state.session?.statistics(),
   }
 }
@@ -151,6 +181,13 @@ export const dispose = async () => {
   if (state.initializing) await settle(state.initializing)
   await state.pending
   state.session?.close()
+  const { tracker } = state
+  state.tracker = undefined
+  try {
+    await tracker?.dispose()
+  } catch {
+    // The extension also releases its watches when it deactivates.
+  }
   await state.client?.dispose?.()
   state.session = undefined
   state.initializing = undefined

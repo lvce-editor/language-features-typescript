@@ -160,3 +160,49 @@ test('escaped unreserved event paths match Windows short-name roots and parent m
   await Watch.getWatchState(1, descriptor.id)
   expect(state.result.revision).toBe(2)
 })
+
+test('disk watches report changed URIs once and mark overflowed journals as unknown', async () => {
+  const descriptor = await Watch.startWatching()
+  handlers[0]({ eventName: 'change', uri: 'file:///project/workspace/a.ts' })
+  handlers[0]({ eventName: 'change', uri: 'file:///project/workspace/a.ts' })
+  handlers[1]({ eventName: 'add', uri: 'file:///project/tsconfig.json' })
+  handlers[1]({ eventName: 'add', uri: 'file:///project/unrelated.txt' })
+  await Watch.getChanges(1, descriptor.id, descriptor.revision)
+  expect(state.result).toEqual({
+    active: true,
+    revision: 3,
+    uris: ['file:///project/workspace/a.ts', 'file:///project/tsconfig.json'],
+  })
+  await Watch.getChanges(1, descriptor.id, 3)
+  expect(state.result).toEqual({ active: true, revision: 3, uris: [] })
+  // A revision before the acknowledged journal cannot be answered precisely.
+  await Watch.getChanges(1, descriptor.id, 1)
+  expect(state.result).toEqual({ active: true, revision: 3 })
+  for (let index = 0; index < 10_001; index++) {
+    handlers[0]({ eventName: 'change', uri: `file:///project/workspace/${index}.ts` })
+  }
+  await Watch.getChanges(1, descriptor.id, 3)
+  expect(state.result).toEqual({ active: true, revision: 10_004 })
+  await Watch.getChanges(1, descriptor.id, 10_004)
+  expect(state.result).toEqual({ active: true, revision: 10_004, uris: [] })
+  state.workspaceUri = 'file:///other'
+  await Watch.getChanges(1, descriptor.id, 10_004)
+  expect(state.result).toEqual({ active: false, revision: 10_004 })
+  await Watch.getChanges(1, 12_345, 0)
+  expect(state.result).toEqual({ active: false, revision: 0 })
+})
+
+test('disk watches can leave dependency folders to package manager state', async () => {
+  const descriptor = await Watch.startWatching({ dependencies: false })
+  expect(descriptor).toMatchObject({ active: true, roots: ['file:///project/workspace/'] })
+  expect(create.mock.calls[0][0]).toEqual({ exclude: ['.git', 'node_modules'], roots: ['file:///project/workspace/'] })
+  expect(create.mock.calls[1][0]).toMatchObject({ recursive: false, roots: ['file:///project/', 'file:///'] })
+  handlers[0]({ eventName: 'change', uri: 'file:///project/workspace/src/a.ts' })
+  handlers[1]({ eventName: 'change', uri: 'file:///project/package.json' })
+  await Watch.getChanges(1, descriptor.id, 0)
+  expect(state.result).toEqual({
+    active: true,
+    revision: 2,
+    uris: ['file:///project/workspace/src/a.ts', 'file:///project/package.json'],
+  })
+})
