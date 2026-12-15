@@ -40,6 +40,7 @@ import type { DocumentSymbol } from '../DocumentSymbol/DocumentSymbol.ts'
 import { getOffset } from '../GetOffset/GetOffset.ts'
 import { getPositionAt } from '../GetPositionAt/GetPositionAt.ts'
 import { createActions } from '../Ts7Actions/Ts7Actions.ts'
+import { resolveReferencePath } from '../ResolveReferencePath/ResolveReferencePath.ts'
 
 const walk = (node: Node, visit: (node: Node) => void): void => {
   visit(node)
@@ -49,18 +50,6 @@ const walk = (node: Node, visit: (node: Node) => void): void => {
 }
 
 const withoutModuleExtension = (path: string): string => path.replace(/(\/index)?(\.d)?\.[cm]?[jt]sx?$/, '')
-
-// Resolves a `/// <reference path>` target relative to the directory of the referencing file.
-const resolveReferencePath = (referencingFileName: string, referencedPath: string): string => {
-  const segments = [...referencingFileName.split('/').slice(0, -1), ...referencedPath.split('/')]
-  const result: string[] = []
-  for (const segment of segments) {
-    if (segment === '.') continue
-    if (segment === '..' && result.length > 1 && result.at(-1) !== '..') result.pop()
-    else result.push(segment)
-  }
-  return result.join('/')
-}
 
 const nameOf = (node: Node): Node => getNameOfDeclaration(node as Declaration) ?? node
 const isNameToken = (node: Node): boolean =>
