@@ -50,6 +50,18 @@ const walk = (node: Node, visit: (node: Node) => void): void => {
 
 const withoutModuleExtension = (path: string): string => path.replace(/(\/index)?(\.d)?\.[cm]?[jt]sx?$/, '')
 
+// Resolves a `/// <reference path>` target relative to the directory of the referencing file.
+const resolveReferencePath = (referencingFileName: string, referencedPath: string): string => {
+  const segments = [...referencingFileName.split('/').slice(0, -1), ...referencedPath.split('/')]
+  const result: string[] = []
+  for (const segment of segments) {
+    if (segment === '.') continue
+    if (segment === '..' && result.length > 1 && result.at(-1) !== '..') result.pop()
+    else result.push(segment)
+  }
+  return result.join('/')
+}
+
 const nameOf = (node: Node): Node => getNameOfDeclaration(node as Declaration) ?? node
 const isNameToken = (node: Node): boolean =>
   isIdentifier(node) ||
@@ -79,10 +91,7 @@ export const createFeatures = (
     file.fileName.startsWith('bundled:///libs/')
       ? libraryUri(file.fileName.slice('bundled:///libs/'.length))
       : documentUri(file.fileName)
-  const location = (node: Node) => {
-    const file = node.getSourceFile()
-    const startOffset = node.getStart(file)
-    const endOffset = node.end
+  const rangeLocation = (file: SourceFile, startOffset: number, endOffset: number) => {
     const start = getPositionAt(file.text, startOffset)
     const end = getPositionAt(file.text, endOffset)
     return {
@@ -94,6 +103,10 @@ export const createFeatures = (
       startRowIndex: start.rowIndex,
       uri: uriOf(file),
     }
+  }
+  const location = (node: Node) => {
+    const file = node.getSourceFile()
+    return rangeLocation(file, node.getStart(file), node.end)
   }
   const declarations = (symbol: CompilerSymbol | undefined) =>
     (symbol?.declarations ?? []).flatMap((handle) => {
@@ -368,7 +381,7 @@ export const createFeatures = (
     program.getSourceFileNames().flatMap((name) => {
       const file = program.getSourceFile(name)
       if (!file) return []
-      return file.imports
+      const imports = file.imports
         .filter(isStringLiteralLikeNode)
         .filter(
           (specifier) =>
@@ -376,6 +389,19 @@ export const createFeatures = (
             source.fileName,
         )
         .map(location)
+      // `/// <reference path="...">` directives, e.g. `@types/node/index.d.ts` pulling in `path.d.ts`.
+      const pathReferences = file.referencedFiles
+        .filter((reference) => resolveReferencePath(file.fileName, reference.fileName) === source.fileName)
+        .map((reference) => rangeLocation(file, reference.pos, reference.end))
+      // `/// <reference types="...">` directives that resolve to the target file.
+      const typeReferences = file.typeReferenceDirectives
+        .filter(
+          (reference) =>
+            program.getResolvedTypeReferenceDirectiveFromTypeReferenceDirective(reference, file.fileName)
+              ?.resolvedFileName === source.fileName,
+        )
+        .map((reference) => rangeLocation(file, reference.pos, reference.end))
+      return [...imports, ...pathReferences, ...typeReferences]
     })
   const exportCompletions = (offset: number, prefix: string) => {
     const token = tokenAt(offset)
