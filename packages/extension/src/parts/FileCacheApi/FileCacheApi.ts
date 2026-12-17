@@ -36,11 +36,7 @@ export const getHashes = async (id: number, uris: readonly string[]): Promise<vo
   await writeResult(id, () => getIdentities(uris))
 }
 
-export const getValidation = async (
-  id: number,
-  directories: readonly string[],
-  missing: readonly string[],
-): Promise<void> => {
+export const getValidation = async (id: number, directories: readonly string[], missing: readonly string[]): Promise<void> => {
   await writeResult(id, async () => {
     const entries: string[][] = Array.from({ length: directories.length })
     const available: boolean[] = Array.from({ length: missing.length })

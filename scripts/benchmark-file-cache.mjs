@@ -75,10 +75,7 @@ const output = await build({
   format: 'esm',
   write: false,
 })
-const worker = output.outputFiles[0].text.replaceAll(
-  '"__TYPE_SCRIPT_LIB_MANIFEST__"',
-  JSON.stringify(JSON.stringify(manifest)),
-)
+const worker = output.outputFiles[0].text.replaceAll('"__TYPE_SCRIPT_LIB_MANIFEST__"', JSON.stringify(JSON.stringify(manifest)))
 let counters
 const identities = new Map()
 const resetCounters = () => {
@@ -129,7 +126,12 @@ const server = createServer(async (request, response) => {
         const available = await Promise.all(
           missing.map(async (uri) => {
             const path = pathFor(uri)
-            return path ? await stat(path).then(() => true, () => false) : false
+            return path
+              ? await stat(path).then(
+                  () => true,
+                  () => false,
+                )
+              : false
           }),
         )
         value = { available, entries }
@@ -241,13 +243,7 @@ try {
   assert.equal(corrupt.counters.sourceReads, 1)
   const recovered = await run('cache')
   assert.equal(recovered.counters.sourceReads, 0)
-  console.log(
-    JSON.stringify(
-      { runs, concurrency: { holder, concurrent, afterTermination }, corruption: { corrupt, recovered } },
-      null,
-      2,
-    ),
-  )
+  console.log(JSON.stringify({ runs, concurrency: { holder, concurrent, afterTermination }, corruption: { corrupt, recovered } }, null, 2))
 } finally {
   await browser?.close()
   server.close()

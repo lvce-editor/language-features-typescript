@@ -48,10 +48,7 @@ test('getSignatureHelp2 returns signature and active parameter from the language
     expect(result?.activeSignature).toBe(0)
     expect(result?.signatures).toHaveLength(1)
     expect(result?.signatures[0].label).toBe('greet(name: string, count: number): void')
-    expect(result?.signatures[0].parameters.map((parameter) => parameter.label)).toEqual([
-      'name: string',
-      'count: number',
-    ])
+    expect(result?.signatures[0].parameters.map((parameter) => parameter.label)).toEqual(['name: string', 'count: number'])
   } finally {
     Object.defineProperty(globalThis, 'XMLHttpRequest', {
       configurable: true,

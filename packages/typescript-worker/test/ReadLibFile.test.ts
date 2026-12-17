@@ -3,7 +3,7 @@ import { afterEach, expect, jest, test } from '@jest/globals'
 const getLibFileUrl = jest.fn((uri: string) => (uri.endsWith('.d.ts') ? `https://example.test/${uri.split('/').at(-1)}` : ''))
 const getTextSync = jest.fn((_uri: string) => 'fallback text')
 const close = jest.fn()
-const read = jest.fn((_cache: unknown, _uri: string) => 'cached text' as string | undefined)
+const read = jest.fn((_cache: unknown, _uri: string) => 'cached text')
 const initializeCache = jest.fn(async () => ({ close, read }))
 
 jest.unstable_mockModule('../src/parts/GetLibFileUrl/GetLibFileUrl.ts', () => ({ getLibFileUrl }))

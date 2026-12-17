@@ -4,19 +4,7 @@ export const name = 'typescript.completion-refreshes-diagnostics'
 
 // cspell:ignore BoxGeome
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  expect,
-  FileSystem,
-  KeyBoard,
-  Locator,
-  Main,
-  Panel,
-  Problems,
-  Settings,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard, Locator, Main, Panel, Problems, Settings, Workspace }) => {
   const workspaceUrl = `${await FileSystem.getTmpDir()}/completion-refreshes-diagnostics-keyboard`
   await FileSystem.mkdir(workspaceUrl)
   await FileSystem.writeFile(

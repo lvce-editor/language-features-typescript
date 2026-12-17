@@ -18,9 +18,7 @@ const invoke = jest.fn<(...args: unknown[]) => Promise<string[]>>(async () => ['
 const launch = jest.fn(async () => ({ invoke }))
 
 beforeEach(() => {
-  IgnoreDiagnostics.state.getPreference = async () => [
-    { configHash, configUri: 'memfs:///demo/tsconfig.json', hash: textHash, uri },
-  ]
+  IgnoreDiagnostics.state.getPreference = async () => [{ configHash, configUri: 'memfs:///demo/tsconfig.json', hash: textHash, uri }]
   IgnoreDiagnostics.state.readFile = async () => config
   TypeScriptWorker.state.rpcPromise = undefined
   TypeScriptWorker.state.launchTypeScriptWorker = launch
@@ -61,13 +59,10 @@ test('unavailable configuration evidence resumes checking', async () => {
   expect(await provideDiagnostics({ text, uri })).toEqual(['result'])
 })
 
-test.each([undefined, [], {}, [{ hash: textHash, uri }]])(
-  'missing or invalid preferences resume checking',
-  async (preference) => {
-    IgnoreDiagnostics.state.getPreference = async () => preference
-    expect(await provideDiagnostics({ text, uri })).toEqual(['result'])
-  },
-)
+test.each([undefined, [], {}, [{ hash: textHash, uri }]])('missing or invalid preferences resume checking', async (preference) => {
+  IgnoreDiagnostics.state.getPreference = async () => preference
+  expect(await provideDiagnostics({ text, uri })).toEqual(['result'])
+})
 
 test('completion for verified content still starts the worker', async () => {
   const document = { languageId: 'typescript', text, uri, version: 1 }

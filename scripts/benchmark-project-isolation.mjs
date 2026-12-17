@@ -98,10 +98,7 @@ const output = await build({
   format: 'esm',
   write: false,
 })
-const worker = output.outputFiles[0].text.replaceAll(
-  '"__TYPE_SCRIPT_LIB_MANIFEST__"',
-  JSON.stringify(JSON.stringify(manifest)),
-)
+const worker = output.outputFiles[0].text.replaceAll('"__TYPE_SCRIPT_LIB_MANIFEST__"', JSON.stringify(JSON.stringify(manifest)))
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost')
@@ -117,16 +114,9 @@ const server = createServer(async (request, response) => {
       const uri = typeof args[0] === 'string' ? args[0].replace(/^file:\/\//, '').replace(/\/$/, '') : args[0]
       let value
       if (method === 'SyncApi.readFileSync' || method === 'FileSystem.readFile') value = files.get(uri)
-      else if (method === 'SyncApi.exists')
-        value = files.has(uri) || [...files.keys()].some((key) => key.startsWith(uri + '/'))
+      else if (method === 'SyncApi.exists') value = files.has(uri) || [...files.keys()].some((key) => key.startsWith(uri + '/'))
       else if (method === 'SyncApi.readDirSync')
-        value = [
-          ...new Set(
-            [...files.keys()]
-              .filter((key) => key.startsWith(uri + '/'))
-              .map((key) => key.slice(uri.length + 1).split('/')[0]),
-          ),
-        ]
+        value = [...new Set([...files.keys()].filter((key) => key.startsWith(uri + '/')).map((key) => key.slice(uri.length + 1).split('/')[0]))]
       else throw Error('Unexpected method ' + method)
       response.end(JSON.stringify({ value }))
       return
@@ -154,8 +144,7 @@ try {
     `const {app,BrowserWindow}=require('electron'); app.whenReady().then(()=>new BrowserWindow({show:false,webPreferences:{sandbox:true}}).loadURL(process.argv.find(value=>value.startsWith('http://'))));`,
   )
   const profile = { ...process.env }
-  for (const name of ['CONFIG', 'DATA', 'CACHE', 'STATE'])
-    profile[`XDG_${name}_HOME`] = join(temporary, name.toLowerCase())
+  for (const name of ['CONFIG', 'DATA', 'CACHE', 'STATE']) profile[`XDG_${name}_HOME`] = join(temporary, name.toLowerCase())
   app = await _electron.launch({
     executablePath: process.env.ELECTRON_PATH,
     args: [main, `http://127.0.0.1:${server.address().port}/`, `--user-data-dir=${join(temporary, 'chromium')}`],

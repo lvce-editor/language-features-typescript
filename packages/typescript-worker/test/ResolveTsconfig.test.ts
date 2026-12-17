@@ -51,14 +51,7 @@ test('resolveTsconfig should parse valid tsconfig', () => {
     return uri.endsWith('.ts') || uri.endsWith('.json')
   }
 
-  const result = resolveTsconfig(
-    '/project/tsconfig.json',
-    mockTsconfig,
-    mockReadFile,
-    mockReadDir,
-    mockFileExists,
-    TypeScript,
-  )
+  const result = resolveTsconfig('/project/tsconfig.json', mockTsconfig, mockReadFile, mockReadDir, mockFileExists, TypeScript)
 
   expect(result).toBeDefined()
   expect(result.options).toBeDefined()
@@ -103,14 +96,7 @@ test('resolveTsconfig should handle include patterns', () => {
     return uri.endsWith('.ts')
   }
 
-  const result = resolveTsconfig(
-    '/project/tsconfig.json',
-    mockTsconfig,
-    mockReadFile,
-    mockReadDir,
-    mockFileExists,
-    TypeScript,
-  )
+  const result = resolveTsconfig('/project/tsconfig.json', mockTsconfig, mockReadFile, mockReadDir, mockFileExists, TypeScript)
 
   expect(result).toBeDefined()
   expect(result.options).toBeDefined()
@@ -148,14 +134,7 @@ test('resolveTsconfig does not invent a rootDir constraint', () => {
     return uri.endsWith('.ts')
   }
 
-  const result = resolveTsconfig(
-    '/project/tsconfig.json',
-    mockTsconfig,
-    mockReadFile,
-    mockReadDir,
-    mockFileExists,
-    TypeScript,
-  )
+  const result = resolveTsconfig('/project/tsconfig.json', mockTsconfig, mockReadFile, mockReadDir, mockFileExists, TypeScript)
 
   expect(result).toBeDefined()
   expect(result.options.rootDir).toBeUndefined()
@@ -189,14 +168,7 @@ test('resolveTsconfig should handle missing include property', () => {
     return uri.endsWith('.ts')
   }
 
-  const result = resolveTsconfig(
-    '/project/tsconfig.json',
-    mockTsconfig,
-    mockReadFile,
-    mockReadDir,
-    mockFileExists,
-    TypeScript,
-  )
+  const result = resolveTsconfig('/project/tsconfig.json', mockTsconfig, mockReadFile, mockReadDir, mockFileExists, TypeScript)
 
   expect(result).toBeDefined()
   expect(result.options).toBeDefined()
@@ -223,14 +195,7 @@ test('resolveTsconfig reports invalid compiler options', () => {
     return false
   }
 
-  const result = resolveTsconfig(
-    '/project/tsconfig.json',
-    mockTsconfig,
-    mockReadFile,
-    mockReadDir,
-    mockFileExists,
-    TypeScript,
-  )
+  const result = resolveTsconfig('/project/tsconfig.json', mockTsconfig, mockReadFile, mockReadDir, mockFileExists, TypeScript)
 
   expect(result).toBeDefined()
   expect(result.options).toBeDefined()
@@ -354,14 +319,7 @@ test('resolveTsconfig should handle complex tsconfig with multiple options', () 
     return uri.endsWith('.ts')
   }
 
-  const result = resolveTsconfig(
-    '/project/tsconfig.json',
-    mockTsconfig,
-    mockReadFile,
-    mockReadDir,
-    mockFileExists,
-    TypeScript,
-  )
+  const result = resolveTsconfig('/project/tsconfig.json', mockTsconfig, mockReadFile, mockReadDir, mockFileExists, TypeScript)
 
   expect(result).toBeDefined()
   expect(result.options).toBeDefined()

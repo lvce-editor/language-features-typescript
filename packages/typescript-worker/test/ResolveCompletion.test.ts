@@ -26,9 +26,7 @@ test('resolveCompletion', async () => {
   const offset = 0
   const name = ''
   const completionItem = {}
-  expect(
-    await ResolveCompletion.resolveCompletion(typeScriptRpc, Position, textDocument, offset, name, completionItem),
-  ).toEqual({})
+  expect(await ResolveCompletion.resolveCompletion(typeScriptRpc, Position, textDocument, offset, name, completionItem)).toEqual({})
 })
 
 test('resolveCompletion - no item', async () => {
@@ -51,9 +49,7 @@ test('resolveCompletion - no item', async () => {
   const offset = 0
   const name = ''
   const completionItem = undefined
-  expect(
-    await ResolveCompletion.resolveCompletion(typeScriptRpc, Position, textDocument, offset, name, completionItem),
-  ).toBeUndefined()
+  expect(await ResolveCompletion.resolveCompletion(typeScriptRpc, Position, textDocument, offset, name, completionItem)).toBeUndefined()
 })
 
 test('resolveCompletion uses the original TypeScript name, source, and data', async () => {

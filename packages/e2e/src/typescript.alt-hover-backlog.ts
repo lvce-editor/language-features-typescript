@@ -11,9 +11,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
     JSON.stringify({ compilerOptions: { allowJs: true, checkJs: true, lib: ['esnext'], types: [] } }),
   )
   await Promise.all(
-    Array.from({ length: 100 }, (_, index) =>
-      FileSystem.writeFile(`${root}/module${index}.js`, `export const value${index} = ${index};`),
-    ),
+    Array.from({ length: 100 }, (_, index) => FileSystem.writeFile(`${root}/module${index}.js`, `export const value${index} = ${index};`)),
   )
   await FileSystem.writeFile(uri, text)
   await Settings.update({ 'editor.diagnostics': false })
@@ -34,20 +32,13 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const initial = await trace()
   await Main.openUri(uri)
   const start = Date.now()
-  await Promise.all(
-    Array.from({ length: 30 }, (_, index) => Command.execute('Editor.handleMouseMove', 0, index % 2 ? 0 : 25, true)),
-  )
+  await Promise.all(Array.from({ length: 30 }, (_, index) => Command.execute('Editor.handleMouseMove', 0, index % 2 ? 0 : 25, true)))
   const definitionLink = Locator('.Token.EditorGoToDefinitionLink')
   await expect(definitionLink).toHaveText('first')
   if (Date.now() - start >= 10_000) throw new Error('Alt-hover burst stalled for ten seconds')
   const warm = await trace()
   if (warm.languageService.cache !== 'reused') throw new Error('Warm Alt-hover recreated its project')
-  for (const method of [
-    'SyncApi.readDirSync',
-    'SyncApi.getDirectoriesSync',
-    'SyncApi.readFileSync',
-    'FileCache.getHashes',
-  ]) {
+  for (const method of ['SyncApi.readDirSync', 'SyncApi.getDirectoriesSync', 'SyncApi.readFileSync', 'FileCache.getHashes']) {
     if ((warm.fileCache.transport?.[method] || 0) !== (initial.fileCache.transport?.[method] || 0)) {
       throw new Error(`Warm Alt-hover probed ${method}: ${JSON.stringify({ initial, warm })}`)
     }

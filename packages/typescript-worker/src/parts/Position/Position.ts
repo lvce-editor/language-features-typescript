@@ -15,10 +15,10 @@ export const getOffset = (textDocument, position) => {
 }
 
 /**
- *
- * @param {import('typescript/lib/protocol').Location} tsPosition
- * @returns
- */
+
+@param {import('typescript/lib/protocol').Location} tsPosition
+@returns
+*/
 export const getRowIndex = (tsPosition) => {
   return tsPosition.line - 1
 }

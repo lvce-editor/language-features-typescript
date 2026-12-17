@@ -1,5 +1,5 @@
-import { afterEach, expect, jest, test } from '@jest/globals'
 import type { FileSystemWatchHandler } from '@lvce-editor/api'
+import { afterEach, expect, jest, test } from '@jest/globals'
 
 const workspace = 'remote-ssh://simon@host/project'
 const disposeWatcher = jest.fn(async () => {})
@@ -27,10 +27,7 @@ test('refreshes SSH diagnostics when imported source files appear', async () => 
   const revision = WatchDiagnostics.getRevision()
   await WatchDiagnostics.ensure()
 
-  expect(createFileSystemWatcher).toHaveBeenCalledWith(
-    { exclude: ['.git', '.cache'], roots: [workspace] },
-    expect.any(Function),
-  )
+  expect(createFileSystemWatcher).toHaveBeenCalledWith({ exclude: ['.git', '.cache'], roots: [workspace] }, expect.any(Function))
   const [, handle] = createFileSystemWatcher.mock.calls[0]
   await handle({ eventName: 'create', uri: `${workspace}/packages/cli/notes.md` })
   await jest.runAllTimersAsync()

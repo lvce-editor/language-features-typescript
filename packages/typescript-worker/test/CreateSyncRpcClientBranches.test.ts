@@ -7,9 +7,7 @@ const result = { value: 42 }
 const parsedError = { message: 'remote error' }
 const readJsonFromHandle = jest.fn((_handle: unknown, _size: number) => result as unknown)
 const invoke = jest.fn(async (..._args: unknown[]) => undefined)
-const waitForSyncRpcResult = jest.fn(
-  (_handle: unknown, _maxDelay: number, _buffer: Uint8Array | undefined) => resultType,
-)
+const waitForSyncRpcResult = jest.fn((_handle: unknown, _maxDelay: number, _buffer: Uint8Array | undefined) => resultType)
 
 const supportsConcurrentFileHandles = jest.fn(async () => true)
 
@@ -66,18 +64,17 @@ const setupClient = async () => {
   const textFile = createHandle()
   const handles: Record<string, ReturnType<typeof createHandle>> = {
     'draft.txt': draft,
-    'result.txt': resultFile,
     'error.txt': errorFile,
     'file-content-7.txt': textFile,
+    'result.txt': resultFile,
   }
   Object.defineProperty(globalThis, 'navigator', {
     configurable: true,
     value: {
       storage: {
         getDirectory: async () => ({
+          getFileHandle: async (name: string) => handles[name.endsWith('-text.txt') ? 'file-content-7.txt' : name.slice(name.lastIndexOf('-') + 1)],
           removeEntry,
-          getFileHandle: async (name: string) =>
-            handles[name.endsWith('-text.txt') ? 'file-content-7.txt' : name.slice(name.lastIndexOf('-') + 1)],
         }),
       },
     },

@@ -39,11 +39,7 @@ const isPackageSpecifier = (specifier: string): boolean => {
 }
 
 const isMissingPackageDiagnostic = (diagnostic: Diagnostic): boolean => {
-  if (
-    typeof diagnostic.code !== 'number' ||
-    !missingModuleCodes.has(diagnostic.code) ||
-    typeof diagnostic.message !== 'string'
-  ) {
+  if (typeof diagnostic.code !== 'number' || !missingModuleCodes.has(diagnostic.code) || typeof diagnostic.message !== 'string') {
     return false
   }
   const match = moduleSpecifierRegex.exec(diagnostic.message)
@@ -86,10 +82,7 @@ const getInstallDependenciesAction = async (uri: string): Promise<InstallDepende
   }
 }
 
-export const addInstallDependenciesActions = async <T extends Diagnostic>(
-  uri: string,
-  diagnostics: readonly T[],
-): Promise<readonly T[]> => {
+export const addInstallDependenciesActions = async <T extends Diagnostic>(uri: string, diagnostics: readonly T[]): Promise<readonly T[]> => {
   if (!Array.isArray(diagnostics) || !diagnostics.some(isMissingPackageDiagnostic)) {
     return diagnostics
   }
@@ -97,9 +90,7 @@ export const addInstallDependenciesActions = async <T extends Diagnostic>(
   if (!action) {
     return diagnostics
   }
-  return diagnostics.map((diagnostic) =>
-    isMissingPackageDiagnostic(diagnostic) ? { ...diagnostic, actions: [action] } : diagnostic,
-  )
+  return diagnostics.map((diagnostic) => (isMissingPackageDiagnostic(diagnostic) ? { ...diagnostic, actions: [action] } : diagnostic))
 }
 
 const toPath = (uri: string): string => {

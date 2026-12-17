@@ -2,17 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.rename-cross-file'
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  EditorRename,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  Settings,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, EditorRename, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
   const groups = Locator('.EditorGroup')
   const importerGroup = groups.nth(0)
   const exporterGroup = groups.nth(1)
@@ -24,7 +14,7 @@ export const test: Test = async ({
   await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': true })
   await Main.openUri(`${workspaceUrl}/src/aboutWorkerMain.ts`)
-  await Command.execute('Main.splitRight')
+  await Main.splitRight()
   await expect(groups).toHaveCount(2)
   await Main.openUri(`${workspaceUrl}/src/parts/Main/Main.ts`)
   await Main.selectTab(0, 0)

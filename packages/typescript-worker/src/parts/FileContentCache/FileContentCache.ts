@@ -23,7 +23,9 @@ const encoder = new TextEncoder()
 const decoder = new TextDecoder('utf-8', { fatal: true })
 const isHash = (hash: string): boolean => /^[a-f0-9]{64}$/.test(hash)
 
-/** One exclusively owned file; bounded journal entries contain length, SHA256 and UTF-8 bytes. */
+/**
+One exclusively owned file; bounded journal entries contain length, SHA256 and UTF-8 bytes.
+*/
 export const createFileContentCache = (handle: SyncHandle): FileContentCache => {
   const entries = new Map<string, { offset: number; size: number }>()
   let end = 0

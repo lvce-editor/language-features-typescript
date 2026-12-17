@@ -210,7 +210,7 @@ test('getFiles should include explicit file patterns and skip excluded or duplic
     throw new Error(`unexpected directory ${uri}`)
   }
 
-  expect([...getFiles('/project', ['entry.ts', 'src/**/*.ts'], readDir)].sort()).toEqual([
+  expect(getFiles('/project', ['entry.ts', 'src/**/*.ts'], readDir).toSorted()).toEqual([
     '/project/entry.ts',
     '/project/src/entry.ts',
     '/project/src/nested/other.d.ts',

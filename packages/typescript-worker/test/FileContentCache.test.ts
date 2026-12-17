@@ -129,7 +129,7 @@ test.each(['getSize', 'truncate', 'read'] as const)('storage %s errors disable t
 
 test.each([1, 2, 3])('short write at publication step %s never exposes a partial entry', async (step) => {
   const { handle, state } = file()
-  const {write} = handle
+  const { write } = handle
   let writes = 0
   handle.write = (bytes, options) => (++writes === step ? 0 : write(bytes, options))
   const cache = createFileContentCache(handle)

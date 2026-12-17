@@ -9,16 +9,12 @@ import { createSession, getHostUri, version } from '../packages/typescript-worke
 
 const libRoot = new URL('../node_modules/@typescript/typescript-wasip1-wasm/lib/', import.meta.url)
 const names = JSON.parse(await readFile(new URL('libFiles.json', libRoot), 'utf8'))
-const libraries = Object.fromEntries(
-  await Promise.all(names.map(async (name) => [name, await readFile(new URL(name, libRoot), 'utf8')])),
-)
+const libraries = Object.fromEntries(await Promise.all(names.map(async (name) => [name, await readFile(new URL(name, libRoot), 'utf8')])))
 const wasm = await WebAssembly.compile(await readFile(new URL('tsc.wasm', libRoot)))
 
 test('the bundled host, compiler artifact, and reported compiler version match exactly', async () => {
   const host = JSON.parse(await readFile(new URL('../node_modules/typescript7/package.json', import.meta.url), 'utf8'))
-  const artifact = JSON.parse(
-    await readFile(new URL('../node_modules/@typescript/typescript-wasip1-wasm/package.json', import.meta.url), 'utf8'),
-  )
+  const artifact = JSON.parse(await readFile(new URL('../node_modules/@typescript/typescript-wasip1-wasm/package.json', import.meta.url), 'utf8'))
   assert.equal(host.version, version)
   assert.equal(artifact.version, version)
 })
@@ -44,9 +40,7 @@ const setup = async (t, base = 'file:///workspace', validateUri = () => {}, asyn
     readDirectory(uri) {
       validateUri(uri)
       const prefix = uri.replace(/\/$/, '') + '/'
-      const entries = [...files.keys()]
-        .filter((path) => path.startsWith(prefix))
-        .map((path) => path.slice(prefix.length))
+      const entries = [...files.keys()].filter((path) => path.startsWith(prefix)).map((path) => path.slice(prefix.length))
       if (!entries.length) return undefined
       return {
         directories: [...new Set(entries.filter((path) => path.includes('/')).map((path) => path.split('/')[0]))],
@@ -58,10 +52,7 @@ const setup = async (t, base = 'file:///workspace', validateUri = () => {}, asyn
     const result = method === 'FileSystem.readFile' ? host.readFile(uri) : host.readDirectory(uri)
     if (result === undefined) throw new Error(`ENOENT: ${uri}`)
     if (method === 'FileSystem.readFile') return result
-    return [
-      ...result.directories.map((name) => ({ name, type: 3 })),
-      ...result.files.map((name) => ({ name, type: 1 })),
-    ]
+    return [...result.directories.map((name) => ({ name, type: 3 })), ...result.files.map((name) => ({ name, type: 1 }))]
   })
   const snapshotHost = {
     readFile: (uri) => client.invokeSync('SyncApi.readFileOptional', uri) ?? undefined,
@@ -71,8 +62,7 @@ const setup = async (t, base = 'file:///workspace', validateUri = () => {}, asyn
   const run = (fn) => client.runRequest(fn, () => {})
   t.after(() => session.close())
   const document = (text, name = 'main.ts') => ({ text, uri: `${base}/${name}` })
-  const complete = (text) =>
-    session.completion(document(text), text.length, [`${base}/main.ts`, `${base}/model.ts`]).map((item) => item.label)
+  const complete = (text) => session.completion(document(text), text.length, [`${base}/main.ts`, `${base}/model.ts`]).map((item) => item.label)
   const diagnostics = (text) => session.diagnostics(document(text), [`${base}/main.ts`, `${base}/model.ts`])
   return { base, complete, diagnostics, document, files, session, run }
 }
@@ -81,15 +71,8 @@ test('official WASM resolves imported source and npm declarations for completion
   const { complete, diagnostics } = await setup(t)
   assert(complete('import { model } from "./model.js"; model.').includes('title'))
   assert(complete('import { dependency } from "example"; dependency.').includes('packageValue'))
-  assert.equal(
-    diagnostics('import { dependency } from "example"; const x: string = dependency.packageValue;').length,
-    0,
-  )
-  assert(
-    diagnostics('import { model } from "./model.js"; const x: string = model.count;').some(
-      (item) => item.code === 2322,
-    ),
-  )
+  assert.equal(diagnostics('import { dependency } from "example"; const x: string = dependency.packageValue;').length, 0)
+  assert(diagnostics('import { model } from "./model.js"; const x: string = model.count;').some((item) => item.code === 2322))
 })
 
 test('TS7 completion uses editor kinds for DOM type aliases and value symbols', async (t) => {
@@ -110,11 +93,7 @@ test('unsaved imported edits survive preview tab replacement and saved overrides
   assert(complete('import { model } from "./model.js"; model.').includes('changed'))
   assert(!complete('import { model } from "./model.js"; model.').includes('title'))
   assert(diagnostics('import { model } from "./model.js"; model.title;').some((item) => item.code === 2339))
-  assert(
-    session
-      .diagnostics(document('import { model } from "./model.js"; model.title;'), [document('').uri])
-      .some((item) => item.code === 2339),
-  )
+  assert(session.diagnostics(document('import { model } from "./model.js"; model.title;'), [document('').uri]).some((item) => item.code === 2339))
   files.set(`${base}/model.ts`, 'export const model = { changed: true };')
   session.diagnostics(document('import { model } from "./model.js"; model.changed;'), [document('').uri])
   files.set(`${base}/model.ts`, 'export const model = { title: "hello", count: 1 };')
@@ -153,17 +132,10 @@ test('virtual filesystem URIs preserve project and dependency resolution', async
 
 test('diagnostic chains and unnecessary-code warnings retain their editor metadata', async (t) => {
   const { base, diagnostics, files } = await setup(t)
-  files.set(
-    `${base}/tsconfig.json`,
-    JSON.stringify({ compilerOptions: { strict: true, types: [], noUnusedLocals: true } }),
-  )
+  files.set(`${base}/tsconfig.json`, JSON.stringify({ compilerOptions: { strict: true, types: [], noUnusedLocals: true } }))
   const result = diagnostics('export {}; type A = { foo: string }; const obj = { foo: 1 }; const a: A = obj;')
   const error = result.find((item) => item.code === 2322)
-  assert(
-    error.message.includes(
-      "\n  Types of property 'foo' are incompatible.\n    Type 'number' is not assignable to type 'string'.",
-    ),
-  )
+  assert(error.message.includes("\n  Types of property 'foo' are incompatible.\n    Type 'number' is not assignable to type 'string'."))
   const unused = result.find((item) => item.code === 6133)
   assert.equal(unused.type, 'warning')
   assert.deepEqual(unused.tags, [1])
@@ -223,10 +195,7 @@ test('hoisted package-name completion works for a file excluded by its nearest c
 test('equally ranked import paths have a stable name order', async (t) => {
   const { base, document, files, session } = await setup(t, 'memfs:///fixture')
   files.clear()
-  files.set(
-    base + '/tsconfig.json',
-    JSON.stringify({ compilerOptions: { lib: ['esnext'], types: [] }, include: ['add.ts', 'test.ts'] }),
-  )
+  files.set(base + '/tsconfig.json', JSON.stringify({ compilerOptions: { lib: ['esnext'], types: [] }, include: ['add.ts', 'test.ts'] }))
   files.set(base + '/add.ts', 'export const add = (a, b) => a + b')
   const text = "import { add } from './'"
   files.set(base + '/test.ts', text)
@@ -294,18 +263,14 @@ test('TS7 semantic references and rename include unsaved cross-file uses without
 
 test('TS7 import actions preserve used bindings and side effects and add unambiguous exports', async (t) => {
   const { document, session } = await setup(t)
-  const text =
-    'import unused from "unused";\nimport { model, missing } from "./model.js";\nimport "./side-effect.js";\nconsole.log(model);\n'
+  const text = 'import unused from "unused";\nimport { model, missing } from "./model.js";\nimport "./side-effect.js";\nconsole.log(model);\n'
   const doc = document(text)
   const edits = session.feature(doc, [doc.uri], (features) => features.organizeImports())
   const apply = (text, edits) =>
     edits
       .toSorted((a, b) => b.startOffset - a.startOffset)
       .reduce((text, edit) => text.slice(0, edit.startOffset) + edit.inserted + text.slice(edit.endOffset), text)
-  assert.equal(
-    apply(text, edits),
-    'import { model } from "./model.js";\nimport "./side-effect.js";\nconsole.log(model);\n',
-  )
+  assert.equal(apply(text, edits), 'import { model } from "./model.js";\nimport "./side-effect.js";\nconsole.log(model);\n')
   const missing = document('export const value = model.title;')
   const added = session.feature(missing, [missing.uri], (features) => features.addMissingImports())
   assert(apply(missing.text, added).includes('import { model } from "./model.js";'))
@@ -315,9 +280,7 @@ test('TS7 quick fixes preserve spelling, unused-import, and missing-property act
   const { document, session } = await setup(t)
   const run = (text, offset) => session.feature(document(text), [], (features) => features.quickFixes(offset))
   assert(run('globalThis.AbortSignal.abrot()', 28).some((action) => action.name === "Change spelling to 'abort'"))
-  assert(
-    run('import unused from "unused";\nexport {};', 10).some((action) => action.name === "Remove import from 'unused'"),
-  )
+  assert(run('import unused from "unused";\nexport {};', 10).some((action) => action.name === "Remove import from 'unused'"))
   const text = 'interface Item { data: string; type: string }\nconst items: Item[] = [{}];'
   const action = run(text, text.indexOf('{}') + 1).find((action) => action.name === 'Add missing properties')
   assert(action)
@@ -328,9 +291,7 @@ test('TS7 rename handles object shorthand and import aliases without changing pu
   const { document, files, base, session } = await setup(t)
   files.set(`${base}/model.ts`, 'export const model = 1;')
   const doc = document('import { model as local } from "./model.js"; const object = { local }; console.log(local);')
-  const result = session.feature(doc, [doc.uri], (features) =>
-    features.rename(doc.text.lastIndexOf('local'), 'renamed'),
-  )
+  const result = session.feature(doc, [doc.uri], (features) => features.rename(doc.text.lastIndexOf('local'), 'renamed'))
   assert.equal(result.edits.length, 3)
   assert(result.edits.every((edit) => edit.uri === doc.uri))
   assert.equal(result.edits[1].edits[0].inserted, 'local: renamed')
@@ -359,10 +320,7 @@ test('TS7 selection keeps the established nested-call expansion sequence', async
 test('TS7 namespace-import rename retains the declaration and importing use', async (t) => {
   const { base, document, files, session } = await setup(t, 'memfs:///fixture')
   files.clear()
-  files.set(
-    `${base}/tsconfig.json`,
-    '{"compilerOptions":{"lib":["esnext"],"types":[],"module":"nodenext","moduleResolution":"nodenext"}}',
-  )
+  files.set(`${base}/tsconfig.json`, '{"compilerOptions":{"lib":["esnext"],"types":[],"module":"nodenext","moduleResolution":"nodenext"}}')
   files.set(`${base}/src/parts/Main/Main.ts`, 'export const main = () => 1\n')
   const text = "import * as Main from './parts/Main/Main.js'\n\nMain.main()\n"
   const doc = document(text, 'src/aboutWorkerMain.ts')
@@ -393,16 +351,10 @@ test('TS7 completion discovers project exports and resolves local symbol documen
 
 test('TS7 function completion retains required arguments and avoids duplicate call parentheses', async (t) => {
   const { document, session } = await setup(t)
-  const text =
-    '/** Adds a value. */ function add(value: number, optional?: string, ...rest: number[]) { return value; }\nadd'
+  const text = '/** Adds a value. */ function add(value: number, optional?: string, ...rest: number[]) { return value; }\nadd'
   const doc = document(text)
   const resolve = (doc, offset) =>
-    session.feature(
-      doc,
-      [doc.uri],
-      (features) => features.resolveCompletion(offset, 'add', { label: 'add', snippet: 'add' }),
-      true,
-    )
+    session.feature(doc, [doc.uri], (features) => features.resolveCompletion(offset, 'add', { label: 'add', snippet: 'add' }), true)
   assert.equal(resolve(doc, text.length).snippet, 'add(value)')
   assert.equal(resolve(document(text + '()'), text.length).snippet, 'add')
 })
@@ -427,13 +379,10 @@ test('TS7 auto-import completion resolves the import it requires', async (t) => 
   const doc = document('export const value = mod')
   const item = session.completion(doc, doc.text.length, [doc.uri]).find((item) => item.label === 'model')
   assert(item)
-  const resolve = (doc, item) =>
-    session.feature(doc, [doc.uri], (features) => features.resolveCompletion(doc.text.length, 'model', item), true)
+  const resolve = (doc, item) => session.feature(doc, [doc.uri], (features) => features.resolveCompletion(doc.text.length, 'model', item), true)
   const resolved = resolve(doc, item)
   assert.equal(resolved.snippet, 'model')
-  assert.deepEqual(resolved.additionalEdits, [
-    { endOffset: 0, inserted: 'import { model } from "./model.js";\n\n', startOffset: 0 },
-  ])
+  assert.deepEqual(resolved.additionalEdits, [{ endOffset: 0, inserted: 'import { model } from "./model.js";\n\n', startOffset: 0 }])
   const imported = document('import { model } from "./model.js";\n\nexport const value = mod')
   assert.equal(resolve(imported, item).additionalEdits, undefined)
 })
@@ -444,29 +393,19 @@ test('TS7 auto-import completion omits the import when completionAutoImport is d
   const item = session.completion(doc, doc.text.length, [doc.uri]).find((item) => item.label === 'model')
   assert(item)
   const resolve = (autoImport) =>
-    session.feature(
-      doc,
-      [doc.uri],
-      (features) => features.resolveCompletion(doc.text.length, 'model', item, autoImport),
-      true,
-    )
+    session.feature(doc, [doc.uri], (features) => features.resolveCompletion(doc.text.length, 'model', item, autoImport), true)
   const disabled = resolve(false)
   assert.equal(disabled.additionalEdits, undefined)
   assert.equal(disabled.snippet, 'model')
   assert(disabled.detail.includes('model'))
-  assert.deepEqual(resolve(true).additionalEdits, [
-    { endOffset: 0, inserted: 'import { model } from "./model.js";\n\n', startOffset: 0 },
-  ])
+  assert.deepEqual(resolve(true).additionalEdits, [{ endOffset: 0, inserted: 'import { model } from "./model.js";\n\n', startOffset: 0 }])
 })
 
 test('TS7 auto-import fixture offers its unreferenced exported function', async (t) => {
   const { base, document, files, session } = await setup(t, 'memfs:///fixture')
   files.clear()
   for (const name of ['package.json', 'tsconfig.json', 'src/add.ts', 'src/test.ts'])
-    files.set(
-      `${base}/${name}`,
-      await readFile(new URL('../packages/e2e/fixtures/auto-import/' + name, import.meta.url), 'utf8'),
-    )
+    files.set(`${base}/${name}`, await readFile(new URL('../packages/e2e/fixtures/auto-import/' + name, import.meta.url), 'utf8'))
   const doc = document(files.get(`${base}/src/test.ts`), 'src/test.ts')
   const result = session.completion(doc, 11, [doc.uri])
   assert(result.some((item) => item.label === 'add'))
@@ -474,8 +413,7 @@ test('TS7 auto-import fixture offers its unreferenced exported function', async 
 
 test('TS7 brace completion excludes comments and unterminated strings', async (t) => {
   const { document, session } = await setup(t)
-  const pair = (text, offset = text.length) =>
-    session.feature(document(text), [], (features) => features.braceCompletion(offset, '{'))
+  const pair = (text, offset = text.length) => session.feature(document(text), [], (features) => features.braceCompletion(offset, '{'))
   assert.equal(pair('const value = '), true)
   assert.equal(pair('// a comment'), false)
   assert.equal(pair('const value = "text'), false)
@@ -525,9 +463,7 @@ test('asynchronous TS7 snapshots resolve cross-file rename and refresh changed d
   const { base, document, files, session, run } = await setup(t, 'memfs:///project', () => {}, true)
   const text = 'import { model } from "./model.js"; console.log(model.title);'
   const doc = document(text)
-  const rename = await run(async () =>
-    session.feature(doc, [doc.uri], (features) => features.rename(text.indexOf('model.title'), 'renamed')),
-  )
+  const rename = await run(async () => session.feature(doc, [doc.uri], (features) => features.rename(text.indexOf('model.title'), 'renamed')))
   assert.equal(rename.edits.length, 3)
   assert(rename.edits.some((edit) => edit.uri === `${base}/model.ts`))
   assert.deepEqual(await run(async () => session.diagnostics(doc, [doc.uri])), [])
@@ -636,12 +572,10 @@ const trackedSetup = async (t, tracked = () => true) => {
 
 test('TS7 reuses tracked snapshots so repeated hovers avoid reloading the project', async (t) => {
   const { base, document, files, measure, session } = await trackedSetup(t)
-  for (let index = 0; index < 200; index++)
-    files.set(`${base}/module${index}.ts`, `export const value${index} = ${index};`)
+  for (let index = 0; index < 200; index++) files.set(`${base}/module${index}.ts`, `export const value${index} = ${index};`)
   const text = 'import * as Model from "./model.ts";\nexport const items = [{ name: Model.model }];\n'
   const doc = document(text)
-  const hover = (word, delta) =>
-    session.feature(doc, [doc.uri], (features) => features.hover(text.indexOf(word) + delta))
+  const hover = (word, delta) => session.feature(doc, [doc.uri], (features) => features.hover(text.indexOf(word) + delta))
   const cold = measure(() => hover('Model.model', 7))
   assert.equal(cold.result.displayString, 'const model: 1')
   assert.equal(cold.result.documentation, 'The model.')
@@ -654,8 +588,7 @@ test('TS7 reuses tracked snapshots so repeated hovers avoid reloading the projec
 
 test('TS7 reused snapshots observe changed, created, and deleted files reported by the host', async (t) => {
   const { document, session, write } = await trackedSetup(t)
-  const text =
-    'import { model } from "./model.ts";\nimport { extra } from "./extra.ts";\nconst value: number = model;\nexport { extra, value };\n'
+  const text = 'import { model } from "./model.ts";\nimport { extra } from "./extra.ts";\nconst value: number = model;\nexport { extra, value };\n'
   const doc = document(text)
   const codes = () => session.diagnostics(doc, [doc.uri]).map((item) => item.code)
   const hover = () => session.feature(doc, [doc.uri], (features) => features.hover(text.indexOf('model;') + 1))
@@ -683,8 +616,7 @@ test('TS7 reused snapshots follow document overrides until their files change on
   const { base, document, files, measure, session, write } = await trackedSetup(t)
   const main = 'import { model } from "./model.ts";\nexport const value = model;\n'
   const doc = document(main)
-  const hover = (openUris) =>
-    session.feature(doc, openUris, (features) => features.hover(main.indexOf('model;'))).displayString
+  const hover = (openUris) => session.feature(doc, openUris, (features) => features.hover(main.indexOf('model;'))).displayString
   const model = (text) => document(text, 'model.ts')
   files.set(`${base}/model.ts`, 'export const model = "saved";')
   session.diagnostics(model('export const model = "saved";'), [doc.uri, model('').uri])
@@ -711,8 +643,7 @@ test('TS7 reused snapshots follow document overrides until their files change on
 test('TS7 rebuilds snapshots after untracked reads or unknown host changes', async (t) => {
   const untracked = await trackedSetup(t, (uri) => !uri.endsWith('/model.ts'))
   const doc = untracked.document('import { model } from "./model.ts";\nexport const value = model;\n')
-  const hover = (setup) =>
-    setup.session.feature(doc, [doc.uri], (features) => features.hover(doc.text.indexOf('model;')))
+  const hover = (setup) => setup.session.feature(doc, [doc.uri], (features) => features.hover(doc.text.indexOf('model;')))
   untracked.measure(() => hover(untracked))
   untracked.files.set(`${untracked.base}/model.ts`, 'export const model = "untracked";')
   const rebuilt = untracked.measure(() => hover(untracked))

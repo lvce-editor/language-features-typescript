@@ -2,17 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.diagnostics-problems-panel-missing-return'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  Panel,
-  Problems,
-  Settings,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Panel, Problems, Settings, Workspace }) => {
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
   await Workspace.setPath(workspaceUrl)
@@ -26,7 +16,5 @@ export const test: Test = async ({
   const problems = Locator('.Problem:not([aria-level="3"])')
   await expect(problems).toHaveCount(2)
   const label = problems.nth(1).locator('.ProblemLabel')
-  await expect(label).toHaveText(
-    `A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.`,
-  )
+  await expect(label).toHaveText(`A function whose declared type is neither 'undefined', 'void', nor 'any' must return a value.`)
 }

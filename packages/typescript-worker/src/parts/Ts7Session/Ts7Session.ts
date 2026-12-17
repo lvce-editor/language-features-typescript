@@ -1,13 +1,6 @@
 import { DiagnosticTag } from '@lvce-editor/api'
 import { createFileSystemLayer, serverFS, type FileSystemCallbacks } from 'typescript7/fs'
-import {
-  API,
-  documentURIToFileName,
-  fileNameToDocumentURI,
-  type Diagnostic,
-  type CompletionEntry,
-  type Snapshot,
-} from 'typescript7/sync'
+import { API, documentURIToFileName, fileNameToDocumentURI, type Diagnostic, type CompletionEntry, type Snapshot } from 'typescript7/sync'
 import { WasmTransport, type WasmReactorInstance } from 'typescript7/wasm'
 import { convertTs7CompletionItemKind } from '../ConvertTs7CompletionItemKind/ConvertTs7CompletionItemKind.ts'
 import { getDiagnosticSeverity } from '../GetDiagnosticSeverity/GetDiagnosticSeverity.ts'
@@ -266,9 +259,7 @@ export const createSession = (
     } as const
     if (base) snapshotCounts.derived++
     else snapshotCounts.rebuilt++
-    const snapshot = base
-      ? updateBase(params, new Set([...openUris, document.uri].map(compilerPath)))
-      : api.createSnapshot(params)
+    const snapshot = base ? updateBase(params, new Set([...openUris, document.uri].map(compilerPath))) : api.createSnapshot(params)
     pendingChanges.clear()
     openedFiles.add(compilerPath(document.uri))
     // Retain only snapshots whose every host input reports later changes,
@@ -321,9 +312,7 @@ export const createSession = (
                 .exportCompletions(offset, prefix)
                 .filter((entry) => !names.has(entry.name))
             : []
-        const entries = (
-          [...nativeEntries, ...exports] as (CompletionEntry & { completionSource?: string })[]
-        ).toSorted(
+        const entries = ([...nativeEntries, ...exports] as (CompletionEntry & { completionSource?: string })[]).toSorted(
           (left, right) =>
             (left.sortText ?? '').localeCompare(right.sortText ?? '') ||
             rank(left.name) - rank(right.name) ||
@@ -349,10 +338,7 @@ export const createSession = (
       const { project, release } = prepare(document, openUris)
       try {
         const path = compilerPath(document.uri)
-        const result = [
-          ...project.program.getSyntacticDiagnostics(path),
-          ...project.program.getSemanticDiagnostics(path),
-        ]
+        const result = [...project.program.getSyntacticDiagnostics(path), ...project.program.getSemanticDiagnostics(path)]
         return result
           .filter((item) => String(item.fileName) === path)
           .map((item) => {
@@ -392,12 +378,7 @@ export const createSession = (
         release()
       }
     },
-    feature<T>(
-      document: Document,
-      openUris: readonly string[],
-      execute: (features: ReturnType<typeof createFeatures>) => T,
-      autoImports = false,
-    ): T {
+    feature<T>(document: Document, openUris: readonly string[], execute: (features: ReturnType<typeof createFeatures>) => T, autoImports = false): T {
       const { project, release } = prepare(document, openUris, autoImports)
       try {
         const source = project.program.getSourceFile(compilerPath(document.uri))

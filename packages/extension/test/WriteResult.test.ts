@@ -11,10 +11,10 @@ test('non-isolated raw responses are written to the same text handle the client 
   const errorAccessHandle = handle()
   SyncSetupState.set(11, {
     accessHandle,
+    buffer: undefined,
+    errorAccessHandle,
     resultAccessHandle,
     textAccessHandle,
-    errorAccessHandle,
-    buffer: undefined,
   } as any)
   await writeResult(11, async () => 'export const title = "😀"', true)
   expect(textAccessHandle.write).toHaveBeenCalledWith(new TextEncoder().encode('export const title = "😀"'), { at: 0 })
@@ -30,10 +30,10 @@ test('JSON responses use the result handle and errors never publish a text respo
   const errorAccessHandle = handle()
   SyncSetupState.set(12, {
     accessHandle,
+    buffer: undefined,
+    errorAccessHandle,
     resultAccessHandle,
     textAccessHandle,
-    errorAccessHandle,
-    buffer: undefined,
   } as any)
   await writeResult(12, async () => ({ exists: true }))
   expect(resultAccessHandle.write).toHaveBeenCalledWith(new TextEncoder().encode('{"exists":true}'), { at: 0 })

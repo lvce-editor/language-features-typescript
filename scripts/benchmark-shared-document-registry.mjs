@@ -11,10 +11,7 @@ globalThis.XMLHttpRequest = class {
   }
   setRequestHeader() {}
   send() {
-    this.responseText = readFileSync(
-      fileURLToPath(this.url).replace('/packages/typescript-worker/node_modules/', '/node_modules/'),
-      'utf8',
-    )
+    this.responseText = readFileSync(fileURLToPath(this.url).replace('/packages/typescript-worker/node_modules/', '/node_modules/'), 'utf8')
   }
 }
 
@@ -24,10 +21,9 @@ const dependencyCount = 12
 for (let dependency = 0; dependency < dependencyCount; dependency++) {
   sharedFiles.set(
     `/workspace/node_modules/@scope/shared/types${dependency}.d.ts`,
-    Array.from(
-      { length: interfaceCount },
-      (_, i) => `export interface Shared${dependency}_${i} { value${i}: string; optional${i}?: number; }`,
-    ).join('\n'),
+    Array.from({ length: interfaceCount }, (_, i) => `export interface Shared${dependency}_${i} { value${i}: string; optional${i}?: number; }`).join(
+      '\n',
+    ),
   )
 }
 sharedFiles.set(
@@ -53,21 +49,14 @@ const dirs = new Set([
 ])
 const rpc = {
   invokeSync(method, path) {
-    if (method === 'SyncApi.exists')
-      return files.has(path) || dirs.has(path) || [...files.keys()].some((name) => name.startsWith(`${path}/`))
+    if (method === 'SyncApi.exists') return files.has(path) || dirs.has(path) || [...files.keys()].some((name) => name.startsWith(`${path}/`))
     if (method === 'SyncApi.readFileSync') {
       if (!files.has(path)) throw new Error(`Not found: ${path}`)
       return files.get(path)
     }
     if (method === 'SyncApi.readDirSync') {
       const prefix = `${path}/`
-      return [
-        ...new Set(
-          [...files.keys(), ...dirs]
-            .filter((name) => name.startsWith(prefix))
-            .map((name) => name.slice(prefix.length).split('/')[0]),
-        ),
-      ]
+      return [...new Set([...files.keys(), ...dirs].filter((name) => name.startsWith(prefix)).map((name) => name.slice(prefix.length).split('/')[0]))]
     }
     throw new Error(`Unexpected RPC ${method}`)
   },
@@ -114,8 +103,7 @@ const run = (mode) => {
   const diagnosticsMs = []
   for (let pass = 0; pass < 6; pass++) {
     const start = performance.now()
-    for (const [index, service] of services.entries())
-      service.getSemanticDiagnostics(`/workspace/project-${index === 0 ? 'a' : 'b'}/main.ts`)
+    for (const [index, service] of services.entries()) service.getSemanticDiagnostics(`/workspace/project-${index === 0 ? 'a' : 'b'}/main.ts`)
     diagnosticsMs.push(performance.now() - start)
   }
   const byPath = new Map()
@@ -128,9 +116,7 @@ const run = (mode) => {
       byPath.set(source.fileName, list)
     }
   }
-  const duplicatedPaths = [...byPath]
-    .filter(([, sources]) => sources.length > 1 && new Set(sources).size > 1)
-    .map(([path]) => path)
+  const duplicatedPaths = [...byPath].filter(([, sources]) => sources.length > 1 && new Set(sources).size > 1).map(([path]) => path)
   const registryBeforeDispose = [...registries].map(summarizeRegistry)
   globalThis.gc()
   const heapUsedBytes = process.memoryUsage().heapUsed
@@ -145,10 +131,7 @@ const run = (mode) => {
     registryBeforeDispose: [...registries].map(summarizeRegistry),
   }
   for (const service of services) service.dispose()
-  result.registryEntriesAfterDispose = [...registries].reduce(
-    (total, item) => total + summarizeRegistry(item).entries,
-    0,
-  )
+  result.registryEntriesAfterDispose = [...registries].reduce((total, item) => total + summarizeRegistry(item).entries, 0)
   return result
 }
 
@@ -160,14 +143,10 @@ const summarize = (mode) => {
     mode,
     medianPostGcHeapBytes: median(runs.map(({ heapUsedBytes }) => heapUsedBytes)),
     medianProgramSetupMs: median(runs.map(({ sourceLatencyMs }) => sourceLatencyMs)),
-    medianWarmSemanticDiagnosticsMs: median(
-      runs.map(({ medianWarmSemanticDiagnosticsMs }) => medianWarmSemanticDiagnosticsMs),
-    ),
+    medianWarmSemanticDiagnosticsMs: median(runs.map(({ medianWarmSemanticDiagnosticsMs }) => medianWarmSemanticDiagnosticsMs)),
     sourceCounts: runs.map(({ sourceCounts }) => sourceCounts),
     duplicatedPathCounts: runs.map(({ duplicatedPathCount }) => duplicatedPathCount),
-    registryEntryCounts: runs.map(({ registryBeforeDispose }) =>
-      registryBeforeDispose.reduce((sum, registry) => sum + registry.entries, 0),
-    ),
+    registryEntryCounts: runs.map(({ registryBeforeDispose }) => registryBeforeDispose.reduce((sum, registry) => sum + registry.entries, 0)),
     sharedDependencyRegistryEntryCounts: runs.map(({ registryBeforeDispose }) =>
       registryBeforeDispose.reduce((sum, registry) => sum + registry.sharedEntries, 0),
     ),
@@ -198,9 +177,7 @@ console.log(
         independent,
         shared,
         heapSavedBytes: independent.medianPostGcHeapBytes - shared.medianPostGcHeapBytes,
-        heapSavedPercent:
-          ((independent.medianPostGcHeapBytes - shared.medianPostGcHeapBytes) / independent.medianPostGcHeapBytes) *
-          100,
+        heapSavedPercent: ((independent.medianPostGcHeapBytes - shared.medianPostGcHeapBytes) / independent.medianPostGcHeapBytes) * 100,
         programSetupSavedMs: independent.medianProgramSetupMs - shared.medianProgramSetupMs,
       },
     },

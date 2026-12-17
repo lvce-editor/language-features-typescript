@@ -2,8 +2,8 @@ import type * as TypeScriptProtocol from '../TypeScriptProtocol/TypeScriptProtoc
 import * as GetDiagnosticSeverity from '../GetDiagnosticSeverity/GetDiagnosticSeverity.ts'
 
 /**
- *
- */
+
+*/
 const convertTsDiagnostic = (textDocument: any, diagnostic: TypeScriptProtocol.Diagnostic) => {
   return {
     code: diagnostic.code,
@@ -19,10 +19,7 @@ const convertTsDiagnostic = (textDocument: any, diagnostic: TypeScriptProtocol.D
   }
 }
 
-export const getDiagnosticsFromTsResult = (
-  textDocument: any,
-  tsResult: TypeScriptProtocol.SemanticDiagnosticsSyncResponse['body'],
-) => {
+export const getDiagnosticsFromTsResult = (textDocument: any, tsResult: TypeScriptProtocol.SemanticDiagnosticsSyncResponse['body']) => {
   const diagnostics = []
   const tsDiagnostics = tsResult || []
   for (const tsDiagnostic of tsDiagnostics) {

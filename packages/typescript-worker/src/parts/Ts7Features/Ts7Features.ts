@@ -39,8 +39,8 @@ import {
 import type { DocumentSymbol } from '../DocumentSymbol/DocumentSymbol.ts'
 import { getOffset } from '../GetOffset/GetOffset.ts'
 import { getPositionAt } from '../GetPositionAt/GetPositionAt.ts'
-import { createActions } from '../Ts7Actions/Ts7Actions.ts'
 import { resolveReferencePath } from '../ResolveReferencePath/ResolveReferencePath.ts'
+import { createActions } from '../Ts7Actions/Ts7Actions.ts'
 
 const walk = (node: Node, visit: (node: Node) => void): void => {
   visit(node)
@@ -68,8 +68,7 @@ export const createFeatures = (
   const { checker, program } = project
   const actions = createActions(project, source)
   const tokenAt = (offset: number) => getTouchingPropertyName(source, Math.max(0, Math.min(offset, source.text.length)))
-  const resolveAlias = (symbol: CompilerSymbol) =>
-    symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+  const resolveAlias = (symbol: CompilerSymbol) => (symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol)
   const symbolAt = (offset: number) => {
     const token = tokenAt(offset)
     if (!isNameToken(token) || offset < token.getStart(source) || offset > token.end) return undefined
@@ -77,9 +76,7 @@ export const createFeatures = (
     return symbol ? resolveAlias(symbol) : undefined
   }
   const uriOf = (file: SourceFile) =>
-    file.fileName.startsWith('bundled:///libs/')
-      ? libraryUri(file.fileName.slice('bundled:///libs/'.length))
-      : documentUri(file.fileName)
+    file.fileName.startsWith('bundled:///libs/') ? libraryUri(file.fileName.slice('bundled:///libs/'.length)) : documentUri(file.fileName)
   const rangeLocation = (file: SourceFile, startOffset: number, endOffset: number) => {
     const start = getPositionAt(file.text, startOffset)
     const end = getPositionAt(file.text, endOffset)
@@ -104,12 +101,7 @@ export const createFeatures = (
     })
   const referenceNodes = (offset: number): Node[] => {
     const token = tokenAt(offset)
-    if (
-      offset < token.getStart(source) ||
-      offset > token.end ||
-      (!isIdentifier(token) && !isStringLiteralLikeNode(token))
-    )
-      return []
+    if (offset < token.getStart(source) || offset > token.end || (!isIdentifier(token) && !isStringLiteralLikeNode(token))) return []
     const result = project.languageService.getReferencedSymbolsForNode(token, offset)
     const seen = new Set<string>()
     return result
@@ -207,11 +199,7 @@ export const createFeatures = (
   const references = (offset: number) => referenceNodes(offset).map(location)
   const prepareRename = (offset: number) => {
     const token = tokenAt(offset)
-    if (
-      !isIdentifier(token) ||
-      !symbolAt(offset) ||
-      declarations(symbolAt(offset)).some((node) => node.getSourceFile().isDeclarationFile)
-    )
+    if (!isIdentifier(token) || !symbolAt(offset) || declarations(symbolAt(offset)).some((node) => node.getSourceFile().isDeclarationFile))
       return undefined
     return {
       placeholder: token.getText(source),
@@ -221,8 +209,7 @@ export const createFeatures = (
   const rename = (offset: number, newName: string) => {
     if (!prepareRename(offset)) throw new Error('This symbol cannot be renamed')
     const scanner = createScanner(true, source.languageVariant, newName)
-    if (scanner.scan() !== SyntaxKind.Identifier || scanner.getTokenEnd() !== newName.length)
-      throw new Error('Invalid TypeScript identifier')
+    if (scanner.scan() !== SyntaxKind.Identifier || scanner.getTokenEnd() !== newName.length) throw new Error('Invalid TypeScript identifier')
     return {
       canRename: true,
       edits: referenceNodes(offset).map((node) => ({
@@ -243,11 +230,7 @@ export const createFeatures = (
     const result: Node[] = []
     const symbolDeclarations = declarations(symbol)
     for (const node of symbolDeclarations) {
-      if (
-        (isVariableDeclaration(node) && node.initializer) ||
-        (isFunctionDeclaration(node) && node.body) ||
-        (isMethodDeclaration(node) && node.body)
-      )
+      if ((isVariableDeclaration(node) && node.initializer) || (isFunctionDeclaration(node) && node.body) || (isMethodDeclaration(node) && node.body))
         result.push(nameOf(node))
     }
     for (const name of program.getSourceFileNames()) {
@@ -284,10 +267,7 @@ export const createFeatures = (
     if (checker.isUnknownSignature(signature)) return undefined
     const parameters = signature.getParameters().map((parameter) => {
       const declaration = declarations(parameter)[0]
-      const optional =
-        declaration && isParameterDeclaration(declaration) && (declaration.questionToken || declaration.initializer)
-          ? '?'
-          : ''
+      const optional = declaration && isParameterDeclaration(declaration) && (declaration.questionToken || declaration.initializer) ? '?' : ''
       const rest = declaration && isParameterDeclaration(declaration) && declaration.dotDotDotToken ? '...' : ''
       return {
         documentation: parameter.getDocumentationComment(checker),
@@ -316,8 +296,7 @@ export const createFeatures = (
         end = Math.max(anchor, active)
       const ranges: { start: number; end: number }[] = []
       const add = (rangeStart: number, rangeEnd: number) => {
-        if (rangeStart <= start && rangeEnd >= end && (rangeStart < start || rangeEnd > end))
-          ranges.push({ end: rangeEnd, start: rangeStart })
+        if (rangeStart <= start && rangeEnd >= end && (rangeStart < start || rangeEnd > end)) ranges.push({ end: rangeEnd, start: rangeStart })
       }
       const visit = (node: Node) => {
         if (node.pos > start || node.end < end) return
@@ -372,11 +351,7 @@ export const createFeatures = (
       if (!file) return []
       const imports = file.imports
         .filter(isStringLiteralLikeNode)
-        .filter(
-          (specifier) =>
-            program.getResolvedModuleFromModuleSpecifier(specifier, file.fileName)?.resolvedFileName ===
-            source.fileName,
-        )
+        .filter((specifier) => program.getResolvedModuleFromModuleSpecifier(specifier, file.fileName)?.resolvedFileName === source.fileName)
         .map(location)
       // `/// <reference path="...">` directives, e.g. `@types/node/index.d.ts` pulling in `path.d.ts`.
       const pathReferences = file.referencedFiles
@@ -386,8 +361,7 @@ export const createFeatures = (
       const typeReferences = file.typeReferenceDirectives
         .filter(
           (reference) =>
-            program.getResolvedTypeReferenceDirectiveFromTypeReferenceDirective(reference, file.fileName)
-              ?.resolvedFileName === source.fileName,
+            program.getResolvedTypeReferenceDirectiveFromTypeReferenceDirective(reference, file.fileName)?.resolvedFileName === source.fileName,
         )
         .map((reference) => rangeLocation(file, reference.pos, reference.end))
       return [...imports, ...pathReferences, ...typeReferences]
@@ -396,11 +370,7 @@ export const createFeatures = (
     const token = tokenAt(offset)
     if (!prefix || !isIdentifier(token) || token.end < offset) return []
     const { parent } = token
-    if (
-      (isPropertyAccessExpression(parent) && parent.name === token) ||
-      (isQualifiedName(parent) && parent.right === token)
-    )
-      return []
+    if ((isPropertyAccessExpression(parent) && parent.name === token) || (isQualifiedName(parent) && parent.right === token)) return []
     if (getNameOfDeclaration(parent as Declaration) === token) return []
     return actions
       .exportedSymbols()
@@ -408,7 +378,7 @@ export const createFeatures = (
       .flatMap(([name, symbols]) => {
         if (name === 'default' || !name.toLowerCase().startsWith(prefix.toLowerCase())) return []
         return symbols.map((symbol) => {
-          const flags = resolveAlias(symbol).flags
+          const { flags } = resolveAlias(symbol)
           const kind =
             flags & SymbolFlags.Function
               ? CompletionItemKind.Function
@@ -444,19 +414,13 @@ export const createFeatures = (
         ? candidates
         : candidates.filter((symbol) =>
             declarations(symbol).some(
-              (declaration) =>
-                withoutModuleExtension(declaration.getSourceFile().fileName) === withoutModuleExtension(target),
+              (declaration) => withoutModuleExtension(declaration.getSourceFile().fileName) === withoutModuleExtension(target),
             ),
           )
     // Ambiguous candidates belong in a user choice, never an arbitrary import.
     return matching.length === 1 ? matching[0] : undefined
   }
-  const resolveCompletion = (
-    offset: number,
-    requestedName: string,
-    item: Record<string, unknown>,
-    autoImport = true,
-  ) => {
+  const resolveCompletion = (offset: number, requestedName: string, item: Record<string, unknown>, autoImport = true) => {
     const name = typeof item.completionName === 'string' ? item.completionName : requestedName
     const entry = project.languageService
       .getCompletionsAtPosition(source.fileName, offset, { includeSymbol: true })

@@ -19,7 +19,5 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   // assert
   const overlayMessage = Locator('.EditorOverlayMessage')
   await expect(overlayMessage).toBeVisible()
-  await expect(overlayMessage).toHaveText(
-    `Error: Failed to execute type definition provider: command not found TypeDefinition.getTypeDefinition`,
-  )
+  await expect(overlayMessage).toHaveText(`Error: Failed to execute type definition provider: command not found TypeDefinition.getTypeDefinition`)
 }

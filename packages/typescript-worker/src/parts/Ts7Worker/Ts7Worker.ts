@@ -109,7 +109,7 @@ const request = <T>(execute: (backend: Backend, uris: readonly string[]) => T) =
     await state.initializing
     if (!state.session) throw new Error('TypeScript 7 worker has not been initialized')
     const uris: readonly string[] = await Rpc.invoke('DocumentLifecycle.getOpenUris')
-    const session = state.session
+    const { session } = state
     const run = async () => execute(session, uris)
     // Replay only filesystem discovery when concurrent OPFS handles are unavailable.
     try {
@@ -155,14 +155,12 @@ const analyze = (backend: Backend, document: Document, uris: readonly string[]) 
 
 const analyzeRequest = async (document: Document) => {
   const result = await request((backend, uris) => analyze(backend, document, uris))
-  if (!state.firstTraces.has(document.uri) && state.firstTraces.size < 8)
-    state.firstTraces.set(document.uri, result.trace)
+  if (!state.firstTraces.has(document.uri) && state.firstTraces.size < 8) state.firstTraces.set(document.uri, result.trace)
   return result
 }
 export const diagnostics = async (document: Document) => (await analyzeRequest(document)).diagnostics
 export const performanceTrace = async (document: Document) => (await analyzeRequest(document)).trace
-export const firstPerformanceTrace = async (document: Document) =>
-  state.firstTraces.get(document.uri) ?? performanceTrace(document)
+export const firstPerformanceTrace = async (document: Document) => state.firstTraces.get(document.uri) ?? performanceTrace(document)
 
 const statistics = async () => {
   await state.pending
@@ -210,26 +208,13 @@ const fileDocument = async (uri: string): Promise<Document> => ({
 })
 export const commandMap = {
   'AddMissingImports.addMissingImports': feature((features) => features.addMissingImports()),
-  'BraceCompletion.provide': feature((features, offset: number, openingBrace: string) =>
-    features.braceCompletion(offset, openingBrace),
-  ),
+  'BraceCompletion.provide': feature((features, offset: number, openingBrace: string) => features.braceCompletion(offset, openingBrace)),
   'CodeActions.getCodeActions': feature((features, offset: number) => features.quickFixes(offset)),
   'Comment.provide': () => ['/*', '*/'],
   'Completion.getCompletions': completion,
-  'Completion.resolveCompletion': (
-    document: Document,
-    offset: number,
-    name: string,
-    item: Record<string, unknown>,
-    autoImport?: boolean,
-  ) =>
+  'Completion.resolveCompletion': (document: Document, offset: number, name: string, item: Record<string, unknown>, autoImport?: boolean) =>
     request((backend, uris) =>
-      backend.feature(
-        document,
-        uris,
-        (features) => features.resolveCompletion(offset, name, item, autoImport !== false),
-        true,
-      ),
+      backend.feature(document, uris, (features) => features.resolveCompletion(offset, name, item, autoImport !== false), true),
     ),
   'Definition.getDefinition': feature((features, offset: number) => features.definition(offset)),
   'Diagnostic.getDiagnostics': diagnostics,
@@ -245,21 +230,13 @@ export const commandMap = {
   'ProjectLifecycle.waitForIdle': statistics,
   'References.provideFileReferences': feature((features) => features.fileReferences()),
   'References.provideReferences': references,
-  'References.provideReferences2': async ({
-    position,
-    uri,
-  }: {
-    uri: string
-    position: { rowIndex: number; columnIndex: number }
-  }) => {
+  'References.provideReferences2': async ({ position, uri }: { uri: string; position: { rowIndex: number; columnIndex: number } }) => {
     const document = await fileDocument(uri)
     return references(document, getOffset(document.text, position.rowIndex, position.columnIndex))
   },
   'Rename.prepareRename': feature((features, offset: number) => features.prepareRename(offset)),
   'Rename.rename': feature((features, offset: number, newName: string) => features.rename(offset, newName)),
-  'Selection.expandSelections': feature((features, positions: readonly number[] | Uint32Array) =>
-    features.selections(positions),
-  ),
+  'Selection.expandSelections': feature((features, positions: readonly number[] | Uint32Array) => features.selections(positions)),
   'SignatureHelp.getSignatureHelp': feature((features, offset: number) => features.signatureHelp(offset)),
   'Ts7.dispose': dispose,
   'TypeDefinition.getTypeDefinition': feature((features, offset: number) => features.definition(offset, true)),

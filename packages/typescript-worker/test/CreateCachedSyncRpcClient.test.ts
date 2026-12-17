@@ -6,9 +6,7 @@ test('shares filesystem probes only within synchronous work', async () => {
   const client = createCachedSyncRpcClient({ invokeSync })
   for (let index = 0; index < 1000; index++) {
     expect(client.invokeSync('SyncApi.exists', '/project/package.json')).toBe('SyncApi.exists:/project/package.json')
-    expect(client.invokeSync('SyncApi.readFileSync', '/project/package.json')).toBe(
-      'SyncApi.readFileSync:/project/package.json',
-    )
+    expect(client.invokeSync('SyncApi.readFileSync', '/project/package.json')).toBe('SyncApi.readFileSync:/project/package.json')
   }
   expect(invokeSync).toHaveBeenCalledTimes(2)
   await Promise.resolve()
@@ -58,12 +56,7 @@ test('deduplicates repeated TypeScript package lookups across project files', as
     ['/workspace/node_modules/library/package.json', '{"types":"index.d.ts"}'],
     ['/workspace/node_modules/library/index.d.ts', 'export const value: number'],
   ])
-  const directories = new Set([
-    '/workspace',
-    '/workspace/src',
-    '/workspace/node_modules',
-    '/workspace/node_modules/library',
-  ])
+  const directories = new Set(['/workspace', '/workspace/src', '/workspace/node_modules', '/workspace/node_modules/library'])
   const invokeSync = jest.fn((method: string, path: string) => {
     if (method === 'SyncApi.exists') return files.has(path) || directories.has(path)
     return files.get(path)
@@ -83,15 +76,13 @@ test('deduplicates repeated TypeScript package lookups across project files', as
   await Promise.resolve()
   files.set('/workspace/node_modules/library/package.json', '{"types":"updated.d.ts"}')
   files.set('/workspace/node_modules/library/updated.d.ts', 'export const updated: number')
-  expect(
-    ts.resolveModuleName('library', '/workspace/src/main.ts', options, host).resolvedModule?.resolvedFileName,
-  ).toBe('/workspace/node_modules/library/updated.d.ts')
+  expect(ts.resolveModuleName('library', '/workspace/src/main.ts', options, host).resolvedModule?.resolvedFileName).toBe(
+    '/workspace/node_modules/library/updated.d.ts',
+  )
 })
 
 test('directory snapshot eliminates different missing extension probes', () => {
-  const invokeSync = jest.fn((method: string, _path: string) =>
-    method === 'SyncApi.readDirSync' ? ['main.ts', 'link.ts'] : false,
-  )
+  const invokeSync = jest.fn((method: string, _path: string) => (method === 'SyncApi.readDirSync' ? ['main.ts', 'link.ts'] : false))
   const client = createCachedSyncRpcClient({ invokeSync })
   expect(client.invokeSync('SyncApi.exists', '/project/missing.ts')).toBe(false)
   expect(client.invokeSync('SyncApi.exists', '/project/missing.tsx')).toBe(false)
@@ -127,8 +118,7 @@ test('listing failure falls back once and preserves exact queries', () => {
     return true
   })
   const client = createCachedSyncRpcClient({ invokeSync })
-  for (const name of ['a.ts', 'b.ts', 'c.ts'])
-    expect(client.invokeSync('SyncApi.exists', `/project/${name}`)).toBe(true)
+  for (const name of ['a.ts', 'b.ts', 'c.ts']) expect(client.invokeSync('SyncApi.exists', `/project/${name}`)).toBe(true)
   expect(invokeSync).toHaveBeenCalledTimes(4)
 })
 
@@ -177,9 +167,7 @@ test('ambiguous URI and non-hierarchical spellings bypass directory inference', 
 })
 
 test('encoded URI names remain exact and provider roots stay separate', () => {
-  const invokeSync = jest.fn((method: string, _path: string) =>
-    method === 'SyncApi.readDirSync' ? ['space name.ts', 'percent%20.ts'] : true,
-  )
+  const invokeSync = jest.fn((method: string, _path: string) => (method === 'SyncApi.readDirSync' ? ['space name.ts', 'percent%20.ts'] : true))
   const client = createCachedSyncRpcClient({ invokeSync })
   client.invokeSync('SyncApi.readDirSync', 'memfs:///')
   expect(client.invokeSync('SyncApi.exists', 'memfs:///space%20name.ts')).toBe(true)

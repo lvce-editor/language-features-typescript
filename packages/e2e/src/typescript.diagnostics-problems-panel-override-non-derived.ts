@@ -2,17 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.diagnostics-problems-panel-override-non-derived'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  Panel,
-  Problems,
-  Settings,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Panel, Problems, Settings, Workspace }) => {
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
@@ -30,7 +20,5 @@ export const test: Test = async ({
   await expect(problems).toHaveCount(2)
   const problemInfo = problems.nth(1)
   const label = problemInfo.locator('.ProblemLabel')
-  await expect(label).toHaveText(
-    "This member cannot have an 'override' modifier because its containing class 'Store' does not extend another class.",
-  )
+  await expect(label).toHaveText("This member cannot have an 'override' modifier because its containing class 'Store' does not extend another class.")
 }

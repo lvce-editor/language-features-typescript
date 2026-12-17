@@ -1,23 +1,25 @@
-import { initialize, read, type TypeScriptLibManifest } from '../src/parts/TypeScriptLibCache/TypeScriptLibCache.ts'
 import { afterEach, describe, expect, it, jest } from '@jest/globals'
+import { initialize, read, type TypeScriptLibManifest } from '../src/parts/TypeScriptLibCache/TypeScriptLibCache.ts'
 
 const textEncoder = new TextEncoder()
 
 const getManifest = async (hash: string, content: string): Promise<TypeScriptLibManifest> => {
   const bytes = textEncoder.encode(content)
-  const digest = await crypto.subtle.digest('SHA-256', bytes.slice().buffer as ArrayBuffer)
+  const digest = await crypto.subtle.digest('SHA-256', bytes.slice().buffer)
   const sha256 = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
   return {
-    files: [{ fileName: 'lib.d.ts', sha256, byteLength: bytes.byteLength }],
+    files: [{ byteLength: bytes.byteLength, fileName: 'lib.d.ts', sha256 }],
     hash,
     totalByteLength: bytes.byteLength,
   }
 }
 
-const createStorage = (behaviors: {
-  readLength?: (name: string, at: number, byteLength: number) => number
-  writeLength?: (name: string, at: number, byteLength: number) => number
-} = {}) => {
+const createStorage = (
+  behaviors: {
+    readLength?: (name: string, at: number, byteLength: number) => number
+    writeLength?: (name: string, at: number, byteLength: number) => number
+  } = {},
+) => {
   const close = jest.fn()
   const files = new Map<string, Uint8Array>()
   const locks = new Map<string, Promise<unknown>>()
@@ -33,6 +35,7 @@ const createStorage = (behaviors: {
         async createSyncAccessHandle({ mode }: { mode: 'read-only' | 'readwrite-unsafe' }) {
           return {
             close,
+            flush() {},
             getSize() {
               return files.get(name)!.byteLength
             },
@@ -42,6 +45,15 @@ const createStorage = (behaviors: {
               const length = behaviors.readLength?.(name, at, available) ?? available
               buffer.set(file.subarray(at, at + length))
               return length
+            },
+            truncate(size: number) {
+              if (mode === 'read-only') {
+                throw new Error('File is read only')
+              }
+              const current = files.get(name)!
+              const truncated = new Uint8Array(size)
+              truncated.set(current.subarray(0, size))
+              files.set(name, truncated)
             },
             write(buffer: Uint8Array, { at = 0 }: { at?: number } = {}) {
               if (mode === 'read-only') {
@@ -57,16 +69,6 @@ const createStorage = (behaviors: {
               files.get(name)!.set(buffer, at)
               return behaviors.writeLength?.(name, at, buffer.byteLength) ?? buffer.byteLength
             },
-            truncate(size: number) {
-              if (mode === 'read-only') {
-                throw new Error('File is read only')
-              }
-              const current = files.get(name)!
-              const truncated = new Uint8Array(size)
-              truncated.set(current.subarray(0, size))
-              files.set(name, truncated)
-            },
-            flush() {},
           }
         },
       }
@@ -92,7 +94,7 @@ const createStorage = (behaviors: {
       },
     },
   }
-  return { files, navigatorMock, close }
+  return { close, files, navigatorMock }
 }
 
 describe('TypeScriptLibCache', () => {

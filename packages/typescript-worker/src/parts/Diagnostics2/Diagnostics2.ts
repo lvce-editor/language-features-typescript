@@ -20,14 +20,9 @@ const getLoadedFiles = (languageService: {
   return loadedFiles
 }
 
-export const getDiagnostics2 = async (
-  textDocument: any,
-  trace?: PerformanceTrace.MutablePerformanceTrace,
-): Promise<readonly Diagnostic[]> => {
-  const shouldCaptureFirstTrace =
-    !firstPerformanceTraceByUri.has(textDocument.uri) && firstPerformanceTraceByUri.size < maxFirstPerformanceTraces
-  const actualTrace =
-    trace || (shouldCaptureFirstTrace ? PerformanceTrace.createPerformanceTrace(textDocument.uri) : undefined)
+export const getDiagnostics2 = async (textDocument: any, trace?: PerformanceTrace.MutablePerformanceTrace): Promise<readonly Diagnostic[]> => {
+  const shouldCaptureFirstTrace = !firstPerformanceTraceByUri.has(textDocument.uri) && firstPerformanceTraceByUri.size < maxFirstPerformanceTraces
+  const actualTrace = trace || (shouldCaptureFirstTrace ? PerformanceTrace.createPerformanceTrace(textDocument.uri) : undefined)
   const start = actualTrace ? performance.now() : 0
   try {
     const { fs, getCacheStatistics, languageService } = PerformanceTrace.measure(actualTrace, 'languageService', () =>
@@ -36,12 +31,8 @@ export const getDiagnostics2 = async (
     PerformanceTrace.measure(actualTrace, 'documentUpdate', () => {
       fs.writeFile(textDocument.uri, textDocument.text)
     })
-    const tsResult = PerformanceTrace.measure(actualTrace, 'semanticDiagnostics', () =>
-      languageService.getSemanticDiagnostics(textDocument.uri),
-    )
-    const diagnostics = PerformanceTrace.measure(actualTrace, 'conversion', () =>
-      getDiagnosticsFromTsResult2(textDocument.text, tsResult || []),
-    )
+    const tsResult = PerformanceTrace.measure(actualTrace, 'semanticDiagnostics', () => languageService.getSemanticDiagnostics(textDocument.uri))
+    const diagnostics = PerformanceTrace.measure(actualTrace, 'conversion', () => getDiagnosticsFromTsResult2(textDocument.text, tsResult || []))
     if (actualTrace) {
       actualTrace.fileCache = getCacheStatistics?.()
       actualTrace.loadedFiles = getLoadedFiles(languageService)

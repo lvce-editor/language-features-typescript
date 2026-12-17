@@ -27,9 +27,9 @@
     "type-check": "tsc -b"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
-    "singleQuote": true,
-    "printWidth": 120
+    "singleQuote": true
   },
   "dependencies": {
     "@typescript/typescript-wasip1-wasm": "7.1.0-dev.20261030.1",

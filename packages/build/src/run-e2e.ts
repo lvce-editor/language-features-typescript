@@ -48,14 +48,9 @@ const testNames = isTs7E2e
     : isThreeJsE2e
       ? allTestNames.filter((name) => name === 'typescript.threejs-warm-edits.ts')
       : isSmartSelectionE2e
-        ? allTestNames.filter(
-            (name) => name.startsWith('typescript.grow-selection') || name === 'typescript.shrink-selection.ts',
-          )
+        ? allTestNames.filter((name) => name.startsWith('typescript.grow-selection') || name === 'typescript.shrink-selection.ts')
         : allTestNames.filter(
-            (name) =>
-              name !== 'typescript.shrink-selection.ts' &&
-              name !== 'typescript.threejs-warm-edits.ts' &&
-              name !== 'typescript.native-ts7.ts',
+            (name) => name !== 'typescript.shrink-selection.ts' && name !== 'typescript.threejs-warm-edits.ts' && name !== 'typescript.native-ts7.ts',
           )
 
 await rm(testPath, { force: true, recursive: true })

@@ -11,8 +11,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const text = `import * as Functions from './Functions.ts'\n\n${line}\n`
   const externalWrite = (path: string, content: string) =>
     Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.writeFile', path, content)
-  const externalRename = (from: string, to: string) =>
-    Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.rename', from, to)
+  const externalRename = (from: string, to: string) => Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.rename', from, to)
   await FileSystem.writeFile(
     `${root}/tsconfig.json`,
     JSON.stringify({

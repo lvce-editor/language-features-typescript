@@ -15,7 +15,7 @@ test('requests library text synchronously with the plain-text accept header', ()
     setRequestHeader = setRequestHeader
     send = send
   }
-  const original = globalThis.XMLHttpRequest
+  const original = XMLHttpRequest
   globalThis.XMLHttpRequest = MockXmlHttpRequest as unknown as typeof XMLHttpRequest
   try {
     expect(getTextSync('https://example.test/lib.d.ts')).toBe('declare const value: string')

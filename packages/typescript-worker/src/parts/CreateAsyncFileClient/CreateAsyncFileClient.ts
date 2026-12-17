@@ -3,24 +3,28 @@ import * as Rpc from '../Rpc/Rpc.ts'
 
 type Invoke = (method: string, ...params: any[]) => Promise<any>
 interface Entry {
+  error?: unknown
   readonly method: string
   readonly params: readonly any[]
-  error?: unknown
   ready: boolean
   value?: any
 }
 
 const read = async (invoke: Invoke, method: string, params: readonly any[]): Promise<any> => {
   switch (method) {
+    case 'SyncApi.exists':
+      return invoke('FileSystem.exists', ...params)
+    case 'SyncApi.getDirectoriesSync':
+      return (await invoke('FileSystem.readDir', ...params)).filter((entry: any) => entry.type === 3).map((entry: any) => entry.name)
+    case 'SyncApi.getWorkspaceUri':
+      return invoke('FileSystem.getWorkspaceUri')
+    case 'SyncApi.readDirSync':
+      return (await invoke('FileSystem.readDir', ...params)).map((entry: any) => entry.name)
     case 'SyncApi.readFileOptional':
       try {
         return await invoke('FileSystem.readFile', ...params)
       } catch (error) {
-        if (
-          error instanceof Error &&
-          /ENOENT|ENOTDIR|EISDIR|not found|no such file|not a directory/i.test(error.message)
-        )
-          return null
+        if (error instanceof Error && /ENOENT|ENOTDIR|EISDIR|not found|no such file|not a directory/i.test(error.message)) return null
         throw error
       }
     case 'SyncApi.readDirectoryEntries':
@@ -31,25 +35,11 @@ const read = async (invoke: Invoke, method: string, params: readonly any[]): Pro
           files: entries.filter((entry: any) => entry.type !== 3).map((entry: any) => entry.name),
         }
       } catch (error) {
-        if (
-          error instanceof Error &&
-          /ENOENT|ENOTDIR|EISDIR|not found|no such file|not a directory/i.test(error.message)
-        )
-          return null
+        if (error instanceof Error && /ENOENT|ENOTDIR|EISDIR|not found|no such file|not a directory/i.test(error.message)) return null
         throw error
       }
     case 'SyncApi.readFileSync':
       return invoke('FileSystem.readFile', ...params)
-    case 'SyncApi.exists':
-      return invoke('FileSystem.exists', ...params)
-    case 'SyncApi.getWorkspaceUri':
-      return invoke('FileSystem.getWorkspaceUri')
-    case 'SyncApi.readDirSync':
-      return (await invoke('FileSystem.readDir', ...params)).map((entry: any) => entry.name)
-    case 'SyncApi.getDirectoriesSync':
-      return (await invoke('FileSystem.readDir', ...params))
-        .filter((entry: any) => entry.type === 3)
-        .map((entry: any) => entry.name)
     default:
       throw new Error(`Unsupported asynchronous filesystem request: ${method}`)
   }
@@ -100,7 +90,7 @@ export const createAsyncFileClient = (invoke: Invoke = Rpc.invoke): SyncRpc => {
               failure = error
             }
             const pending = [...entries.values()].filter((entry) => !entry.ready)
-            if (!pending.length) {
+            if (pending.length === 0) {
               if (failure) throw failure
               return result
             }

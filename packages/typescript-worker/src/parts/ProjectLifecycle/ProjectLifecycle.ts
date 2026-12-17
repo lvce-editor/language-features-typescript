@@ -1,8 +1,4 @@
-import {
-  collectIdleProjects,
-  getProjectCount,
-  getStatistics,
-} from '../GetOrCreateLanguageService/GetOrCreateLanguageService.ts'
+import { collectIdleProjects, getProjectCount, getStatistics } from '../GetOrCreateLanguageService/GetOrCreateLanguageService.ts'
 import * as RequestActivity from '../RequestActivity/RequestActivity.ts'
 import * as Rpc from '../Rpc/Rpc.ts'
 
@@ -23,12 +19,7 @@ export const collect = async (): Promise<void> => {
     const uris = await Rpc.invoke('DocumentLifecycle.getOpenUris')
     if (!Array.isArray(uris) || uris.some((uri) => typeof uri !== 'string')) return
     // A request may have reopened/edited a document while the snapshot returned.
-    if (
-      state.generation !== currentGeneration ||
-      RequestActivity.isActive() ||
-      revision !== RequestActivity.getRevision()
-    )
-      return
+    if (state.generation !== currentGeneration || RequestActivity.isActive() || revision !== RequestActivity.getRevision()) return
     collectIdleProjects(uris, state.idleMs, state.maxIdleProjects)
   } catch {
     // Unsupported/failed lifecycle queries must not authorize eviction.

@@ -12,14 +12,7 @@ export const createTypeScriptLanguageService = (
   roots?: ReadonlySet<string>,
   references?: ReadonlySet<string>,
 ): TypeScript.LanguageService => {
-  const languageServiceHost: TypeScript.LanguageServiceHost = TypeScriptLanguageHost.create(
-    ts,
-    fs,
-    client,
-    config,
-    roots,
-    references,
-  )
+  const languageServiceHost: TypeScript.LanguageServiceHost = TypeScriptLanguageHost.create(ts, fs, client, config, roots, references)
   const languageService = ts.createLanguageService(languageServiceHost, documentRegistry)
   return languageService
 }

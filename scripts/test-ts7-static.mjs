@@ -58,17 +58,13 @@ try {
   const overlay = page.locator('#TestOverlay')
   await overlay.waitFor({ state: 'visible', timeout: 120_000 })
   assert.equal(await overlay.getAttribute('data-state'), 'pass', await overlay.textContent())
-  const worker = JSON.parse(
-    messages.find((message) => message.includes('TS7_METRICS '))?.split('TS7_METRICS ')[1] ?? 'null',
-  )
+  const worker = JSON.parse(messages.find((message) => message.includes('TS7_METRICS '))?.split('TS7_METRICS ')[1] ?? 'null')
   const result = {
     compilerVersion: worker?.compilerVersion,
     crossOriginIsolated: false,
     durationMs: performance.now() - start,
     failedRequests,
-    memory: await page.evaluate(() =>
-      performance.memory ? { usedJSHeapSize: performance.memory.usedJSHeapSize } : null,
-    ),
+    memory: await page.evaluate(() => (performance.memory ? { usedJSHeapSize: performance.memory.usedJSHeapSize } : null)),
     test: testName,
     worker,
   }

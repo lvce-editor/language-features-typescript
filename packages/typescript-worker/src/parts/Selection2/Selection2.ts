@@ -3,11 +3,7 @@ import { getOffset } from '../GetOffset/GetOffset.ts'
 import * as GetOrCreateLanguageService from '../GetOrCreateLanguageService/GetOrCreateLanguageService.ts'
 import { getPositionAt } from '../GetPositionAt/GetPositionAt.ts'
 
-const getNextRange = (
-  range: SelectionRange,
-  selectionStart: number,
-  selectionEnd: number,
-): SelectionRange | undefined => {
+const getNextRange = (range: SelectionRange, selectionStart: number, selectionEnd: number): SelectionRange | undefined => {
   let current: SelectionRange | undefined = range
   while (current) {
     const rangeStart = current.textSpan.start
@@ -22,13 +18,7 @@ const getNextRange = (
   return undefined
 }
 
-const expandSelection = (
-  text: string,
-  languageService: any,
-  uri: string,
-  positions: readonly number[] | Uint32Array,
-  index: number,
-): number[] => {
+const expandSelection = (text: string, languageService: any, uri: string, positions: readonly number[] | Uint32Array, index: number): number[] => {
   const anchorOffset = getOffset(text, positions[index], positions[index + 1])
   const activeOffset = getOffset(text, positions[index + 2], positions[index + 3])
   const selectionStart = Math.min(anchorOffset, activeOffset)
@@ -48,10 +38,7 @@ const expandSelection = (
   return [endPosition.rowIndex, endPosition.columnIndex, startPosition.rowIndex, startPosition.columnIndex]
 }
 
-export const expandSelection2 = async (
-  textDocument: any,
-  positions: readonly number[] | Uint32Array,
-): Promise<number[]> => {
+export const expandSelection2 = async (textDocument: any, positions: readonly number[] | Uint32Array): Promise<number[]> => {
   const { fs, languageService } = GetOrCreateLanguageService.getOrCreateLanguageService(textDocument.uri)
   fs.writeFile(textDocument.uri, textDocument.text)
   const newPositions: number[] = []

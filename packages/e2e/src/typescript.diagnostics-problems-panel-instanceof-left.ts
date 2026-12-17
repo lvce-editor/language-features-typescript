@@ -2,17 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.diagnostics-problems-panel-instanceof-left'
 
-export const test: Test = async ({
-  Command,
-  expect,
-  FileSystem,
-  Locator,
-  Main,
-  Panel,
-  Problems,
-  Settings,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Panel, Problems, Settings, Workspace }) => {
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
@@ -30,7 +20,5 @@ export const test: Test = async ({
   await expect(problems).toHaveCount(2)
   const problemInfo = problems.nth(1)
   const label = problemInfo.locator('.ProblemLabel')
-  await expect(label).toHaveText(
-    "The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter.",
-  )
+  await expect(label).toHaveText("The left-hand side of an 'instanceof' expression must be of type 'any', an object type or a type parameter.")
 }

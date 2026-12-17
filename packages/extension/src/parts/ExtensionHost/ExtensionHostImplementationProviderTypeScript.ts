@@ -13,8 +13,7 @@ export const provideImplementations = async (textDocument: any, offset: number):
       executeCommand('GetActiveEditor.getTextDocument') as Promise<{ uri: string; text: string } | undefined>,
       executeCommand('GetActiveEditor.getSelections') as Promise<number[]>,
     ])
-    const active = (await executeCommand('GetActiveEditor.getActiveEditorInfo')) as
-      { id: number; uri: string } | undefined
+    const active = (await executeCommand('GetActiveEditor.getActiveEditorInfo')) as { id: number; uri: string } | undefined
     if (!document || document.uri !== textDocument.uri || active?.id !== textDocument.uid || selections.length < 4)
       throw new Error('The implementation request editor is no longer active')
     offset = getOffset(document, { columnIndex: selections[3], rowIndex: selections[2] })

@@ -4,10 +4,7 @@ export const name = 'typescript.native-ts7'
 
 export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
   const root = await FileSystem.getTmpDir({ scheme: 'file' })
-  await FileSystem.writeFile(
-    `${root}/tsconfig.json`,
-    JSON.stringify({ compilerOptions: { strict: true }, files: ['main.ts'] }),
-  )
+  await FileSystem.writeFile(`${root}/tsconfig.json`, JSON.stringify({ compilerOptions: { strict: true }, files: ['main.ts'] }))
   const uri = `${root}/main.ts`
   await FileSystem.writeFile(uri, 'const value: string = 123;\n')
   await Settings.update({ 'editor.diagnostics': true, 'typescript.useTs7': true })
@@ -35,9 +32,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
     workerCommandError = String(error)
   }
   if (!workerCommandError.includes('command typescript.getProjectCacheStatistics not found')) {
-    throw new Error(
-      `Native mode must dispose worker-only commands: ${workerCommandError || 'worker command succeeded'}`,
-    )
+    throw new Error(`Native mode must dispose worker-only commands: ${workerCommandError || 'worker command succeeded'}`)
   }
   await Editor.setText('const value: string = "valid";\n')
   await Command.execute('Editor.waitForDiagnostics')

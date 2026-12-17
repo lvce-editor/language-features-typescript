@@ -12,11 +12,11 @@ export interface TypeScriptLibManifest {
 
 interface SyncAccessHandle {
   close(): void
+  flush(): void
   getSize(): number
   read(buffer: Uint8Array, options?: { at?: number }): number
-  write(buffer: Uint8Array, options?: { at?: number }): number
   truncate(size: number): void
-  flush(): void
+  write(buffer: Uint8Array, options?: { at?: number }): number
 }
 
 interface LibCache {
@@ -41,7 +41,7 @@ const getHeader = (manifest: TypeScriptLibManifest): Uint8Array => {
 }
 
 const getSha256 = async (content: Uint8Array): Promise<string> => {
-  const digest = await crypto.subtle.digest('SHA-256', content.slice().buffer as ArrayBuffer)
+  const digest = await crypto.subtle.digest('SHA-256', content.slice().buffer)
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
@@ -78,7 +78,7 @@ const getFileContents = async (manifest: TypeScriptLibManifest): Promise<Uint8Ar
     if (index >= manifest.files.length) {
       return
     }
-    const { fileName, sha256, byteLength } = manifest.files[index]
+    const { byteLength, fileName, sha256 } = manifest.files[index]
     const url = GetLibFileUrl.getLibFileUrl(fileName)
     // Request declaration text: the development server otherwise transpiles .ts files.
     const response = await fetch(url, { headers: { Accept: 'text/plain' } })
@@ -133,14 +133,14 @@ const populateCache = async (handle: SyncAccessHandle, manifest: TypeScriptLibMa
 
 const getAccessHandle = async (fileHandle: FileSystemFileHandle, mode: 'read-only' | 'readwrite-unsafe') => {
   // @ts-ignore - createSyncAccessHandle is not in the current DOM typings
-  return (await fileHandle.createSyncAccessHandle({ mode })) as SyncAccessHandle
+  return fileHandle.createSyncAccessHandle({ mode })
 }
 
 const createLibCache = (handle: SyncAccessHandle, manifest: TypeScriptLibManifest): LibCache => {
   const offsets = new Map<string, { offset: number; byteLength: number }>()
   let offset = HEADER_SIZE
   for (const file of manifest.files) {
-    offsets.set(file.fileName, { offset, byteLength: file.byteLength })
+    offsets.set(file.fileName, { byteLength: file.byteLength, offset })
     offset += file.byteLength
   }
   return {

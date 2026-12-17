@@ -2,16 +2,15 @@
 import * as Position from '../Position/Position.ts'
 
 /**
- * @param {vscode.TextDocument} textDocument
- * @param {readonly import('typescript/lib/protocol').DefinitionInfo[]} tsResult
- * @returns {vscode.DefinitionResult|undefined}
- */
+@param {vscode.TextDocument} textDocument
+@param {readonly import('typescript/lib/protocol').DefinitionInfo[]} tsResult
+@returns {vscode.DefinitionResult|undefined}
+*/
 export const getDefinitionFromTsResult = (textDocument: any, tsResult: any[]): any => {
   if (tsResult.length === 0) {
     return undefined
   }
-  const firstDefinition = tsResult[0]
-  const { end, file, start } = firstDefinition
+  const { end, file, start } = tsResult[0]
   if (file === textDocument.uri) {
     const startOffset = Position.getOffset(textDocument, start)
     const endOffset = Position.getOffset(textDocument, end)

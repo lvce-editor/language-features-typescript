@@ -19,8 +19,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
     return result
   }
   let previous = await trace(text)
-  if (previous.loadedFileCount < 200)
-    throw new Error(`Expected real Three.js declaration graph: ${JSON.stringify(previous)}`)
+  if (previous.loadedFileCount < 200) throw new Error(`Expected real Three.js declaration graph: ${JSON.stringify(previous)}`)
   for (let i = 0; i < 5; i++) {
     const next = await trace(text.replace("'blue'", () => `'blue${i}'`))
     if (next.compilerVersion !== previous.compilerVersion || next.loadedFileCount < 200) {

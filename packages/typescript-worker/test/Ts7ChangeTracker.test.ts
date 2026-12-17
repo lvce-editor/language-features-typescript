@@ -79,15 +79,12 @@ test('dependency folders are tracked by package manager state from their outermo
     calls.push(method)
     if (method === 'FileCache.getChanges') return { active: true, revision: 2, uris: [] }
     if (method === 'FileCache.getHashes') {
-      return params[0].map((uri: string) =>
-        uri === 'file:///C:/project/node_modules/.package-lock.json' ? lock.hash : null,
-      )
+      return params[0].map((uri: string) => (uri === 'file:///C:/project/node_modules/.package-lock.json' ? lock.hash : null))
     }
     if (method === 'FileCache.getValidation') {
       return {
         available: params[1].map(
-          (uri: string) =>
-            uri === 'file:///C:/project/node_modules' || (uri === 'file:///C:/plain/node_modules' && lock.nestedExists),
+          (uri: string) => uri === 'file:///C:/project/node_modules' || (uri === 'file:///C:/plain/node_modules' && lock.nestedExists),
         ),
         entries: [],
       }
@@ -128,7 +125,7 @@ test('dependency folders are tracked by package manager state from their outermo
 test('dependency files are compared with the disk by content hash', async () => {
   const hash = async (content: string) => {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(content))
-    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
   }
   const file = 'file:///C:/project/node_modules/pkg/index.d.ts'
   const disk = new Map<string, string | null>([[file, await hash('export declare const a: 1')]])

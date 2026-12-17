@@ -30,9 +30,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
   if (!/typescript-performance-trace-\d+\.json$/.test(outputDocument.uri) || outputDocument.uri.includes('?')) {
     throw new Error(`Expected a query-free JSON trace URI, received ${outputDocument.uri}`)
   }
-  if ((await FileSystem.readFile(outputDocument.uri)) !== JSON.stringify(trace, null, 2)) {
-    throw new Error('Expected the trace document to contain the pretty-printed performance trace')
-  }
+  await FileSystem.shouldHaveFile(outputDocument.uri, JSON.stringify(trace, null, 2))
   await Editor.shouldHaveText(JSON.stringify(trace, null, 2))
   const warmTrace = (await Command.executeExtensionCommand('typescript.showPerformanceTrace', {
     text: await FileSystem.readFile(uri),
@@ -46,7 +44,5 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
     throw new Error(`Expected a fresh query-free trace URI, received ${latestOutputDocument.uri}`)
   }
   await Editor.shouldHaveText(JSON.stringify(warmTrace, null, 2))
-  if ((await FileSystem.readFile(latestOutputDocument.uri)) !== JSON.stringify(warmTrace, null, 2)) {
-    throw new Error('Expected the trace document to refresh with the latest performance trace')
-  }
+  await FileSystem.shouldHaveFile(latestOutputDocument.uri, JSON.stringify(warmTrace, null, 2))
 }

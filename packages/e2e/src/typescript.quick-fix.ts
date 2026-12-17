@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.quick-fix'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
+export const test: Test = async ({ Command, Editor, EditorSourceAction, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
   // arrange
   const workspaceUrl = await FileSystem.getTmpDir({ scheme: 'file' })
   await FileSystem.mkdir(`${workspaceUrl}/src`)
@@ -51,7 +51,7 @@ const items: DragDataItem[] = [
   await expect(organizeImports).toBeVisible()
   const addImports = Locator('.SourceActionItem', { hasText: 'Add All Missing Imports' })
   await expect(addImports).toBeVisible()
-  await Command.execute('EditorSourceAction.selectItem', 'Add missing properties')
+  await EditorSourceAction.selectItem('Add missing properties')
 
   // assert
   const actions = Locator('.SourceActionItem')

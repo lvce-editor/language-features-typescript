@@ -33,8 +33,7 @@ const open = async (name: string): Promise<FileContentCache | undefined> => {
   return handle ? createFileContentCache(handle) : undefined
 }
 
-const directoryIdentity = (value: readonly string[]): string =>
-  JSON.stringify(value.toSorted((a, b) => a.localeCompare(b)))
+const directoryIdentity = (value: readonly string[]): string => JSON.stringify(value.toSorted((a, b) => a.localeCompare(b)))
 
 export const createCachedClient = (
   client: SyncRpc,
@@ -82,21 +81,19 @@ export const createCachedClient = (
     return root !== undefined && !!getDependencyLockHash(root) && !!dependencyGenerations.get(root)
   }
   const loadDependencyGeneration = (root: string, hash: string): DependencyGeneration => {
-    if (client.isWatchedPath?.(`${root}/node_modules`))
-      return { directories: {}, exists: {}, hashes: {}, lockHash: hash }
+    if (client.isWatchedPath?.(`${root}/node_modules`)) return { directories: {}, exists: {}, hashes: {}, lockHash: hash }
     try {
       const saved = JSON.parse(metadata?.get(root) || 'null')
       if (saved?.lockHash !== hash || !saved?.hashes || typeof saved.hashes !== 'object') {
         return { directories: {}, exists: {}, hashes: {}, lockHash: hash }
       }
       const directories = Object.fromEntries(
-        Object.entries(saved.directories || {}).filter(
-          ([, value]) => Array.isArray(value) && value.every((entry) => typeof entry === 'string'),
-        ),
+        Object.entries(saved.directories || {}).filter(([, value]) => Array.isArray(value) && value.every((entry) => typeof entry === 'string')),
       ) as Record<string, string[]>
-      const exists = Object.fromEntries(
-        Object.entries(saved.exists || {}).filter(([, value]) => typeof value === 'boolean'),
-      ) as Record<string, boolean>
+      const exists = Object.fromEntries(Object.entries(saved.exists || {}).filter(([, value]) => typeof value === 'boolean')) as Record<
+        string,
+        boolean
+      >
       const hashes = Object.fromEntries(
         Object.entries(saved.hashes).filter(([, value]) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)),
       ) as Record<string, string>
@@ -111,8 +108,7 @@ export const createCachedClient = (
     }
   }
   const getDependencyLockHash = (root: string): string | null => {
-    if (!root.startsWith('file://') || (client.isWatchedPath && !client.isWatchedPath(`${root}/node_modules`)))
-      return null
+    if (!root.startsWith('file://') || (client.isWatchedPath && !client.isWatchedPath(`${root}/node_modules`))) return null
     if (dependencyLocks.has(root)) return dependencyLocks.get(root) ?? null
     let hash: string | null = null
     try {
@@ -129,8 +125,7 @@ export const createCachedClient = (
     return hash
   }
   const refreshDependencyLockHash = (root: string): string | null => {
-    if (!root.startsWith('file://') || (client.isWatchedPath && !client.isWatchedPath(`${root}/node_modules`)))
-      return null
+    if (!root.startsWith('file://') || (client.isWatchedPath && !client.isWatchedPath(`${root}/node_modules`))) return null
     let hash: string | null = null
     try {
       hash = getHashes([`${root}/node_modules/.package-lock.json`])[0]
@@ -189,13 +184,7 @@ export const createCachedClient = (
     if (method === 'SyncApi.exists' && !value) missing.add(uri)
     if (method === 'SyncApi.readDirSync') directories.set(uri, directoryIdentity(value))
   }
-  const storeResolution = (
-    method: string,
-    uri: unknown,
-    root: string | undefined,
-    lockHash: string | null,
-    value: unknown,
-  ): void => {
+  const storeResolution = (method: string, uri: unknown, root: string | undefined, lockHash: string | null, value: unknown): void => {
     if (!root || !lockHash || typeof uri !== 'string') return
     if (method === 'SyncApi.readDirSync' && Array.isArray(value) && value.every((entry) => typeof entry === 'string')) {
       persistDependencyResolution(root, uri, value)
@@ -285,11 +274,7 @@ export const createCachedClient = (
     }
     return changed
   }
-  const addDependencyRoots = (
-    roots: Set<string>,
-    uris: Iterable<string>,
-    getRoot: (uri: string) => string | undefined,
-  ): void => {
+  const addDependencyRoots = (roots: Set<string>, uris: Iterable<string>, getRoot: (uri: string) => string | undefined): void => {
     for (const uri of uris) {
       const root = cacheNodeModules ? getRoot(uri) : undefined
       if (root !== undefined) roots.add(root)
@@ -343,9 +328,7 @@ export const createCachedClient = (
       !state ||
       !Array.isArray(state.entries) ||
       state.entries.length !== directoryUris.length ||
-      state.entries.some(
-        (entries: unknown) => !(Array.isArray(entries) && entries.every((entry: unknown) => typeof entry === 'string')),
-      ) ||
+      state.entries.some((entries: unknown) => !(Array.isArray(entries) && entries.every((entry: unknown) => typeof entry === 'string'))) ||
       !Array.isArray(state.available) ||
       state.available.length !== missingUris.length ||
       state.available.some((entry: unknown) => typeof entry !== 'boolean')
@@ -457,12 +440,7 @@ const startWatching = async (): Promise<WatchDescriptor | null> => {
 
 export const initialize = async (client: SyncRpc, fs: IFileSystem, cacheNodeModules = true): Promise<SyncRpc> => {
   const watchReady = startWatching()
-  const [general, dependencies, metadata, descriptor] = await Promise.all([
-    open('files-v1'),
-    open('node-modules-v1'),
-    openMetadata(),
-    watchReady,
-  ])
+  const [general, dependencies, metadata, descriptor] = await Promise.all([open('files-v1'), open('node-modules-v1'), openMetadata(), watchReady])
   const watch = descriptor
   const watchedClient = createWatchClient(client, watch, () => {
     if (watch) void Rpc.invoke('FileCache.stopWatching', watch.id).catch(() => {})

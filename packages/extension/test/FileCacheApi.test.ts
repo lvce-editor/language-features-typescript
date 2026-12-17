@@ -25,9 +25,12 @@ test('uses disk identities without reading contents, and hashes unsupported cust
     if (uri === 'memfs:///empty') return ''
     throw new Error('Not found')
   })
-  expect(
-    await getIdentities(['/project/file.ts', '/project/missing.ts', 'memfs:///empty', 'memfs:///missing']),
-  ).toEqual([hash, null, 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', null])
+  expect(await getIdentities(['/project/file.ts', '/project/missing.ts', 'memfs:///empty', 'memfs:///missing'])).toEqual([
+    hash,
+    null,
+    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    null,
+  ])
   expect(getFileHashes).toHaveBeenCalledWith(['file:///project/file.ts', 'file:///project/missing.ts'])
   expect(readFile.mock.calls.map((call) => call[0])).toEqual(['memfs:///empty', 'memfs:///missing'])
 })

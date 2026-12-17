@@ -7,7 +7,5 @@ test('empty string', () => {
 })
 
 test('deprecated', () => {
-  expect(ConvertTsCompletionKindModifiers.convertTsCompletionKindModifiers('deprecated')).toBe(
-    CompletionItemFlags.Deprecated,
-  )
+  expect(ConvertTsCompletionKindModifiers.convertTsCompletionKindModifiers('deprecated')).toBe(CompletionItemFlags.Deprecated)
 })

@@ -16,15 +16,13 @@ test('copyExtensionSchemas copies every schema into the packaged extension', asy
 
   try {
     await mkdir(join(extensionPath, 'schemas'), { recursive: true })
-    await Promise.all(
-      Object.entries(schemas).map(([name, content]) => writeFile(join(extensionPath, 'schemas', name), content)),
-    )
+    await Promise.all(Object.entries(schemas).map(([name, content]) => writeFile(join(extensionPath, 'schemas', name), content)))
 
     await copyExtensionSchemas(extensionPath, distPath)
 
-    await expect(
-      Promise.all(Object.keys(schemas).map((name) => readFile(join(distPath, 'schemas', name), 'utf8'))),
-    ).resolves.toEqual(Object.values(schemas))
+    await expect(Promise.all(Object.keys(schemas).map((name) => readFile(join(distPath, 'schemas', name), 'utf8')))).resolves.toEqual(
+      Object.values(schemas),
+    )
   } finally {
     await rm(temporaryDirectory, { recursive: true, force: true })
   }

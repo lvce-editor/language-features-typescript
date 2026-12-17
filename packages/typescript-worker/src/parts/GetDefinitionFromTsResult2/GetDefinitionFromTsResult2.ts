@@ -20,11 +20,7 @@ const getUri = (fileName: string) => {
   return fileName
 }
 
-const getText = async (
-  fileName: string,
-  fs: IFileSystem,
-  readFile: (uri: string) => Promise<string>,
-): Promise<string> => {
+const getText = async (fileName: string, fs: IFileSystem, readFile: (uri: string) => Promise<string>): Promise<string> => {
   const cachedText = fs.readFile(fileName)
   if (cachedText) {
     return cachedText
@@ -46,8 +42,7 @@ export const getDefinitionFromTsResult2 = async (
   if (tsResult.length === 0) {
     return undefined
   }
-  const firstDefinition = tsResult[0]
-  const { fileName, textSpan } = firstDefinition
+  const { fileName, textSpan } = tsResult[0]
   const uri = getUri(fileName)
   const text = await getText(fileName, fs, readFile)
   const startOffset = textSpan.start

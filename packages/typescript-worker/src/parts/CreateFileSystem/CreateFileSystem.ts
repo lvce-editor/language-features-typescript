@@ -21,7 +21,7 @@ export const createFileSystem = (readSavedFile?: (uri: string) => string | undef
       return versions[uri]?.toString() ?? `disk:${diskVersion}`
     },
     getVersion() {
-      return version.toString()
+      return String(version)
     },
     readFile(uri) {
       return files[uri]

@@ -5,15 +5,7 @@ const invokeSync = jest.fn((_method: string, ..._params: readonly unknown[]): un
 const state = { documentRegistry: {} }
 
 const createTypeScriptLanguageService = jest.fn(
-  (
-    _ts: unknown,
-    _fs: unknown,
-    _client: unknown,
-    _config: unknown,
-    _registry: unknown,
-    _roots: unknown,
-    _references: unknown,
-  ) => ({
+  (_ts: unknown, _fs: unknown, _client: unknown, _config: unknown, _registry: unknown, _roots: unknown, _references: unknown) => ({
     dispose: jest.fn(),
     getProgram: jest.fn(),
   }),
@@ -54,8 +46,7 @@ jest.unstable_mockModule('../src/parts/ResolveTsconfig/ResolveTsconfig.ts', () =
   })),
 }))
 
-const { getOrCreateLanguageService, resetLanguageServices } =
-  await import('../src/parts/GetOrCreateLanguageService/GetOrCreateLanguageService.ts')
+const { getOrCreateLanguageService, resetLanguageServices } = await import('../src/parts/GetOrCreateLanguageService/GetOrCreateLanguageService.ts')
 
 test('warm JavaScript requests skip repeated config resolution and refresh after disk changes', async () => {
   resetLanguageServices()
@@ -110,32 +101,29 @@ test('records newly created and reused project details in a performance trace', 
   expect(reusedTrace.languageService.cache).toBe('reused')
 })
 
-test.each([new Error('read timed out'), 'read timed out'])(
-  'retains the first failed RPC in its trace: %s',
-  async (error) => {
-    resetLanguageServices()
-    const PerformanceTrace = await import('../src/parts/PerformanceTrace/PerformanceTrace.ts')
-    const trace = PerformanceTrace.createPerformanceTrace('/workspace/failure-main.tsx')
-    getOrCreateLanguageService(trace.file.uri, trace)
-    const client = createTypeScriptLanguageService.mock.calls.at(-1)![2] as {
-      invokeSync(method: string, ...params: readonly unknown[]): unknown
-    }
-    invokeSync.mockImplementationOnce(() => {
-      throw error
-    })
-    expect(() => client.invokeSync('SyncApi.readFileSync', '/workspace/missing.ts')).toThrow()
-    expect(trace.syncRpc.failure).toEqual({
-      message: 'read timed out',
-      method: 'SyncApi.readFileSync',
-      uri: '/workspace/missing.ts',
-    })
-    invokeSync.mockImplementationOnce(() => {
-      throw new Error('later failure')
-    })
-    expect(() => client.invokeSync('SyncApi.getWorkspaceUri')).toThrow('later failure')
-    expect(trace.syncRpc.failure?.message).toBe('read timed out')
-  },
-)
+test.each([new Error('read timed out'), 'read timed out'])('retains the first failed RPC in its trace: %s', async (error) => {
+  resetLanguageServices()
+  const PerformanceTrace = await import('../src/parts/PerformanceTrace/PerformanceTrace.ts')
+  const trace = PerformanceTrace.createPerformanceTrace('/workspace/failure-main.tsx')
+  getOrCreateLanguageService(trace.file.uri, trace)
+  const client = createTypeScriptLanguageService.mock.calls.at(-1)![2] as {
+    invokeSync(method: string, ...params: readonly unknown[]): unknown
+  }
+  invokeSync.mockImplementationOnce(() => {
+    throw error
+  })
+  expect(() => client.invokeSync('SyncApi.readFileSync', '/workspace/missing.ts')).toThrow()
+  expect(trace.syncRpc.failure).toEqual({
+    message: 'read timed out',
+    method: 'SyncApi.readFileSync',
+    uri: '/workspace/missing.ts',
+  })
+  invokeSync.mockImplementationOnce(() => {
+    throw new Error('later failure')
+  })
+  expect(() => client.invokeSync('SyncApi.getWorkspaceUri')).toThrow('later failure')
+  expect(trace.syncRpc.failure?.message).toBe('read timed out')
+})
 
 test('rebuilds and disposes project state when external file identities change', () => {
   const previousRegistry = state.documentRegistry

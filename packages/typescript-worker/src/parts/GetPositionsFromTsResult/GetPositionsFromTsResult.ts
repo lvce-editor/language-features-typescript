@@ -1,9 +1,6 @@
 import type * as TypeScriptProtocol from '../TypeScriptProtocol/TypeScriptProtocol.ts'
 
-export const getPositionsFromTsResult = (
-  positions: Uint32Array,
-  tsResult: readonly TypeScriptProtocol.SelectionRange[],
-) => {
+export const getPositionsFromTsResult = (positions: Uint32Array, tsResult: readonly TypeScriptProtocol.SelectionRange[]) => {
   if (!tsResult || tsResult.length === 0) {
     return []
   }

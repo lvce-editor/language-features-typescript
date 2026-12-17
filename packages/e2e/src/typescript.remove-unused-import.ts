@@ -2,7 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.remove-unused-import'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Editor, EditorSourceAction, expect, FileSystem, Locator, Main, Workspace }) => {
   const fixtureUrl = import.meta.resolve('../fixtures/remove-unused-import')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
   await Workspace.setUri(workspaceUrl)
@@ -15,7 +15,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const removeImportAction = Locator('.SourceActionItem', { hasText: actionName })
   await expect(removeImportAction).toBeVisible()
   await expect(removeImportAction).toHaveText(actionName)
-  await Command.execute('EditorSourceAction.selectItem', actionName)
+  await EditorSourceAction.selectItem(actionName)
 
   await Editor.shouldHaveText(`import { add } from './math.ts'
 

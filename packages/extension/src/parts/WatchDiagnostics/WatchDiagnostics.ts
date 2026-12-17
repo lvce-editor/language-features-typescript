@@ -1,10 +1,4 @@
-import {
-  createFileSystemWatcher,
-  executeCommand,
-  getWorkspaceUri,
-  type FileSystemWatcher,
-  type FileSystemWatchEvent,
-} from '@lvce-editor/api'
+import { createFileSystemWatcher, executeCommand, getWorkspaceUri, type FileSystemWatcher, type FileSystemWatchEvent } from '@lvce-editor/api'
 
 interface Session {
   timer?: ReturnType<typeof setTimeout>
@@ -31,15 +25,10 @@ const start = async (session: Session): Promise<FileSystemWatcher | undefined> =
   try {
     const workspace = await getWorkspaceUri()
     const watchSources = workspace.startsWith('remote-ssh://')
-    if (
-      state.session !== session ||
-      (!watchSources && !workspace.startsWith('file://') && !workspace.startsWith('remote-server://'))
-    ) {
+    if (state.session !== session || (!watchSources && !workspace.startsWith('file://') && !workspace.startsWith('remote-server://'))) {
       return undefined
     }
-    return await createFileSystemWatcher({ exclude: ['.git', '.cache'], roots: [workspace] }, (event) =>
-      handleChange(session, event, watchSources),
-    )
+    return await createFileSystemWatcher({ exclude: ['.git', '.cache'], roots: [workspace] }, (event) => handleChange(session, event, watchSources))
   } catch (error) {
     console.warn('TypeScript dependency watcher could not start', error)
     return undefined

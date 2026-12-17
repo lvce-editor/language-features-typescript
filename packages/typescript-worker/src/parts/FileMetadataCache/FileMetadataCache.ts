@@ -8,7 +8,9 @@ export interface FileMetadataCache {
 
 const maxBytes = 4 * 1024 * 1024
 
-/** Small best-effort JSON store. Invalid or interrupted metadata is discarded. */
+/**
+Small best-effort JSON store. Invalid or interrupted metadata is discarded.
+*/
 export const createFileMetadataCache = (handle: SyncHandle): FileMetadataCache => {
   let closed = false
   let writePending = false
@@ -50,7 +52,7 @@ export const createFileMetadataCache = (handle: SyncHandle): FileMetadataCache =
       const parsed: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid metadata')
       for (const [key, value] of Object.entries(parsed)) {
-        if (typeof value !== 'string') throw new Error('Invalid metadata entry')
+        if (typeof value !== 'string') throw new TypeError('Invalid metadata entry')
         values.set(key, value)
       }
     }

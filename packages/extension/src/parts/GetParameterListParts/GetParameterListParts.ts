@@ -4,10 +4,10 @@ import * as Character from '../Character/Character.ts'
 import * as TsDisplayPartKind from '../TsDisplayPartKind/TsDisplayPartKind.ts'
 
 /**
- *
- * @param {import('typescript').SymbolDisplayPart[]} displayParts
- * @returns
- */
+
+@param {import('typescript').SymbolDisplayPart[]} displayParts
+@returns
+*/
 export const getParameterListParts = (displayParts: any[]): any[] => {
   const parts = []
   let isInMethod = false

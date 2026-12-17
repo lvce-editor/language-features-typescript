@@ -1,9 +1,4 @@
-import {
-  exists as existsApi,
-  getWorkspaceUri as getWorkspaceUriApi,
-  readDirWithFileTypes,
-  readFile,
-} from '@lvce-editor/api'
+import { exists as existsApi, getWorkspaceUri as getWorkspaceUriApi, readDirWithFileTypes, readFile } from '@lvce-editor/api'
 import * as SyncSetupState from '../SyncSetupState/SyncSetupState.ts'
 import { toFileUri } from '../ToFileUri/ToFileUri.ts'
 import { writeResult } from '../WriteResult/WriteResult.ts'
@@ -17,12 +12,7 @@ export const dispose = (id: number): void => {
   }
 }
 
-export const syncSetupShared = async (
-  id: number,
-  shared: SharedArrayBuffer,
-  maxDelay: number,
-  textHandle?: FileSystemFileHandle,
-): Promise<void> => {
+export const syncSetupShared = async (id: number, shared: SharedArrayBuffer, maxDelay: number, textHandle?: FileSystemFileHandle): Promise<void> => {
   let textAccessHandle: FileSystemSyncAccessHandle | undefined
   if (textHandle && typeof textHandle.createSyncAccessHandle === 'function') {
     try {

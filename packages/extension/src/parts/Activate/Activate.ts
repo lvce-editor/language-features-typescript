@@ -62,11 +62,7 @@ export const activate = async (): Promise<void> => {
     registerFileReferenceProvider({
       id: `typescript.provideFileReferences.${languageId}`,
       languageId,
-      async provideFileReferences(textDocument: {
-        readonly uri: string
-        readonly text: string
-        readonly languageId: string
-      }) {
+      async provideFileReferences(textDocument: { readonly uri: string; readonly text: string; readonly languageId: string }) {
         await activation.promise
         const worker = await TypeScriptWorker.getInstance()
         return worker.invoke('References.provideFileReferences', textDocument)
