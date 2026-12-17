@@ -8,7 +8,7 @@ export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/toggle-block-comment-jsx')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.tsx`)
   await Editor.setSelections([3, 15, 3, 15])
 

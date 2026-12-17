@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, FileSystem, Main, Settings, Workspac
   const fixtureUrl = import.meta.resolve('../fixtures/performance-trace-cache')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
   // eslint-disable-next-line @typescript-eslint/no-deprecated
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': false })
   const uri = `${workspaceUrl}/src/main.ts`
   await Main.openUri(uri)

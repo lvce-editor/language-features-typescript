@@ -6,7 +6,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   // arrange
   const tmpDir = await FileSystem.getTmpDir()
   await FileSystem.writeFile(`${tmpDir}/tsconfig.json`, '{\n  \n}')
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await Main.openUri(`${tmpDir}/tsconfig.json`)
   await Editor.setCursor(1, 2)
 

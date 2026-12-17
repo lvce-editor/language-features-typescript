@@ -15,7 +15,8 @@ test('requests library text synchronously with the plain-text accept header', ()
     setRequestHeader = setRequestHeader
     send = send
   }
-  const original = XMLHttpRequest
+  // eslint-disable-next-line unicorn/no-unnecessary-global-this -- Node has no XMLHttpRequest global, so the bare name throws a ReferenceError
+  const original = globalThis.XMLHttpRequest
   globalThis.XMLHttpRequest = MockXmlHttpRequest as unknown as typeof XMLHttpRequest
   try {
     expect(getTextSync('https://example.test/lib.d.ts')).toBe('declare const value: string')

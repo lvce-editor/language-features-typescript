@@ -5,7 +5,7 @@ export const name = 'typescript.grow-selection-multiple-cursors'
 export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   const fixtureUrl = import.meta.resolve('../fixtures/grow-selection')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
   await Editor.setSelections(new Uint32Array([1, 26, 1, 26, 1, 32, 1, 32]))
 

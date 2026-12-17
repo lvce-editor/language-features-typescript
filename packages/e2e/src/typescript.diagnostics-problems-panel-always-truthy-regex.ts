@@ -5,7 +5,7 @@ export const name = 'typescript.diagnostics-problems-panel-always-truthy-regex'
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Panel, Problems, Settings, Workspace }) => {
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': true })
 
   await Main.openUri(`${workspaceUrl}/src/always-truthy-regex.ts`)

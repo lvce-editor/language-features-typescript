@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics-monorepo-node-modules')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': true })
 
   // act

@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
   // eslint-disable-next-line @typescript-eslint/no-deprecated
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': false })
 
   const uri = `${workspaceUrl}/src/multiple.ts`

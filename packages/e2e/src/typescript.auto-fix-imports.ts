@@ -6,7 +6,7 @@ export const test: Test = async ({ Editor, EditorSourceAction, expect, FileSyste
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/auto-fix-imports')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': true })
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
 

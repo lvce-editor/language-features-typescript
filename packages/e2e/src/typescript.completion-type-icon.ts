@@ -7,7 +7,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   const uri = `${workspace}/test.ts`
   const text = 'const texture: GPUTextureViewDim'
   await FileSystem.writeFile(uri, text)
-  await Workspace.setPath(workspace)
+  await Workspace.setUri(workspace)
   await Main.openUri(uri)
   await Editor.setCursor(0, text.length)
   await Editor.openCompletion()

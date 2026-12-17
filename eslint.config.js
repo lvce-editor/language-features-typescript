@@ -28,6 +28,14 @@ export default defineConfig([
     },
   },
   {
+    // e2e-integration has no package.json: prepare.mjs copies it into a pinned lvce-editor checkout,
+    // which provides @lvce-editor/test-with-playwright.
+    files: ['packages/e2e-integration/**/*.ts'],
+    rules: {
+      'n/no-extraneous-import': 'off',
+    },
+  },
+  {
     files: ['packages/{extension,typescript-worker}/src/parts/GetParameterListParts/GetParameterListParts.ts'],
     rules: {
       'sonarjs/cognitive-complexity': 'off',

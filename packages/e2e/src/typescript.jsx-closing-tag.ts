@@ -8,7 +8,7 @@ export const test: Test = async ({ Editor, FileSystem, Workspace }) => {
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/jsx-closing-tag')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Editor.setCursor(1, 13)
 
   // act

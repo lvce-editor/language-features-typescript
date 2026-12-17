@@ -8,7 +8,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, Main, Workspace 
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/semantic-highlighting')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
 
   // act
   await Main.openUri(`${workspaceUrl}/src/test.js`)

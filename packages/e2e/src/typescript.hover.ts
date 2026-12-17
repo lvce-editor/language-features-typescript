@@ -10,7 +10,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
     `${workspaceUrl}/src/test.ts`,
     '/** Documentation with undefined. */\nexport const hoverExample: string | undefined = undefined\n',
   )
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
   await Editor.setCursor(1, 15)
 
