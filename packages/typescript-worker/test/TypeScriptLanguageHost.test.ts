@@ -365,6 +365,24 @@ test('missing file reads should return undefined', () => {
   expect(host.readFile?.('/project/missing.ts')).toBeUndefined()
 })
 
+test('script snapshots are undefined when the synchronous read returns no content', () => {
+  const host = create(
+    TypeScript,
+    createFileSystem(),
+    {
+      invokeSync(method: string, uri: string) {
+        if (method === 'SyncApi.readFileSync' && uri === '/project/empty-result.ts') {
+          return undefined
+        }
+        throw new Error(`unexpected request ${method} ${uri}`)
+      },
+    },
+    emptyTsconfig,
+  )
+
+  expect(host.getScriptSnapshot('/project/empty-result.ts')).toBeUndefined()
+})
+
 test('script snapshots fall back to synchronous reads when the in-memory file is absent', () => {
   const fileSystem = createFileSystem()
   const host = create(
