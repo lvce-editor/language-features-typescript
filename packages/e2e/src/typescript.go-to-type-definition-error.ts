@@ -9,7 +9,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/go-to-type-definition-error')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
   await Editor.setCursor(3, 4)
 
@@ -19,7 +19,5 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   // assert
   const overlayMessage = Locator('.EditorOverlayMessage')
   await expect(overlayMessage).toBeVisible()
-  await expect(overlayMessage).toHaveText(
-    `Error: Failed to execute type definition provider: command not found TypeDefinition.getTypeDefinition`,
-  )
+  await expect(overlayMessage).toHaveText(`Error: Failed to execute type definition provider: command not found TypeDefinition.getTypeDefinition`)
 }

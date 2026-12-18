@@ -30,15 +30,12 @@ export const resolveCompletion = async (
   await TextDocumentSync.openTextDocuments2(typescriptRpc, [textDocument])
   const tsPosition = await Position.getTsPosition(textDocument, offset)
   const entryNames = getEntryNames(name, completionItem)
-  const tsResult = await typescriptRpc.invoke<TypeScriptProtocol.CompletionEntryDetails[]>(
-    'ResolveCompletion.resolveCompletion',
-    {
-      entryNames,
-      file: textDocument.uri,
-      line: tsPosition.line,
-      offset: tsPosition.offset,
-    },
-  )
+  const tsResult = await typescriptRpc.invoke<TypeScriptProtocol.CompletionEntryDetails[]>('ResolveCompletion.resolveCompletion', {
+    entryNames,
+    file: textDocument.uri,
+    line: tsPosition.line,
+    offset: tsPosition.offset,
+  })
   const completion = GetResolvedCompletionItemFromTsResult.getResolveCompletionItemFromTsResult(tsResult)
   return completion
 }

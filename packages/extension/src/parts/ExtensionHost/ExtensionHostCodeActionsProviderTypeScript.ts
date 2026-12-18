@@ -32,8 +32,6 @@ const createAddMissingImports = (): any => {
   return addMissingImports
 }
 
-/**
- */
 export const provideCodeActions = async (textDocument?: any, offset?: number): Promise<any[]> => {
   const organizeImports = createOrganizeImports()
   const addMissingImports = createAddMissingImports()

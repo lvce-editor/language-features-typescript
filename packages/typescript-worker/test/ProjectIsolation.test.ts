@@ -42,8 +42,7 @@ const fixture = () => {
           return uri.map((path: string) => {
             const content = disk.get(path)
             if (content === undefined) return null
-            if (!contentHashes.has(content))
-              contentHashes.set(content, (contentHashes.size + 1).toString(16).padStart(64, '0'))
+            if (!contentHashes.has(content)) contentHashes.set(content, (contentHashes.size + 1).toString(16).padStart(64, '0'))
             return contentHashes.get(content)
           })
         if (method === 'FileCache.getValidation') {
@@ -114,11 +113,7 @@ test('independent roots and programs stay isolated while configured tests and de
   const second = await service(b)
   fs.writeFile(b, 'export const b: number = 2')
   const before = second.getProgram()
-  expect(first.getProgram()?.getRootFileNames()).toEqual([
-    a,
-    '/workspace/a/test/check.ts',
-    '/workspace/a/types/global.d.ts',
-  ])
+  expect(first.getProgram()?.getRootFileNames()).toEqual([a, '/workspace/a/test/check.ts', '/workspace/a/types/global.d.ts'])
   expect(second.getProgram()?.getRootFileNames()).toEqual([b])
   fs.writeFile(a, 'export const a: number = "bad"')
   expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toContain(2322)
@@ -136,19 +131,13 @@ test('new and excluded open documents reuse their config and nested configs take
   expect(await service(created)).toBe(first)
   expect(first.getSemanticDiagnostics(created).map((item) => item.code)).toContain(2322)
   expect(getProjectCount()).toBe(1)
-  disk.set(
-    '/workspace/a/src/tsconfig.json',
-    JSON.stringify({ compilerOptions: { noLib: true, types: [] }, files: ['main.ts'] }),
-  )
+  disk.set('/workspace/a/src/tsconfig.json', JSON.stringify({ compilerOptions: { noLib: true, types: [] }, files: ['main.ts'] }))
   expect(await service(a)).not.toBe(first)
 })
 
 test('cross-project imports and shared override edits update dependent programs without extra roots', async () => {
   const { disk, fs, service } = fixture()
-  disk.set(
-    a,
-    'import { b } from "../../b/src/main.ts"; import { shared } from "../../shared.ts"; export const value: number = b + shared',
-  )
+  disk.set(a, 'import { b } from "../../b/src/main.ts"; import { shared } from "../../shared.ts"; export const value: number = b + shared')
   disk.set(b, 'import { shared } from "../../shared.ts"; export const b: number = shared')
   const first = await service(a)
   const second = await service(b)
@@ -371,10 +360,7 @@ test('a JavaScript-enabled config serves its JavaScript documents in the same se
 test('a newly opened unsaved nested config changes the cached document project', async () => {
   const { fs, service } = fixture()
   const previous = await service(a)
-  fs.writeFile(
-    '/workspace/a/src/tsconfig.json',
-    JSON.stringify({ compilerOptions: { noLib: true, strict: false, types: [] }, files: ['main.ts'] }),
-  )
+  fs.writeFile('/workspace/a/src/tsconfig.json', JSON.stringify({ compilerOptions: { noLib: true, strict: false, types: [] }, files: ['main.ts'] }))
   const next = await service(a)
   expect(next).not.toBe(previous)
   expect(next.getProgram()?.getCompilerOptions().strict).toBe(false)

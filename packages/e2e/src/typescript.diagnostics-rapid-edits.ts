@@ -6,10 +6,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
   const root = await FileSystem.getTmpDir({ scheme: 'memfs' })
   try {
     const uri = `${root}/main.ts`
-    await FileSystem.writeFile(
-      `${root}/tsconfig.json`,
-      JSON.stringify({ compilerOptions: { types: [] }, files: ['main.ts'] }),
-    )
+    await FileSystem.writeFile(`${root}/tsconfig.json`, JSON.stringify({ compilerOptions: { types: [] }, files: ['main.ts'] }))
     await FileSystem.writeFile(uri, 'const value: number = 1;')
     await Workspace.setUri(root)
     await Settings.update({ 'editor.diagnostics': true })
@@ -17,9 +14,9 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
     await Command.execute('Editor.waitForDiagnostics')
     await Editor.shouldHaveDiagnostics([])
     await Command.execute('Editor.selectAll')
-    await Command.execute('Editor.type', 'const value: number = "')
-    for (const character of 'abcdefghij') await Command.execute('Editor.type', character)
-    await Command.execute('Editor.type', '";')
+    await Editor.type('const value: number = "')
+    for (const character of 'abcdefghij') await Editor.type(character)
+    await Editor.type('";')
     await Command.execute('Editor.waitForDiagnostics')
     await Editor.shouldHaveText('const value: number = "abcdefghij";')
     const expectedDiagnostics = [
@@ -37,7 +34,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
     ] as const
     await Editor.shouldHaveDiagnostics(expectedDiagnostics)
     await Command.execute('Editor.selectAll')
-    await Command.execute('Editor.type', 'const value: number = 42;')
+    await Editor.type('const value: number = 42;')
     await Command.execute('Editor.waitForDiagnostics')
     await Editor.shouldHaveDiagnostics([])
   } finally {

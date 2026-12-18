@@ -5,7 +5,7 @@ export const name = 'typescript.references-tsx'
 export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Workspace }) => {
   const fixtureUrl = import.meta.resolve('../fixtures/definition-tsx')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/main.tsx`)
   await Editor.setCursor(0, 8)
 

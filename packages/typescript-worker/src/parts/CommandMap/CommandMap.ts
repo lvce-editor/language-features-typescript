@@ -9,8 +9,8 @@ import * as DocumentSymbols from '../DocumentSymbols/DocumentSymbols.ts'
 import * as GetOrCreateLanguageService from '../GetOrCreateLanguageService/GetOrCreateLanguageService.ts'
 import * as Hover from '../Hover/Hover.ts'
 import * as Implementation from '../Implementation/Implementation.ts'
-import * as LanguageServices from '../LanguageServices/LanguageServices.ts'
 import * as Initialize from '../Initialize/Initialize.ts'
+import * as LanguageServices from '../LanguageServices/LanguageServices.ts'
 import * as OrganizeImports from '../OrganizeImports/OrganizeImports.ts'
 import * as PrepareRename from '../PrepareRename/PrepareRename.ts'
 import * as ProjectLifecycle from '../ProjectLifecycle/ProjectLifecycle.ts'
@@ -54,9 +54,7 @@ export const commandMap = {
         name,
         (...args: any[]) => {
           const client = LanguageServices.get(1)?.client
-          return client?.runRequest
-            ? client.runRequest(() => request(...args), GetOrCreateLanguageService.resetLanguageServices)
-            : request(...args)
+          return client?.runRequest ? client.runRequest(() => request(...args), GetOrCreateLanguageService.resetLanguageServices) : request(...args)
         },
       ]
     }),

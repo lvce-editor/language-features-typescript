@@ -2,13 +2,13 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.editor-typescript-memory-statistics'
 
-export const test: Test = async ({ FileSystem, Workspace, Main, Locator, Settings, expect }) => {
+export const test: Test = async ({ expect, FileSystem, Locator, Main, Settings, Workspace }) => {
   const tmpDir = await FileSystem.getTmpDir()
   const filePath = `${tmpDir}/memory-statistics.ts`
   await FileSystem.writeFile(
     filePath,
     `const getMemoryTypeName = (type: string): string => {
-  return MemoryTypeNames[type] || (type ? \`${'${'}type[0].toUpperCase()}${'${'}type.slice(1)}\` : 'Other')
+  return MemoryTypeNames[type] || (type ? \`\${type[0].toUpperCase()}\${type.slice(1)}\` : 'Other')
 }
 
 export const getStatisticsInternal = (

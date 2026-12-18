@@ -10,8 +10,7 @@ import {
 } from 'typescript7/ast'
 import { SymbolFlags, type Project, type TextEdit, type Symbol as CompilerSymbol } from 'typescript7/sync'
 
-const editorEdits = (edits: readonly TextEdit[]) =>
-  edits.map((edit) => ({ endOffset: edit.end, inserted: edit.newText, startOffset: edit.pos }))
+const editorEdits = (edits: readonly TextEdit[]) => edits.map((edit) => ({ endOffset: edit.end, inserted: edit.newText, startOffset: edit.pos }))
 
 export const createActions = (project: Project, source: SourceFile) => {
   const { checker, languageService, program } = project
@@ -54,9 +53,11 @@ export const createActions = (project: Project, source: SourceFile) => {
         while (source.text[end] === ' ' || source.text[end] === '\t') end++
         if (source.text[end] === '\r') end++
         if (source.text[end] === '\n') end++
+        // eslint-disable-next-line unicorn/no-unnecessary-array-flat-map -- arrays keep a single callback return type (sonarjs/function-return-type)
         return [{ end, newText: '', pos: start }]
       }
       const replacement = `import ${clause.phaseModifier === SyntaxKind.TypeKeyword ? 'type ' : ''}${bindings.join(', ')} from ${source.text.slice(statement.moduleSpecifier.getStart(source), statement.end)}`
+      // eslint-disable-next-line unicorn/no-unnecessary-array-flat-map -- arrays keep a single callback return type (sonarjs/function-return-type)
       return replacement === original ? [] : [{ end: statement.end, newText: replacement, pos: start }]
     })
   const exportedSymbols = () => {
@@ -93,9 +94,7 @@ export const createActions = (project: Project, source: SourceFile) => {
       // Ambiguous candidates belong in a user choice, never an arbitrary import.
       if (candidates?.length === 1) symbols.set(name, candidates[0])
     }
-    return symbols.size > 0
-      ? editorEdits(languageService.getImportEditsForSymbols(source.fileName, symbols.values().toArray()))
-      : []
+    return symbols.size > 0 ? editorEdits(languageService.getImportEditsForSymbols(source.fileName, symbols.values().toArray())) : []
   }
   const missingProperties = (offset: number) => {
     let node = getTokenAtPosition(source, Math.max(0, offset - 1))
@@ -104,9 +103,7 @@ export const createActions = (project: Project, source: SourceFile) => {
     const expected = checker.getContextualType(node)
     const actual = checker.getTypeAtLocation(node)
     const properties =
-      expected
-        ?.getProperties()
-        .filter((property) => !(property.flags & SymbolFlags.Optional) && !actual.getProperty(property.name)) ?? []
+      expected?.getProperties().filter((property) => !(property.flags & SymbolFlags.Optional) && !actual.getProperty(property.name)) ?? []
     const defaults = new Map([
       ['string', '""'],
       ['number', '0'],
@@ -115,9 +112,7 @@ export const createActions = (project: Project, source: SourceFile) => {
     const values = properties.map((property) => {
       const type = checker.typeToString(checker.getTypeOfSymbol(property))
       const value = defaults.get(type) ?? 'undefined'
-      const name = /^[$\p{ID_Start}][$\p{ID_Continue}]*$/u.test(property.name)
-        ? property.name
-        : JSON.stringify(property.name)
+      const name = /^[$\p{ID_Start}][$\p{ID_Continue}]*$/u.test(property.name) ? property.name : JSON.stringify(property.name)
       return `${name}: ${value}`
     })
     if (values.length === 0) return []
@@ -133,11 +128,9 @@ export const createActions = (project: Project, source: SourceFile) => {
   }
   const quickFixes = (offset: number) => {
     const actions: { name: string; kind: string; edits: ReturnType<typeof editorEdits> }[] = []
-    const diagnostic = program
-      .getSemanticDiagnostics(source.fileName)
-      .filter((item) => item.pos >= 0 && item.pos <= offset && item.end >= offset)
+    const diagnostic = program.getSemanticDiagnostics(source.fileName).filter((item) => item.pos >= 0 && item.pos <= offset && item.end >= offset)
     for (const item of diagnostic) {
-      const suggestion = item.text.match(/Did you mean '([^']+)'\?/)
+      const suggestion = /Did you mean '([^']+)'\?/.exec(item.text)
       if (suggestion && [2551, 2552, 2561].includes(item.code))
         actions.push({
           edits: [{ endOffset: item.end, inserted: suggestion[1], startOffset: item.pos }],

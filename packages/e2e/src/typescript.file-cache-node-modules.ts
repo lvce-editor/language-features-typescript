@@ -40,26 +40,15 @@ export const test: Test = async ({ Command, FileSystem, Main, Settings, Workspac
   const warm = await trace(0)
   const identities = warm.fileCache.identitiesChecked - initial.fileCache.identitiesChecked
   const directoryCalls =
-    (warm.syncRpc.methods['SyncApi.readDirSync']?.callCount || 0) -
-    (initial.syncRpc.methods['SyncApi.readDirSync']?.callCount || 0)
+    (warm.syncRpc.methods['SyncApi.readDirSync']?.callCount || 0) - (initial.syncRpc.methods['SyncApi.readDirSync']?.callCount || 0)
   if (warm.fileCache.sourceReads !== initial.fileCache.sourceReads || identities > 3 || directoryCalls > 0) {
     throw new Error(`Unchanged dependencies were revalidated: ${JSON.stringify({ initial, warm })}`)
   }
 
-  await Command.execute(
-    'WebView.compatSharedProcessInvoke',
-    'FileSystemDisk.writeFile',
-    dependency,
-    'export declare const dependency: string;',
-  )
+  await Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.writeFile', dependency, 'export declare const dependency: string;')
   // The dependency watcher must invalidate content even when package locks stay unchanged.
   const refreshed = await trace(1)
-  if (
-    refreshed.fileCache.sourceReads <= warm.fileCache.sourceReads &&
-    refreshed.fileCache.dependencyHits <= warm.fileCache.dependencyHits
-  ) {
-    throw new Error(
-      `Dependency change did not reload content without a lockfile edit: ${JSON.stringify({ refreshed, warm })}`,
-    )
+  if (refreshed.fileCache.sourceReads <= warm.fileCache.sourceReads && refreshed.fileCache.dependencyHits <= warm.fileCache.dependencyHits) {
+    throw new Error(`Dependency change did not reload content without a lockfile edit: ${JSON.stringify({ refreshed, warm })}`)
   }
 }

@@ -38,10 +38,7 @@ const action = (packageRoot: string): unknown => ({
 
 test('offers npm ci when the package has a lockfile but no node_modules', async () => {
   existingUris.add('/workspace/package-lock.json')
-  const diagnostics = await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', [
-    missingModule,
-    missingDeclaration,
-  ])
+  const diagnostics = await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', [missingModule, missingDeclaration])
   expect(diagnostics).toEqual([
     { ...missingModule, actions: [action('/workspace')] },
     { ...missingDeclaration, actions: [action('/workspace')] },
@@ -51,18 +48,13 @@ test('offers npm ci when the package has a lockfile but no node_modules', async 
 test('uses the nearest lockfile directory', async () => {
   existingUris.add('/workspace/package-lock.json')
   existingUris.add('/workspace/packages/server/package-lock.json')
-  const diagnostics = await InstallDependencies.addInstallDependenciesActions(
-    '/workspace/packages/server/src/server.js',
-    [missingDeclaration],
-  )
+  const diagnostics = await InstallDependencies.addInstallDependenciesActions('/workspace/packages/server/src/server.js', [missingDeclaration])
   expect(diagnostics).toEqual([{ ...missingDeclaration, actions: [action('/workspace/packages/server')] }])
 })
 
 test('supports file uris', async () => {
   existingUris.add('file:///workspace/package-lock.json')
-  const diagnostics = await InstallDependencies.addInstallDependenciesActions('file:///workspace/src/index.ts', [
-    missingModule,
-  ])
+  const diagnostics = await InstallDependencies.addInstallDependenciesActions('file:///workspace/src/index.ts', [missingModule])
   expect(diagnostics).toEqual([{ ...missingModule, actions: [action('file:///workspace')] }])
 })
 
@@ -70,26 +62,19 @@ test('does not offer an action when node_modules exists', async () => {
   existingUris.add('/workspace/package-lock.json')
   existingUris.add('/workspace/node_modules')
   const diagnostics = [missingModule]
-  expect(await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', diagnostics)).toBe(
-    diagnostics,
-  )
+  expect(await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', diagnostics)).toBe(diagnostics)
 })
 
 test('does not offer an action without a lockfile', async () => {
   const diagnostics = [missingModule]
-  expect(await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', diagnostics)).toBe(
-    diagnostics,
-  )
+  expect(await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', diagnostics)).toBe(diagnostics)
 })
 
-test.each(['memfs:///workspace/src/index.ts', 'remote-ssh://host/workspace/src/index.ts'])(
-  'does not offer an action for %s',
-  async (uri) => {
-    existingUris.add(uri.replace('src/index.ts', 'package-lock.json'))
-    const diagnostics = [missingModule]
-    expect(await InstallDependencies.addInstallDependenciesActions(uri, diagnostics)).toBe(diagnostics)
-  },
-)
+test.each(['memfs:///workspace/src/index.ts', 'remote-ssh://host/workspace/src/index.ts'])('does not offer an action for %s', async (uri) => {
+  existingUris.add(uri.replace('src/index.ts', 'package-lock.json'))
+  const diagnostics = [missingModule]
+  expect(await InstallDependencies.addInstallDependenciesActions(uri, diagnostics)).toBe(diagnostics)
+})
 
 test('ignores relative imports and unrelated diagnostics', async () => {
   existingUris.add('/workspace/package-lock.json')
@@ -100,18 +85,13 @@ test('ignores relative imports and unrelated diagnostics', async () => {
   }
   const unrelated = { code: 2322, message: "Type 'string' is not assignable to type 'number'.", type: 'error' }
   const diagnostics = [relativeImport, unrelated]
-  expect(await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', diagnostics)).toBe(
-    diagnostics,
-  )
+  expect(await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', diagnostics)).toBe(diagnostics)
 })
 
 test('only adds actions to missing package diagnostics', async () => {
   existingUris.add('/workspace/package-lock.json')
   const unrelated = { code: 2322, message: "Type 'string' is not assignable to type 'number'.", type: 'error' }
-  const diagnostics = await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', [
-    unrelated,
-    missingModule,
-  ])
+  const diagnostics = await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', [unrelated, missingModule])
   expect(diagnostics).toEqual([unrelated, { ...missingModule, actions: [action('/workspace')] }])
 })
 
@@ -136,15 +116,11 @@ test('uses the workspace when run without a package directory', async () => {
 })
 
 test.each([null, 42, '', 'memfs:///workspace'])('rejects invalid package directory %p', async (packageRoot) => {
-  await expect(InstallDependencies.installDependencies(packageRoot)).rejects.toThrow(
-    'Install Dependencies requires a local package directory',
-  )
+  await expect(InstallDependencies.installDependencies(packageRoot)).rejects.toThrow('Install Dependencies requires a local package directory')
   expect(runInTerminal).not.toHaveBeenCalled()
 })
 
 test('propagates terminal errors', async () => {
   runInTerminal.mockRejectedValueOnce(new Error('requires the terminal.execute permission'))
-  await expect(InstallDependencies.installDependencies('/workspace')).rejects.toThrow(
-    'requires the terminal.execute permission',
-  )
+  await expect(InstallDependencies.installDependencies('/workspace')).rejects.toThrow('requires the terminal.execute permission')
 })

@@ -22,14 +22,9 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
     await expect(firstCompletionItem).toHaveText('lodash')
   } catch (error) {
     const paths = ['package.json', 'packages/app/tsconfig.json', 'node_modules/lodash/package.json']
-    const files = await Promise.all(
-      paths.map(async (path) => [path, await FileSystem.readFile(`${workspaceUrl}/${path}`)]),
-    )
+    const files = await Promise.all(paths.map(async (path) => [path, await FileSystem.readFile(`${workspaceUrl}/${path}`)]))
     const directories = await Promise.all(
-      ['', '/packages/app/src', '/node_modules'].map(async (path) => [
-        path,
-        await FileSystem.readDir(workspaceUrl + path),
-      ]),
+      ['', '/packages/app/src', '/node_modules'].map(async (path) => [path, await FileSystem.readDir(workspaceUrl + path)]),
     )
     const worker = await Command.executeExtensionCommand('typescript.getProjectCacheStatistics')
     throw new Error(`${error}\nFixture inputs: ${JSON.stringify({ directories, files, worker })}`, { cause: error })

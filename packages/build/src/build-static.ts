@@ -74,11 +74,7 @@ writeFileSync(
 add(1,2,3,4)`,
 )
 
-await cp(
-  join(root, '.tmp', 'dist'),
-  join(root, 'dist', commitHash, 'extensions', 'builtin.language-features-typescript'),
-  {
-    recursive: true,
-    force: true,
-  },
-)
+await cp(join(root, '.tmp', 'dist'), join(root, 'dist', commitHash, 'extensions', 'builtin.language-features-typescript'), {
+  recursive: true,
+  force: true,
+})

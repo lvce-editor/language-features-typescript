@@ -32,7 +32,7 @@ test('runs real TypeScript rename against asynchronously loaded source and refre
       readFile: (uri) => client.invokeSync('SyncApi.readFileSync', uri),
     }
     service = ts.createLanguageService(host)
-    return service.findRenameLocations(sourceUri, contents.indexOf('value'), false, false)
+    return service.findRenameLocations(sourceUri, contents.indexOf('value'), false, false, {})
   }
   const locations = await client.runRequest!(rename, reset)
   expect(locations.map((location: ts.RenameLocation) => location.textSpan.start)).toEqual([13, 36])
@@ -59,7 +59,7 @@ test('serializes callers, isolates their snapshots and recovers after rejection'
   await expect(second).resolves.toBe('content')
   expect(order).toEqual(['first', 'first', 'second', 'second'])
   expect(client.invokeSync('SyncApi.readFileSync', '/file')).toBeUndefined()
-  client.dispose!()
+  void client.dispose!()
   await expect(client.runRequest!(async () => '', reset)).rejects.toThrow('disposed')
 })
 
@@ -102,7 +102,7 @@ test('stops a non-converging query and rejects requests disposed during filesyst
     ),
   ).rejects.toThrow('did not converge')
   const closing = createAsyncFileClient(async () => {
-    closing.dispose!()
+    void closing.dispose!()
     return 'text'
   })
   await expect(

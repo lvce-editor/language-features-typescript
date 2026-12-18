@@ -55,12 +55,7 @@ const traceOutputState = {
 }
 
 const isTextDocument = (value: unknown): value is TextDocument => {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    typeof (value as TextDocument).text === 'string' &&
-    typeof (value as TextDocument).uri === 'string'
-  )
+  return !!value && typeof value === 'object' && typeof (value as TextDocument).text === 'string' && typeof (value as TextDocument).uri === 'string'
 }
 
 const toErrorDetails = (error: unknown) => {
@@ -77,10 +72,7 @@ const toErrorDetails = (error: unknown) => {
   }
 }
 
-export const openPerformanceTraceWithDependencies = async (
-  trace: TraceDocument,
-  dependencies: OutputDependencies,
-): Promise<void> => {
+export const openPerformanceTraceWithDependencies = async (trace: TraceDocument, dependencies: OutputDependencies): Promise<void> => {
   const previousOutputUri = traceOutputState.currentOutputUri
   const generation = ++traceOutputState.outputGeneration
   const memoryTraceUri = `memfs://${traceFileName}-${generation}.json`
@@ -127,11 +119,7 @@ const openTrace = (trace: TraceDocument): Promise<void> => {
   })
 }
 
-const openTraceForRequest = async (
-  requestId: number,
-  trace: TraceDocument,
-  open: (trace: TraceDocument) => Promise<void>,
-): Promise<void> => {
+const openTraceForRequest = async (requestId: number, trace: TraceDocument, open: (trace: TraceDocument) => Promise<void>): Promise<void> => {
   const previousOperation = traceOutputState.outputQueue
   const outputQueueRelease = { release: () => {} }
   const nextOutputQueue: Promise<void> = new Promise((resolve) => {

@@ -22,11 +22,7 @@ const getResponse = async (resultGenerator) => {
   }
 }
 
-const writeResultStatus = async (
-  buffer: Int32Array<ArrayBufferLike>,
-  accessHandle: FileSystemSyncAccessHandle,
-  statusCode: number,
-) => {
+const writeResultStatus = async (buffer: Int32Array<ArrayBufferLike>, accessHandle: FileSystemSyncAccessHandle, statusCode: number) => {
   if (buffer) {
     Atomics.store(buffer, 0, statusCode)
     Atomics.notify(buffer, 0)
@@ -65,12 +61,7 @@ const writeResultError = async (errorAccessHandle: FileSystemSyncAccessHandle, e
   })
 }
 
-const writeResultContent = async (
-  resultAccessHandle: FileSystemSyncAccessHandle,
-  result: any,
-  error: any,
-  isText: boolean,
-) => {
+const writeResultContent = async (resultAccessHandle: FileSystemSyncAccessHandle, result: any, error: any, isText: boolean) => {
   if (error) {
     return
   }

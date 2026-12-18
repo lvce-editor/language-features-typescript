@@ -2,17 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.ts-web-benchmark'
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  expect,
-  FileSystem,
-  KeyBoard,
-  Locator,
-  Main,
-  Settings,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard, Locator, Main, Settings, Workspace }) => {
   const shouldHaveActiveDiagnostics = async (expected: readonly Record<string, unknown>[]) => {
     // The legacy helper selects the newest editor, which can be an inactive
     // imported file after switching back to an existing tab.
@@ -76,7 +66,5 @@ export const test: Test = async ({
   await Editor.setText('const corrected: number = 123;\n')
   await Command.execute('Editor.waitForDiagnostics')
   await shouldHaveActiveDiagnostics([])
-  console.warn(
-    'TS7_METRICS ' + JSON.stringify(await Command.executeExtensionCommand('typescript.getProjectCacheStatistics')),
-  )
+  console.warn('TS7_METRICS ' + JSON.stringify(await Command.executeExtensionCommand('typescript.getProjectCacheStatistics')))
 }

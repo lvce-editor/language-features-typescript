@@ -23,24 +23,15 @@ test.each([
   [false, false],
 ])('resolveCompletionItem passes autoImport for preference %p as %p', async (value, expected) => {
   getPreference.mockResolvedValue(value)
-  const { resolveCompletionItem } =
-    await import('../src/parts/ExtensionHost/ExtensionHostCompletionProviderTypeScript.ts')
+  const { resolveCompletionItem } = await import('../src/parts/ExtensionHost/ExtensionHostCompletionProviderTypeScript.ts')
   await resolveCompletionItem(textDocument, 25, 'model', completionItem)
   expect(getPreference).toHaveBeenCalledWith('typescript.completionAutoImport')
-  expect(invokeWorker).toHaveBeenCalledWith(
-    'Completion.resolveCompletion',
-    textDocument,
-    25,
-    'model',
-    completionItem,
-    expected,
-  )
+  expect(invokeWorker).toHaveBeenCalledWith('Completion.resolveCompletion', textDocument, 25, 'model', completionItem, expected)
 })
 
 test('resolveCompletionItem keeps auto-import when the preference cannot be read', async () => {
   getPreference.mockRejectedValue(new Error('Unknown preference'))
-  const { resolveCompletionItem } =
-    await import('../src/parts/ExtensionHost/ExtensionHostCompletionProviderTypeScript.ts')
+  const { resolveCompletionItem } = await import('../src/parts/ExtensionHost/ExtensionHostCompletionProviderTypeScript.ts')
   await resolveCompletionItem(textDocument, 25, 'model', completionItem)
   expect(invokeWorker.mock.calls[0]?.[5]).toBe(true)
 })

@@ -8,20 +8,13 @@ export const skip = 1
 export const test: Test = async ({ Command, expect, FileSystem, Locator, Main, Panel, Settings, Workspace }) => {
   const root = await FileSystem.getTmpDir({ scheme: 'file' })
   const uri = `${root}/src/main.ts`
-  const write = (path: string, content: string) =>
-    Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.writeFile', path, content)
+  const write = (path: string, content: string) => Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.writeFile', path, content)
   await Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.mkdir', `${root}/src`)
   await Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.mkdir', `${root}/vendor/left-pad`)
   // A linked local package lets npm ci install dependencies without network access.
-  await write(
-    `${root}/vendor/left-pad/package.json`,
-    JSON.stringify({ name: 'left-pad', types: 'index.d.ts', version: '1.0.0' }),
-  )
+  await write(`${root}/vendor/left-pad/package.json`, JSON.stringify({ name: 'left-pad', types: 'index.d.ts', version: '1.0.0' }))
   await write(`${root}/vendor/left-pad/index.d.ts`, 'export default function leftPad(value: string): string\n')
-  await write(
-    `${root}/package.json`,
-    JSON.stringify({ dependencies: { 'left-pad': 'file:vendor/left-pad' }, name: 'demo', version: '1.0.0' }),
-  )
+  await write(`${root}/package.json`, JSON.stringify({ dependencies: { 'left-pad': 'file:vendor/left-pad' }, name: 'demo', version: '1.0.0' }))
   await write(
     `${root}/package-lock.json`,
     JSON.stringify({

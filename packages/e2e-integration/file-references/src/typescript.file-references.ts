@@ -4,10 +4,7 @@ export const name = 'typescript.file-references'
 
 export const test: Test = async ({ Command, ContextMenu, expect, FileSystem, Locator, Main, Workspace }) => {
   const workspace = await FileSystem.getTmpDir()
-  await FileSystem.writeFile(
-    `${workspace}/tsconfig.json`,
-    '{"compilerOptions":{"module":"esnext","moduleResolution":"bundler"},"include":["*.ts"]}',
-  )
+  await FileSystem.writeFile(`${workspace}/tsconfig.json`, '{"compilerOptions":{"module":"esnext","moduleResolution":"bundler"},"include":["*.ts"]}')
   const target = `${workspace}/target.ts`
   const consumer = `${workspace}/consumer.ts`
   const importLine = 'import { target } from "./target.ts"'

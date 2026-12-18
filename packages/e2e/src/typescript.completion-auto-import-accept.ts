@@ -6,7 +6,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, KeyBoard, Locator
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/completion-auto-import-accept')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
   await Editor.setCursor(2, 29)
   await Editor.openCompletion()

@@ -2,15 +2,12 @@
 import * as Position from '../Position/Position.ts'
 
 /**
- * @param {vscode.TextDocument} textDocument
- * @param {import('typescript/lib/protocol').TypeDefinitionResponse['body']} tsResult
- * @returns {vscode.DefinitionResult|undefined}
- */
+@param {vscode.TextDocument} textDocument
+@param {import('typescript/lib/protocol').TypeDefinitionResponse['body']} tsResult
+@returns {vscode.DefinitionResult|undefined}
+*/
 export const getDefinitionFromTsResult = (textDocument: any, tsResult: any): any => {
-  if (!tsResult) {
-    return undefined
-  }
-  if (tsResult.length === 0) {
+  if (!tsResult || tsResult.length === 0) {
     return undefined
   }
   console.warn({ tsResult })

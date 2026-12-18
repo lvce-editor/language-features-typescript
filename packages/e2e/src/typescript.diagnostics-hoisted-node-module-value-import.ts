@@ -5,7 +5,7 @@ export const name = 'typescript.diagnostics-hoisted-node-module-value-import'
 export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, Workspace }) => {
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics-hoisted-node-modules')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': true })
 
   const uri = `${workspaceUrl}/packages/running-extensions-view/src/value-import.ts`

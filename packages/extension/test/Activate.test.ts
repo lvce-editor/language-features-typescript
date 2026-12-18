@@ -11,10 +11,7 @@ const registerCommand = jest.fn((command: { readonly id: string; readonly execut
 const providerDispose = jest.fn()
 const fileProviderDispose = jest.fn()
 const registerFileReferenceProvider = jest.fn(
-  (_provider: {
-    readonly languageId: string
-    readonly provideFileReferences: (document: any) => Promise<unknown>
-  }) => ({
+  (_provider: { readonly languageId: string; readonly provideFileReferences: (document: any) => Promise<unknown> }) => ({
     dispose: fileProviderDispose,
   }),
 )
@@ -84,11 +81,7 @@ test('native mode disposes worker registrations and retains four native document
   expect(getPreference).toHaveBeenCalledWith('typescript.useTs7')
   expect(providerDispose).toHaveBeenCalledTimes(1)
   expect(serverDispose).not.toHaveBeenCalled()
-  expect(
-    disposals
-      .filter((item) => item.id !== 'typescript.awaitActivation')
-      .every((item) => item.dispose.mock.calls.length === 1),
-  ).toBe(true)
+  expect(disposals.filter((item) => item.id !== 'typescript.awaitActivation').every((item) => item.dispose.mock.calls.length === 1)).toBe(true)
   expect(disposals.find((item) => item.id === 'typescript.awaitActivation')?.dispose).not.toHaveBeenCalled()
   expect(registerLanguageServer).toHaveBeenCalledTimes(4)
   for (const languageId of ['javascript', 'javascriptreact', 'typescript', 'typescriptreact']) {
@@ -109,11 +102,7 @@ test('command dispatch exists while backend preference is unresolved', async () 
   await Promise.resolve()
   await Promise.resolve()
   try {
-    expect(
-      registerCommand.mock.calls.some(
-        ([command]) => (command as { readonly id: string }).id === 'typescript.showPerformanceTrace',
-      ),
-    ).toBe(true)
+    expect(registerCommand.mock.calls.some(([command]) => (command as { readonly id: string }).id === 'typescript.showPerformanceTrace')).toBe(true)
   } finally {
     preference.resolve(false)
     await activating
@@ -179,10 +168,8 @@ test('file reference lookup uses the worker even when symbol features use native
   ])
   expect(fileProviderDispose).not.toHaveBeenCalled()
 
-  const document = { uri: '/target.ts', languageId: 'typescript', text: '' }
+  const document = { languageId: 'typescript', text: '', uri: '/target.ts' }
   invokeWorker.mockReturnValueOnce([{ uri: '/consumer.ts' }])
-  await expect(registerFileReferenceProvider.mock.calls[2][0].provideFileReferences(document)).resolves.toEqual([
-    { uri: '/consumer.ts' },
-  ])
+  await expect(registerFileReferenceProvider.mock.calls[2][0].provideFileReferences(document)).resolves.toEqual([{ uri: '/consumer.ts' }])
   expect(invokeWorker).toHaveBeenCalledWith('References.provideFileReferences', document)
 })

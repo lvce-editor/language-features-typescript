@@ -20,17 +20,14 @@ export const test: Test = async ({ Command, FileSystem, Main, Settings, Workspac
   await Workspace.setUri(tmp)
   await Main.openUri(uri)
   const first = (await Command.executeExtensionCommand('typescript.showPerformanceTrace', { text, uri })) as any
-  if (first.error || first.diagnostics.count !== 0)
-    throw new Error(`Initial diagnostics failed: ${JSON.stringify(first)}`)
+  if (first.error || first.diagnostics.count !== 0) throw new Error(`Initial diagnostics failed: ${JSON.stringify(first)}`)
   await Main.closeAllEditors()
   const retired = (await Command.executeExtensionCommand('typescript.getProjectCacheStatistics', {
     waitForIdle: true,
   })) as any
-  if (retired.projects !== 0 || retired.documentOverrides !== 0)
-    throw new Error(`Failed to retire: ${JSON.stringify(retired)}`)
+  if (retired.projects !== 0 || retired.documentOverrides !== 0) throw new Error(`Failed to retire: ${JSON.stringify(retired)}`)
   await FileSystem.writeFile(dependency, 'export const value: string = "changed while closed"\n')
   await Main.openUri(uri)
   const reopened = (await Command.executeExtensionCommand('typescript.showPerformanceTrace', { text, uri })) as any
-  if (reopened.error || reopened.diagnostics.count !== 1)
-    throw new Error(`Reopened project read stale disk content: ${JSON.stringify(reopened)}`)
+  if (reopened.error || reopened.diagnostics.count !== 1) throw new Error(`Reopened project read stale disk content: ${JSON.stringify(reopened)}`)
 }

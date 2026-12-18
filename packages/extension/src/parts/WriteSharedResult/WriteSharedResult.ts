@@ -40,23 +40,20 @@ const writeSharedText = async (setup: SharedSetup, content: string): Promise<voi
   }
 }
 
-export const writeSharedResult = async (
-  setup: SharedSetup,
-  result: unknown,
-  error: any,
-  isText: boolean,
-): Promise<void> => {
-  const header = new Int32Array(setup.shared, 0, 2)
+const getResponse = (result: unknown, error: any, isText: boolean): unknown => {
+  if (error) {
+    return { error: { message: String(error.message ?? error) } }
+  }
+  return isText ? { __textTransfer: 'opfs' } : { result }
+}
+
+export const writeSharedResult = async (setup: SharedSetup, result: unknown, error: any, isText: boolean): Promise<void> => {
   const bytes = new Uint8Array(setup.shared, 8)
   if (isText && !error && !setup.textAccessHandle) {
     await writeSharedText(setup, result as string)
     return
   }
-  const response = error
-    ? { error: { message: String(error.message ?? error) } }
-    : isText
-      ? { __textTransfer: 'opfs' }
-      : { result }
+  const response = getResponse(result, error, isText)
   if (isText && !error && setup.textAccessHandle) {
     const encodedText = new TextEncoder().encode(result as string)
     setup.textAccessHandle.truncate(encodedText.length)

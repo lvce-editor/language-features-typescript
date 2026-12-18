@@ -17,6 +17,10 @@ export const supportsConcurrentFileHandles = async (): Promise<boolean> => {
   } finally {
     second?.close()
     first?.close()
-    await root?.removeEntry(name).catch(() => {})
+    try {
+      await root?.removeEntry(name)
+    } catch {
+      // The probe file may already be gone.
+    }
   }
 }

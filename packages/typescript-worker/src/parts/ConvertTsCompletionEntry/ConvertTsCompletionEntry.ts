@@ -6,10 +6,10 @@ import * as ConvertTsCompletionKindModifiers from '../ConvertTsCompletionKindMod
 // source and data properties are only necessary for resolveCompletionItem
 
 export const convertTsCompletionEntry = (tsEntry: TypeScriptProtocol.CompletionEntry) => {
-  const { data, kind, kindModifiers, name, source } = tsEntry
+  const { data, kind, kindModifiers = '', name, source } = tsEntry
   return {
     data,
-    flags: ConvertTsCompletionKindModifiers.convertTsCompletionKindModifiers(kindModifiers || ''),
+    flags: ConvertTsCompletionKindModifiers.convertTsCompletionKindModifiers(kindModifiers),
     kind: ConvertCompletionItemKind.convertCompletionItemKind(kind),
     label: name,
     snippet: name,

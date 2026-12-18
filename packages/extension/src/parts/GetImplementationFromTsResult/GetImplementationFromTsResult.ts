@@ -3,18 +3,17 @@ import * as Position from '../Position/Position.ts'
 import * as Rpc from '../Rpc/Rpc.ts'
 
 /**
- *
- * @param {vscode.TextDocument} textDocument
- * @param {import('typescript/lib/protocol').ImplementationResponse['body']} tsResult
- * @returns {Promise<readonly vscode.Location[]>}
- */
+@param {vscode.TextDocument} textDocument
+@param {import('typescript/lib/protocol').ImplementationResponse['body']} tsResult
+@returns {Promise<readonly vscode.Location[]>}
+*/
 export const getImplementationsFromTsResult = async (textDocument: any, tsResult: any): Promise<any[]> => {
   if (!tsResult) {
     return []
   }
   /**
-   * @type {vscode.Location[]}
-   */
+  @type {vscode.Location[]}
+  */
   const implementations = []
   for (const span of tsResult) {
     // TODO handle error when readfile sync fails

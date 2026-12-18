@@ -57,8 +57,7 @@ const fixture = () => {
   return { client, files, fs, getDisposed: () => disposed, methods, state, watched }
 }
 
-const probes = (methods: readonly string[]): readonly string[] =>
-  methods.filter((method) => method !== 'FileCache.getWatchState')
+const probes = (methods: readonly string[]): readonly string[] => methods.filter((method) => method !== 'FileCache.getWatchState')
 
 test('unchanged warm requests make no filesystem or hash transport probes, including missing paths', () => {
   const { client, methods } = fixture()
@@ -125,7 +124,7 @@ test('project reference cleanup releases in-memory cache entries and client disp
   client.forgetReferences?.([uri])
   client.invokeSync('SyncApi.readFileSync', uri)
   expect(methods.filter((method) => method === 'SyncApi.readFileSync')).toHaveLength(2)
-  client.dispose?.()
+  void client.dispose?.()
   expect(getDisposed()).toBe(1)
 })
 
@@ -183,11 +182,7 @@ test('transport evidence includes direct source reads outside the cache and fail
       return 'contents'
     },
   })
-  const watched = createWatchClient(
-    source,
-    { active: true, files: [], id: 1, revision: 0, roots: ['file:///project/'] },
-    () => {},
-  )
+  const watched = createWatchClient(source, { active: true, files: [], id: 1, revision: 0, roots: ['file:///project/'] }, () => {})
   watched.invokeSync('SyncApi.readFileSync', 'file:///project/main.ts')
   watched.invokeSync('SyncApi.readFileSync', 'file:///project/main.ts')
   source.invokeSync('SyncApi.readFileSync', 'file:///project/main.ts')

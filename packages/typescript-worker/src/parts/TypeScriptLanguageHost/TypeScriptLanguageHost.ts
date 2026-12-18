@@ -7,20 +7,10 @@ import { getParentPath } from '../GetParentPath/GetParentPath.ts'
 import { isLibFile } from '../IsLibFile/IsLibFile.ts'
 import { readLibFile } from '../ReadLibFile/ReadLibFile.ts'
 
-export type ILanguageServiceHost = TypeScript.LanguageServiceHost &
-  Pick<TypeScript.CompilerHost, 'hasInvalidatedResolutions'>
+export type ILanguageServiceHost = TypeScript.LanguageServiceHost & Pick<TypeScript.CompilerHost, 'hasInvalidatedResolutions'>
 
 const doesSurelyNotExist = (path: string): boolean => {
-  if (!path) {
-    return true
-  }
-  if (path.includes('node_modules/@typescript/lib')) {
-    return true
-  }
-  if (path.includes('node_modules/@types/typescript__lib')) {
-    return true
-  }
-  return false
+  return !path || path.includes('node_modules/@typescript/lib') || path.includes('node_modules/@types/typescript__lib')
 }
 
 const getScriptKind = (ts: typeof TypeScript, fileName: string): TypeScript.ScriptKind => {
@@ -63,8 +53,7 @@ export const create = (
   let resolutionsInvalidated = true
   // Disk identity changes retire affected services. Override removal must only
   // change the version of that document, not every disk-backed dependency.
-  const scriptVersion = (uri: string): string =>
-    fileSystem.readFile(uri) === undefined ? 'disk' : fileSystem.getScriptVersion(uri)
+  const scriptVersion = (uri: string): string => (fileSystem.readFile(uri) === undefined ? 'disk' : fileSystem.getScriptVersion(uri))
   const languageServiceHost: ILanguageServiceHost = {
     directoryExists(directoryName) {
       if (doesSurelyNotExist(directoryName)) {
@@ -129,11 +118,11 @@ export const create = (
           projectVersion++
           // Creating/removing an unsaved override can satisfy a failed lookup.
           // Text edits are handled by TypeScript's per-source resolution reuse.
-          if (versions.get(uri) === 'disk' || current === 'disk') resolutionsInvalidated = true
+          if (current === 'disk' || versions.get(uri) === 'disk') resolutionsInvalidated = true
         }
         versions.set(uri, current)
       }
-      return projectVersion.toString()
+      return String(projectVersion)
     },
     getScriptFileNames() {
       return [...roots]
@@ -191,14 +180,7 @@ export const create = (
         return undefined
       }
     },
-    resolveModuleNameLiterals(
-      moduleLiterals,
-      containingFile,
-      redirectedReference,
-      options,
-      containingSourceFile,
-      reusedNames,
-    ) {
+    resolveModuleNameLiterals(moduleLiterals, containingFile, redirectedReference, options, containingSourceFile, reusedNames) {
       const resolved = moduleLiterals.map((moduleLiteral) => {
         return resolveModuleName(moduleLiteral.text, containingFile, options)
       })

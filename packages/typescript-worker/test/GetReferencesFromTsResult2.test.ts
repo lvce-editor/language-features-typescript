@@ -48,11 +48,7 @@ test('formats TypeScript library references as openable library URLs', async () 
   const readFile = jest.fn<(uri: string) => Promise<string>>()
 
   await expect(
-    getReferencesFromTsResult2(
-      [{ fileName: 'lib.es5.d.ts', isWriteAccess: false, textSpan: { length: 5, start: 15 } }],
-      fs,
-      readFile,
-    ),
+    getReferencesFromTsResult2([{ fileName: 'lib.es5.d.ts', isWriteAccess: false, textSpan: { length: 5, start: 15 } }], fs, readFile),
   ).resolves.toEqual([
     {
       endColumnIndex: 20,

@@ -3,24 +3,32 @@ import * as Rpc from '../Rpc/Rpc.ts'
 
 type Invoke = (method: string, ...params: any[]) => Promise<any>
 interface Entry {
+  error?: unknown
   readonly method: string
   readonly params: readonly any[]
-  error?: unknown
   ready: boolean
   value?: any
 }
 
 const read = async (invoke: Invoke, method: string, params: readonly any[]): Promise<any> => {
   switch (method) {
+    case 'SyncApi.exists':
+      return invoke('FileSystem.exists', ...params)
+    case 'SyncApi.getDirectoriesSync': {
+      const entries = await invoke('FileSystem.readDir', ...params)
+      return entries.filter((entry: any) => entry.type === 3).map((entry: any) => entry.name)
+    }
+    case 'SyncApi.getWorkspaceUri':
+      return invoke('FileSystem.getWorkspaceUri')
+    case 'SyncApi.readDirSync': {
+      const entries = await invoke('FileSystem.readDir', ...params)
+      return entries.map((entry: any) => entry.name)
+    }
     case 'SyncApi.readFileOptional':
       try {
         return await invoke('FileSystem.readFile', ...params)
       } catch (error) {
-        if (
-          error instanceof Error &&
-          /ENOENT|ENOTDIR|EISDIR|not found|no such file|not a directory/i.test(error.message)
-        )
-          return null
+        if (error instanceof Error && /ENOENT|ENOTDIR|EISDIR|not found|no such file|not a directory/i.test(error.message)) return null
         throw error
       }
     case 'SyncApi.readDirectoryEntries':
@@ -31,25 +39,11 @@ const read = async (invoke: Invoke, method: string, params: readonly any[]): Pro
           files: entries.filter((entry: any) => entry.type !== 3).map((entry: any) => entry.name),
         }
       } catch (error) {
-        if (
-          error instanceof Error &&
-          /ENOENT|ENOTDIR|EISDIR|not found|no such file|not a directory/i.test(error.message)
-        )
-          return null
+        if (error instanceof Error && /ENOENT|ENOTDIR|EISDIR|not found|no such file|not a directory/i.test(error.message)) return null
         throw error
       }
     case 'SyncApi.readFileSync':
       return invoke('FileSystem.readFile', ...params)
-    case 'SyncApi.exists':
-      return invoke('FileSystem.exists', ...params)
-    case 'SyncApi.getWorkspaceUri':
-      return invoke('FileSystem.getWorkspaceUri')
-    case 'SyncApi.readDirSync':
-      return (await invoke('FileSystem.readDir', ...params)).map((entry: any) => entry.name)
-    case 'SyncApi.getDirectoriesSync':
-      return (await invoke('FileSystem.readDir', ...params))
-        .filter((entry: any) => entry.type === 3)
-        .map((entry: any) => entry.name)
     default:
       throw new Error(`Unsupported asynchronous filesystem request: ${method}`)
   }
@@ -76,6 +70,7 @@ export const createAsyncFileClient = (invoke: Invoke = Rpc.invoke): SyncRpc => {
         entries.set(key, entry)
       }
       if (entry.ready) {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrow the original rejection value unchanged
         if (entry.error) throw entry.error
         return entry.value
       }
@@ -85,6 +80,7 @@ export const createAsyncFileClient = (invoke: Invoke = Rpc.invoke): SyncRpc => {
       return undefined
     },
     runRequest(fn, reset) {
+      // eslint-disable-next-line unicorn/prefer-await -- requests chain onto the serial queue; awaiting here would block the caller
       const result = queue.then(async () => {
         if (disposed) throw new Error('TypeScript filesystem client is disposed')
         entries = new Map()
@@ -99,8 +95,12 @@ export const createAsyncFileClient = (invoke: Invoke = Rpc.invoke): SyncRpc => {
             } catch (error) {
               failure = error
             }
-            const pending = [...entries.values()].filter((entry) => !entry.ready)
-            if (!pending.length) {
+            const pending = entries
+              .values()
+              .filter((entry) => !entry.ready)
+              .toArray()
+            if (pending.length === 0) {
+              // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrow the original rejection value unchanged
               if (failure) throw failure
               return result
             }
@@ -123,10 +123,8 @@ export const createAsyncFileClient = (invoke: Invoke = Rpc.invoke): SyncRpc => {
           entries = undefined
         }
       })
-      queue = result.then(
-        () => {},
-        () => {},
-      )
+      // eslint-disable-next-line unicorn/prefer-await -- the queue only tracks completion; the caller receives result itself
+      queue = result.then(() => {}).catch(() => {})
       return result
     },
   }

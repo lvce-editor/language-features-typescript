@@ -4,19 +4,7 @@ export const name = 'typescript.completion-refreshes-diagnostics-mouse'
 
 // cspell:ignore BoxGeome
 
-export const test: Test = async ({
-  Command,
-  Editor,
-  expect,
-  FileSystem,
-  KeyBoard,
-  Locator,
-  Main,
-  Panel,
-  Problems,
-  Settings,
-  Workspace,
-}) => {
+export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard, Locator, Main, Panel, Problems, Settings, Workspace }) => {
   const workspaceUrl = `${await FileSystem.getTmpDir()}/completion-refreshes-diagnostics-mouse`
   await FileSystem.mkdir(workspaceUrl)
   await FileSystem.writeFile(
@@ -34,7 +22,7 @@ export const test: Test = async ({
   await Editor.openCompletion()
   const completions = Locator('#Completions')
   await expect(completions).toBeVisible()
-  const completionItem = completions.locator('.EditorCompletionItem').first()
+  const completionItem = completions.locator('.EditorCompletionItem').nth(0)
   await expect(completionItem).toHaveText('BoxGeometry')
   // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- this scenario verifies pointer selection.
   await completionItem.click()

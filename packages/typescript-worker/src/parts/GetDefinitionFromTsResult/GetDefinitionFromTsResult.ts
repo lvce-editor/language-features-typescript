@@ -1,15 +1,10 @@
 import type * as TypeScriptProtocol from '../TypeScriptProtocol/TypeScriptProtocol.ts'
 
-export const getDefinitionFromTsResult = async (
-  textDocument: any,
-  Position: any,
-  tsResult: readonly TypeScriptProtocol.DefinitionInfo[],
-) => {
+export const getDefinitionFromTsResult = async (textDocument: any, Position: any, tsResult: readonly TypeScriptProtocol.DefinitionInfo[]) => {
   if (tsResult.length === 0) {
     return undefined
   }
-  const firstDefinition = tsResult[0]
-  const { end, file, start } = firstDefinition
+  const { end, file, start } = tsResult[0]
   if (file === textDocument.uri) {
     const startOffset = await Position.getOffset(textDocument, {
       columnIndex: start.offset - 1,

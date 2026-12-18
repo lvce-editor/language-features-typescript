@@ -19,8 +19,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const text = "import { value } from './value';\nconst result: number = value;"
   const externalWrite = (path: string, content: string) =>
     Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.writeFile', path, content)
-  const externalRename = (from: string, to: string) =>
-    Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.rename', from, to)
+  const externalRename = (from: string, to: string) => Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.rename', from, to)
   const writeConfig = async (strict: boolean) => {
     await externalWrite(
       config,
@@ -65,10 +64,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
         throw new Error(`Warm hover/diagnostics probed ${method}: ${JSON.stringify({ initial, warm })}`)
       }
     }
-    if (
-      (warm.fileCache.transport?.['FileCache.getWatchState'] || 0) <=
-      (initial.fileCache.transport?.['FileCache.getWatchState'] || 0)
-    ) {
+    if ((warm.fileCache.transport?.['FileCache.getWatchState'] || 0) <= (initial.fileCache.transport?.['FileCache.getWatchState'] || 0)) {
       throw new Error('Warm requests did not consult the disk watcher revision')
     }
   }
@@ -104,6 +100,5 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
     text: 'export const value = 1;',
     uri: nextUri,
   })) as any
-  if ((nextWarm.fileCache.transport?.['FileCache.getWatchState'] || 0) <= 0)
-    throw new Error('Workspace switch did not reacquire disk watching')
+  if ((nextWarm.fileCache.transport?.['FileCache.getWatchState'] || 0) <= 0) throw new Error('Workspace switch did not reacquire disk watching')
 }

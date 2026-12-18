@@ -9,19 +9,16 @@ afterEach(() => {
 
 const document = { text: 'const first = 1; const last = first;', uri: 'file:///project/main.ts' }
 
-test.each([provideDefinition, provideHover])(
-  'a burst only executes the newest pending request: %p',
-  async (provide) => {
-    const invoke = jest.fn(async (_method: string, _document: any, offset: number) => ({ offset }))
-    TypeScriptWorker.state.rpcPromise = Promise.resolve({ invoke }) as any
+test.each([provideDefinition, provideHover])('a burst only executes the newest pending request: %p', async (provide) => {
+  const invoke = jest.fn(async (_method: string, _document: any, offset: number) => ({ offset }))
+  TypeScriptWorker.state.rpcPromise = Promise.resolve({ invoke }) as any
 
-    const results = await Promise.all(Array.from({ length: 10 }, (_, offset) => provide(document, offset)))
+  const results = await Promise.all(Array.from({ length: 10 }, (_, offset) => provide(document, offset)))
 
-    expect(invoke).toHaveBeenCalledTimes(1)
-    expect(invoke).toHaveBeenLastCalledWith(expect.any(String), document, 9)
-    expect(results).toEqual([...Array(9).fill(null), { offset: 9 }])
-  },
-)
+  expect(invoke).toHaveBeenCalledTimes(1)
+  expect(invoke).toHaveBeenLastCalledWith(expect.any(String), document, 9)
+  expect(results).toEqual([...Array(9).fill(null), { offset: 9 }])
+})
 
 test.each([provideDefinition, provideHover])('replaces pending work while a request is active: %p', async (provide) => {
   const active = Promise.withResolvers<any>()

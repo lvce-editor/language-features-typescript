@@ -23,9 +23,7 @@ const host = fileURLToPath(new URL('../node_modules/@lvce-editor/shared-process/
 const executable = process.platform === 'win32' ? 'tsc.exe' : 'tsc'
 const temporary = await mkdtemp(join(tmpdir(), 'typescript-native-test-'))
 try {
-  const response = await fetch(
-    `https://github.com/microsoft/typescript-go/releases/download/typescript/v7.0.2/typescript-${target}.tgz`,
-  )
+  const response = await fetch(`https://github.com/microsoft/typescript-go/releases/download/typescript/v7.0.2/typescript-${target}.tgz`)
   assert(response.ok, `Native test archive download failed: ${response.status}`)
   const bytes = Buffer.from(await response.arrayBuffer())
   assert.equal(createHash('sha256').update(bytes).digest('hex'), digests[target])

@@ -3,14 +3,9 @@ import { expect, jest, test } from '@jest/globals'
 const getCodeActionsFromTsResult = jest.fn((_uri: string, fixes: readonly unknown[]) => fixes)
 const mockLanguageService = {
   getCodeFixesAtPosition: jest.fn(
-    (
-      _uri: string,
-      _start: number,
-      _end: number,
-      _codes: readonly number[],
-      _format: unknown,
-      _preferences: unknown,
-    ) => [{ description: 'Add missing property' }],
+    (_uri: string, _start: number, _end: number, _codes: readonly number[], _format: unknown, _preferences: unknown) => [
+      { description: 'Add missing property' },
+    ],
   ),
   getSemanticDiagnostics: jest.fn(() => [
     { code: 2339, length: 3, start: 1 },
@@ -34,13 +29,6 @@ test('converts fixes for diagnostics at the cursor and skips diagnostics elsewhe
   const textDocument = { text: 'abc', uri: '/workspace/main.ts' }
 
   await expect(getCodeActions2(textDocument, 2)).resolves.toEqual([{ description: 'Add missing property' }])
-  expect(mockLanguageService.getCodeFixesAtPosition).toHaveBeenCalledWith(
-    '/workspace/main.ts',
-    1,
-    4,
-    [2339],
-    {},
-    {},
-  )
+  expect(mockLanguageService.getCodeFixesAtPosition).toHaveBeenCalledWith('/workspace/main.ts', 1, 4, [2339], {}, {})
   expect(getCodeActionsFromTsResult).toHaveBeenCalledWith('/workspace/main.ts', [{ description: 'Add missing property' }])
 })

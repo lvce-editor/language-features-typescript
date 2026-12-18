@@ -264,9 +264,7 @@ test('getDirectories exposes import folders and handles missing directories', ()
     {
       invokeSync(method, path) {
         if (path === '/missing') throw new Error('missing directory')
-        return method === 'SyncApi.getDirectoriesSync'
-          ? ['node_modules', 'empty']
-          : ['main.ts', 'node_modules', 'empty']
+        return method === 'SyncApi.getDirectoriesSync' ? ['node_modules', 'empty'] : ['main.ts', 'node_modules', 'empty']
       },
     },
     emptyTsconfig,
@@ -365,6 +363,24 @@ test('missing file reads should return undefined', () => {
 
   expect(host.getScriptSnapshot?.('/project/missing.ts')).toBeUndefined()
   expect(host.readFile?.('/project/missing.ts')).toBeUndefined()
+})
+
+test('script snapshots are undefined when the synchronous read returns no content', () => {
+  const host = create(
+    TypeScript,
+    createFileSystem(),
+    {
+      invokeSync(method: string, uri: string) {
+        if (method === 'SyncApi.readFileSync' && uri === '/project/empty-result.ts') {
+          return undefined
+        }
+        throw new Error(`unexpected request ${method} ${uri}`)
+      },
+    },
+    emptyTsconfig,
+  )
+
+  expect(host.getScriptSnapshot('/project/empty-result.ts')).toBeUndefined()
 })
 
 test('script snapshots fall back to synchronous reads when the in-memory file is absent', () => {
@@ -510,10 +526,8 @@ test('default project should report JavaScript diagnostics', () => {
 test('React TSX project should use installed JSX declarations', () => {
   const uri = '/project/src/App.tsx'
   const files: Readonly<Record<string, string>> = {
-    '/project/node_modules/@types/react/global.d.ts':
-      'declare namespace JSX { interface IntrinsicElements { main: Record<string, unknown> } }',
-    '/project/node_modules/@types/react/index.d.ts':
-      "/// <reference path='global.d.ts' />\nexport = React\ndeclare namespace React {}",
+    '/project/node_modules/@types/react/global.d.ts': 'declare namespace JSX { interface IntrinsicElements { main: Record<string, unknown> } }',
+    '/project/node_modules/@types/react/index.d.ts': "/// <reference path='global.d.ts' />\nexport = React\ndeclare namespace React {}",
     '/project/node_modules/@types/react/jsx-runtime.d.ts': "import './'",
     '/project/node_modules/@types/react/package.json': JSON.stringify({
       exports: {

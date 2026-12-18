@@ -2,9 +2,7 @@ import type * as TypeScriptProtocol from '../TypeScriptProtocol/TypeScriptProtoc
 import * as CompleteFunctionCall from '../CompleteFunctionCall/CompleteFunctionCall.ts'
 import * as IsTsFunction from '../IsTsFunction/IsTsFunction.ts'
 
-export const getResolveCompletionItemFromTsResult = (
-  tsResult: readonly TypeScriptProtocol.CompletionEntryDetails[],
-) => {
+export const getResolveCompletionItemFromTsResult = (tsResult: readonly TypeScriptProtocol.CompletionEntryDetails[]) => {
   if (tsResult.length === 0) {
     return undefined
   }

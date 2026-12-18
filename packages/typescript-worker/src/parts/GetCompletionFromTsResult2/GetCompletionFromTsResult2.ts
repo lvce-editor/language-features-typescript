@@ -27,7 +27,7 @@ export const getCompletionFromTsResult2 = (tsResult: ts.CompletionInfo | undefin
       data: item.data,
       flags: 0,
       kind: 0,
-      label: nameCounts.get(item.name)! > 1 && sourceDisplay ? `${item.name} (${sourceDisplay})` : item.name,
+      label: sourceDisplay && nameCounts.get(item.name)! > 1 ? `${item.name} (${sourceDisplay})` : item.name,
       ...(item.replacementSpan && {
         replacementRange: {
           endOffset: item.replacementSpan.start + item.replacementSpan.length,

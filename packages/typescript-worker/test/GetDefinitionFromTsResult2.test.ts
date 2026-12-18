@@ -1,10 +1,7 @@
 import { expect, jest, test } from '@jest/globals'
 import ts from 'typescript'
 import { createFileSystem } from '../src/parts/CreateFileSystem/CreateFileSystem.ts'
-import {
-  getDefinitionFromTsResult2,
-  toOpenableUri,
-} from '../src/parts/GetDefinitionFromTsResult2/GetDefinitionFromTsResult2.ts'
+import { getDefinitionFromTsResult2, toOpenableUri } from '../src/parts/GetDefinitionFromTsResult2/GetDefinitionFromTsResult2.ts'
 import { getLibFileUrl } from '../src/parts/GetLibFileUrl/GetLibFileUrl.ts'
 
 test('loads the target file and converts its symbol span', async () => {
@@ -52,10 +49,7 @@ test('returns undefined when TypeScript finds no definition', async () => {
 })
 
 test.each([
-  [
-    'http://localhost:3000/extensions/typescript/lib/lib.es5.d.ts',
-    'fetch://localhost:3000/extensions/typescript/lib/lib.es5.d.ts',
-  ],
+  ['http://localhost:3000/extensions/typescript/lib/lib.es5.d.ts', 'fetch://localhost:3000/extensions/typescript/lib/lib.es5.d.ts'],
   ['https://example.com/lib.es5.d.ts?version=1#round', 'fetch://example.com/lib.es5.d.ts?version=1#round'],
   ['lvce://-/abc/extensions/typescript/lib/lib.es5.d.ts', 'lvce://-/abc/extensions/typescript/lib/lib.es5.d.ts'],
   ['file:///extension/typescript/lib/lib.es5.d.ts', 'file:///extension/typescript/lib/lib.es5.d.ts'],

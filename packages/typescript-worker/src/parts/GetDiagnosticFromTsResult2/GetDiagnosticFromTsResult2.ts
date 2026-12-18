@@ -47,10 +47,7 @@ interface ConvertedRelatedInformation {
   readonly uri: string
 }
 
-const flattenDiagnosticMessageText = (
-  messageText: string | TypeScriptDiagnosticMessageChain,
-  indentation = 0,
-): string => {
+const flattenDiagnosticMessageText = (messageText: string | TypeScriptDiagnosticMessageChain, indentation = 0): string => {
   if (typeof messageText === 'string') {
     return messageText
   }
@@ -79,9 +76,6 @@ const convertRelatedInformation = (diagnostic: TypeScriptDiagnostic): ConvertedR
   }
 }
 
-/**
- *
- */
 const convertTsDiagnostic = (text: string, diagnostic: TypeScriptDiagnosticWithLocation): ConvertedDiagnostic => {
   // TODO in api, use only start offset and end offset. problems view can convert locations if needed
   const start = getPositionAt(text, diagnostic.start)
@@ -101,21 +95,15 @@ const convertTsDiagnostic = (text: string, diagnostic: TypeScriptDiagnosticWithL
     const convertedItem = convertRelatedInformation(item)
     return convertedItem ? [convertedItem] : []
   })
-  const withRelatedInformation =
-    relatedInformation && relatedInformation.length > 0 ? { ...converted, relatedInformation } : converted
-  return diagnostic.reportsUnnecessary
-    ? { ...withRelatedInformation, tags: [DiagnosticTag.Unnecessary] }
-    : withRelatedInformation
+  const withRelatedInformation = relatedInformation && relatedInformation.length > 0 ? { ...converted, relatedInformation } : converted
+  return diagnostic.reportsUnnecessary ? { ...withRelatedInformation, tags: [DiagnosticTag.Unnecessary] } : withRelatedInformation
 }
 
 const hasLocation = (diagnostic: TypeScriptDiagnostic): diagnostic is TypeScriptDiagnosticWithLocation => {
   return Boolean(diagnostic.file) && diagnostic.start !== undefined && diagnostic.length !== undefined
 }
 
-export const getDiagnosticsFromTsResult2 = (
-  text: string,
-  tsResult: readonly TypeScriptDiagnostic[],
-): readonly ConvertedDiagnostic[] => {
+export const getDiagnosticsFromTsResult2 = (text: string, tsResult: readonly TypeScriptDiagnostic[]): readonly ConvertedDiagnostic[] => {
   const diagnostics: ConvertedDiagnostic[] = []
   for (const tsDiagnostic of tsResult) {
     if (!hasLocation(tsDiagnostic)) {

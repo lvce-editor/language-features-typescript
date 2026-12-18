@@ -116,11 +116,7 @@ try {
       )
       const completionStart = performance.now()
       const completionService = Services.getOrCreateLanguageService(main).languageService
-      const completions = completionService.getCompletionsAtPosition(
-        main,
-        value.indexOf('color.set') + 'color.'.length,
-        {},
-      )
+      const completions = completionService.getCompletionsAtPosition(main, value.indexOf('color.set') + 'color.'.length, {})
       assert.ok(
         completions?.entries.some((x) => x.name === 'setHex'),
         'missing Three.js completion',

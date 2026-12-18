@@ -2,10 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.file-cache'
 
-const run = async (
-  { Command, FileSystem, Main, Settings, Workspace }: Parameters<Test>[0],
-  scheme: 'file' | 'memfs',
-) => {
+const run = async ({ Command, FileSystem, Main, Settings, Workspace }: Parameters<Test>[0], scheme: 'file' | 'memfs') => {
   const root = await FileSystem.getTmpDir({ scheme })
   try {
     await FileSystem.mkdir(`${root}/node_modules/cache-test`)
@@ -56,10 +53,7 @@ const run = async (
     }
     await FileSystem.writeFile(source, 'export const value = "changed";')
     const changed = await trace(1)
-    if (
-      changed.fileCache.dependencyHits <= initial.fileCache.dependencyHits ||
-      changed.fileCache.generalHits <= initial.fileCache.generalHits
-    ) {
+    if (changed.fileCache.dependencyHits <= initial.fileCache.dependencyHits || changed.fileCache.generalHits <= initial.fileCache.generalHits) {
       throw new Error(`Expected unchanged contents from both caches: ${JSON.stringify({ changed, initial })}`)
     }
     await FileSystem.writeFile(dependency, 'export declare const dependency: string;')
@@ -77,9 +71,7 @@ const run = async (
     if (
       warm.fileCache.sourceReads !== restored.fileCache.sourceReads ||
       (scheme === 'memfs' && warm.fileCache.identitiesChecked <= restored.fileCache.identitiesChecked) ||
-      (scheme === 'file' &&
-        (warm.fileCache.transport?.['FileCache.getHashes'] || 0) !==
-          (restored.fileCache.transport?.['FileCache.getHashes'] || 0))
+      (scheme === 'file' && (warm.fileCache.transport?.['FileCache.getHashes'] || 0) !== (restored.fileCache.transport?.['FileCache.getHashes'] || 0))
     ) {
       throw new Error(`Expected identity checks without source reads: ${JSON.stringify({ restored, warm })}`)
     }
@@ -90,5 +82,6 @@ const run = async (
   }
 }
 
+// eslint-disable-next-line e2e/require-assertion, e2e/prefer-direct-api-destructuring -- run() is shared with testDisk and throws when the cache statistics are wrong
 export const test: Test = (context) => run(context, 'memfs')
 export const testDisk: Test = (context) => run(context, 'file')

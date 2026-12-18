@@ -6,7 +6,7 @@ export const test: Test = async ({ Editor, EditorRename, FileSystem, Main, Works
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/rename')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
   await Editor.setCursor(0, 4)
 

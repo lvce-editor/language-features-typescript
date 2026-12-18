@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 import { createSharedSyncRpcClient } from '../src/parts/CreateSharedSyncRpcClient/CreateSharedSyncRpcClient.ts'
 
+// cspell:ignore héllo -- non-ASCII text fixture
+
 const state: { shared: SharedArrayBuffer } = { shared: new SharedArrayBuffer(8) }
 const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
 const defaultTextAccessHandle = {
@@ -41,7 +43,7 @@ afterEach(() => {
   if (originalNavigator) {
     Object.defineProperty(globalThis, 'navigator', originalNavigator)
   } else {
-    Reflect.deleteProperty(globalThis, 'navigator')
+    delete (globalThis as { navigator?: unknown }).navigator
   }
 })
 

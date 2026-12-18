@@ -30,11 +30,7 @@ export const trackTransport = (client: SyncRpc): SyncRpc => {
   }
 }
 
-export const createWatchClient = (
-  client: SyncRpc,
-  descriptor: WatchDescriptor | null,
-  disposeWatch: () => void,
-): SyncRpc => {
+export const createWatchClient = (client: SyncRpc, descriptor: WatchDescriptor | null, disposeWatch: () => void): SyncRpc => {
   let active = descriptor?.active === true
   let revision = descriptor?.revision || 0
   let watchState: WatchStatistics = { active, revision }
@@ -77,8 +73,7 @@ export const createWatchClient = (
         const value = result[index]
         const path = normalize(uri)
         current.set(path, value)
-        if (isWatchedPath(uri) && (value === null || (typeof value === 'string' && /^[a-f0-9]{64}$/.test(value))))
-          hashes.set(path, value)
+        if (isWatchedPath(uri) && (value === null || (typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)))) hashes.set(path, value)
       }
     }
     return uris.map((uri) => (hashes.has(normalize(uri)) ? hashes.get(normalize(uri)) : current.get(normalize(uri))))
@@ -92,7 +87,7 @@ export const createWatchClient = (
       active = false
       clear()
       disposeWatch()
-      client.dispose?.()
+      void client.dispose?.()
     },
     forgetReferences(uris) {
       for (const uri of uris) {
@@ -109,9 +104,7 @@ export const createWatchClient = (
       if (
         typeof uri !== 'string' ||
         !isWatchedPath(uri) ||
-        !['SyncApi.exists', 'SyncApi.readDirSync', 'SyncApi.readFileSync', 'SyncApi.getDirectoriesSync'].includes(
-          method,
-        )
+        !['SyncApi.exists', 'SyncApi.readDirSync', 'SyncApi.readFileSync', 'SyncApi.getDirectoriesSync'].includes(method)
       ) {
         return invoke(method, ...params)
       }

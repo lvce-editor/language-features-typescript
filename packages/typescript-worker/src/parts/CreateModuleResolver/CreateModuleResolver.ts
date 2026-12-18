@@ -87,8 +87,7 @@ const resolveRelativePath = (containingFile: string, text: string): string => {
 
 const getRelativeModuleNames = (containingFile: string, text: string): readonly string[] => {
   const normalizedContainingFile = containingFile.replaceAll('\\', '/')
-  const isInNodeModules =
-    normalizedContainingFile.startsWith('node_modules/') || normalizedContainingFile.includes('/node_modules/')
+  const isInNodeModules = normalizedContainingFile.startsWith('node_modules/') || normalizedContainingFile.includes('/node_modules/')
   const isDeclarationFile = normalizedContainingFile.endsWith('.d.ts')
   if (isInNodeModules && isDeclarationFile && text.endsWith('.ts') && !text.endsWith('.d.ts')) {
     return [`${text.slice(0, -3)}.d.ts`, text]
@@ -103,11 +102,7 @@ const getRelativeModuleNames = (containingFile: string, text: string): readonly 
   return [text]
 }
 
-const getExistingRelativeModuleName = (
-  syncRpc: Readonly<SyncRpc>,
-  containingFile: string,
-  text: string,
-): string | undefined => {
+const getExistingRelativeModuleName = (syncRpc: Readonly<SyncRpc>, containingFile: string, text: string): string | undefined => {
   const relativeModuleNames = getRelativeModuleNames(containingFile, text)
   let syncAccessUnavailable = false
   for (const relativeModuleName of relativeModuleNames) {
@@ -124,11 +119,7 @@ const getExistingRelativeModuleName = (
   return syncAccessUnavailable ? relativeModuleNames[0] : undefined
 }
 
-const resolveModuleNameRelative = (
-  syncRpc: Readonly<SyncRpc>,
-  containingFile: string,
-  text: string,
-): ResolvedModuleWithFailedLookupLocations => {
+const resolveModuleNameRelative = (syncRpc: Readonly<SyncRpc>, containingFile: string, text: string): ResolvedModuleWithFailedLookupLocations => {
   const relativeModuleName = getExistingRelativeModuleName(syncRpc, containingFile, text)
   if (!relativeModuleName) {
     return {
@@ -148,11 +139,7 @@ const resolveModuleNameRelative = (
   }
 }
 
-const resolveRelativeDirectoryIndex = (
-  syncRpc: Readonly<SyncRpc>,
-  containingFile: string,
-  text: string,
-): ResolvedModuleWithFailedLookupLocations => {
+const resolveRelativeDirectoryIndex = (syncRpc: Readonly<SyncRpc>, containingFile: string, text: string): ResolvedModuleWithFailedLookupLocations => {
   const resolvedFileName = resolveRelativePath(containingFile, `${text}index.d.ts`)
   try {
     if (!syncRpc.invokeSync('SyncApi.exists', resolvedFileName)) {
@@ -197,11 +184,7 @@ const getNodeModulesSearchPaths = (containingFile: string): readonly string[] =>
   return searchPaths
 }
 
-const resolveModuleNodeModules = (
-  syncRpc: Readonly<SyncRpc>,
-  containingFile: string,
-  text: string,
-): ResolvedModuleWithFailedLookupLocations => {
+const resolveModuleNodeModules = (syncRpc: Readonly<SyncRpc>, containingFile: string, text: string): ResolvedModuleWithFailedLookupLocations => {
   const nodeModulesLocation = getNodeModulesLocation(text)
   const remoteUriBase = getRemoteUriBase(containingFile)
   const containingFilePath = remoteUriBase ? decodeURIComponent(new URL(containingFile).pathname) : containingFile
@@ -242,10 +225,7 @@ const resolveModuleNodeModules = (
   }
 }
 
-const createModuleResolutionHost = (
-  syncRpc: Readonly<SyncRpc>,
-  remoteUriBase?: string,
-): TypeScript.ModuleResolutionHost => {
+const createModuleResolutionHost = (syncRpc: Readonly<SyncRpc>, remoteUriBase?: string): TypeScript.ModuleResolutionHost => {
   const toSyncPath = (path: string): string => (remoteUriBase ? toRemoteUri(path, remoteUriBase) : path)
   const exists = (path: string): boolean => {
     try {
@@ -314,11 +294,7 @@ const resolveModuleNameWithTypeScript = (
 }
 
 export const createModuleResolver = (syncRpc: Readonly<SyncRpc>, ts?: typeof TypeScript): ModuleResolver => {
-  const resolveModuleName = (
-    text: string,
-    containingFile: string,
-    compilerOptions: CompilerOptions,
-  ): ResolvedModuleWithFailedLookupLocations => {
+  const resolveModuleName = (text: string, containingFile: string, compilerOptions: CompilerOptions): ResolvedModuleWithFailedLookupLocations => {
     if (ts) {
       const result = resolveModuleNameWithTypeScript(ts, syncRpc, text, containingFile, compilerOptions)
       if (result.resolvedModule) {

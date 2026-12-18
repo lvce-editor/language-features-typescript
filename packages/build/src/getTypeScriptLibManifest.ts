@@ -16,10 +16,7 @@ export interface TypeScriptLibManifest {
 export const getTypeScriptLibManifest = async (libDirectory: string): Promise<TypeScriptLibManifest> => {
   const entries = await readdir(libDirectory, { withFileTypes: true })
   const fileNames = entries
-    .filter(
-      (entry) =>
-        entry.isFile() && /^lib(?:\..+)?\.d\.ts$/.test(entry.name) && !NOT_NEEDED.includes(`lib/${entry.name}`),
-    )
+    .filter((entry) => entry.isFile() && /^lib(?:\..+)?\.d\.ts$/.test(entry.name) && !NOT_NEEDED.includes(`lib/${entry.name}`))
     .map((entry) => entry.name)
     .sort()
 

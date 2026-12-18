@@ -9,10 +9,7 @@ interface StaticExtension {
   [key: string]: unknown
 }
 
-export const updateStaticExtension = (
-  extensions: StaticExtension[],
-  extensionManifest: ExtensionManifest,
-): StaticExtension[] => {
+export const updateStaticExtension = (extensions: StaticExtension[], extensionManifest: ExtensionManifest): StaticExtension[] => {
   let found = false
   const updatedExtensions = extensions.map((extension) => {
     if (extension.id !== extensionManifest.id) {

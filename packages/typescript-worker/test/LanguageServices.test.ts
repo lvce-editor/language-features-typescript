@@ -10,20 +10,8 @@ test('creates one document registry for each TypeScript language service context
   const first = LanguageServices.get(1)
   const snapshot = TypeScript.ScriptSnapshot.fromString('export const value = 1')
   const settings = { target: TypeScript.ScriptTarget.ES2020 }
-  const lowercase = first.documentRegistry.acquireDocument(
-    '/workspace/file.ts',
-    settings,
-    snapshot,
-    '1',
-    TypeScript.ScriptKind.TS,
-  )
-  const uppercase = first.documentRegistry.acquireDocument(
-    '/workspace/File.ts',
-    settings,
-    snapshot,
-    '1',
-    TypeScript.ScriptKind.TS,
-  )
+  const lowercase = first.documentRegistry.acquireDocument('/workspace/file.ts', settings, snapshot, '1', TypeScript.ScriptKind.TS)
+  const uppercase = first.documentRegistry.acquireDocument('/workspace/File.ts', settings, snapshot, '1', TypeScript.ScriptKind.TS)
   expect(uppercase).not.toBe(lowercase)
   first.documentRegistry.releaseDocument('/workspace/file.ts', settings, TypeScript.ScriptKind.TS, undefined)
   first.documentRegistry.releaseDocument('/workspace/File.ts', settings, TypeScript.ScriptKind.TS, undefined)

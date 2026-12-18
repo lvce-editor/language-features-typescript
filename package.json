@@ -27,9 +27,9 @@
     "type-check": "tsc -b"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
-    "singleQuote": true,
-    "printWidth": 120
+    "singleQuote": true
   },
   "dependencies": {
     "@typescript/typescript-wasip1-wasm": "7.1.0-dev.20261030.1",
@@ -38,14 +38,11 @@
   "devDependencies": {
     "typescript": "6.0.3",
     "@lvce-editor/api": "^9.46.0",
-    "@lvce-editor/eslint-config": "^19.1.0",
+    "@lvce-editor/eslint-config": "^19.4.0",
     "@types/three": "0.186.0",
     "eslint": "^10.12.0",
     "jest": "^30.4.2",
     "prettier": "^3.9.9",
     "ts-jest": "^29.4.14"
-  },
-  "overrides": {
-    "@lvce-editor/file-watcher-process": "4.16.1"
   }
 }

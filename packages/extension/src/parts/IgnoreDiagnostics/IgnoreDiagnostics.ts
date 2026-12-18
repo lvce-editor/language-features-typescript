@@ -22,10 +22,7 @@ export const isVerified = async (document: { uri: string; text: string }): Promi
     if (!Array.isArray(verified)) return false
     const entry: VerifiedDocument | undefined = verified.find(
       (entry) =>
-        entry?.uri === document.uri &&
-        typeof entry.hash === 'string' &&
-        typeof entry.configUri === 'string' &&
-        typeof entry.configHash === 'string',
+        entry?.uri === document.uri && typeof entry.hash === 'string' && typeof entry.configUri === 'string' && typeof entry.configHash === 'string',
     )
     if (!entry || (await hashText(document.text)) !== entry.hash) return false
     const config = await state.readFile(entry.configUri)

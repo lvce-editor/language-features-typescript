@@ -2,9 +2,7 @@ import { expect, jest, test } from '@jest/globals'
 
 const writeFile = jest.fn()
 const getCombinedCodeFix = jest.fn((_scope: unknown, _fixId: string, _format: unknown, _preferences: unknown) => ({
-  changes: [
-    { fileName: '/c.ts', textChanges: [{ newText: "import { a } from './a.ts'\n\n", span: { length: 0, start: 0 } }] },
-  ],
+  changes: [{ fileName: '/c.ts', textChanges: [{ newText: "import { a } from './a.ts'\n\n", span: { length: 0, start: 0 } }] }],
 }))
 jest.unstable_mockModule('../src/parts/GetOrCreateLanguageService/GetOrCreateLanguageService.ts', () => ({
   getOrCreateLanguageService: () => ({ fs: { writeFile }, languageService: { getCombinedCodeFix } }),

@@ -63,26 +63,23 @@ const fixture = () => {
   return { client, fs, state }
 }
 
-test.each(['/project/file.ts', '/project/node_modules/pkg/index.d.ts'])(
-  'warm reads validate identity without rereading source: %s',
-  (uri) => {
-    const { client, fs, state } = fixture()
-    const general = cache()
-    const dependencies = cache()
-    let cached = createCachedClient(client, fs, general, dependencies)
-    expect(cached.invokeSync('SyncApi.readFileSync', uri)).toBe('original')
-    cached = createCachedClient(client, fs, general, dependencies)
-    expect(cached.invokeSync('SyncApi.readFileSync', uri)).toBe('original')
-    expect(state.reads).toBe(1)
-    expect(state.hashes).toBe(2)
-    expect(cached.refresh?.()).toBe(false)
-    state.hash = secondHash
-    state.content = 'changed'
-    expect(cached.refresh?.()).toBe(true)
-    expect(cached.invokeSync('SyncApi.readFileSync', uri)).toBe('changed')
-    expect(state.reads).toBe(2)
-  },
-)
+test.each(['/project/file.ts', '/project/node_modules/pkg/index.d.ts'])('warm reads validate identity without rereading source: %s', (uri) => {
+  const { client, fs, state } = fixture()
+  const general = cache()
+  const dependencies = cache()
+  let cached = createCachedClient(client, fs, general, dependencies)
+  expect(cached.invokeSync('SyncApi.readFileSync', uri)).toBe('original')
+  cached = createCachedClient(client, fs, general, dependencies)
+  expect(cached.invokeSync('SyncApi.readFileSync', uri)).toBe('original')
+  expect(state.reads).toBe(1)
+  expect(state.hashes).toBe(2)
+  expect(cached.refresh?.()).toBe(false)
+  state.hash = secondHash
+  state.content = 'changed'
+  expect(cached.refresh?.()).toBe(true)
+  expect(cached.invokeSync('SyncApi.readFileSync', uri)).toBe('changed')
+  expect(state.reads).toBe(2)
+})
 
 test('live unsaved buffers take precedence over cached and disk contents', () => {
   const { client, fs, state } = fixture()
@@ -160,7 +157,7 @@ test('failed identity requests fall back to source reads and invalidate old prog
   expect(cached.refresh?.()).toBe(true)
   state.content = 'current'
   expect(cached.invokeSync('SyncApi.readFileSync', '/file.ts')).toBe('current')
-  cached.dispose?.()
+  void cached.dispose?.()
   expect(cached.refresh?.()).toBe(false)
 })
 
@@ -188,8 +185,8 @@ test('partial cache availability keeps the other category on source reads and di
   cached.invokeSync('SyncApi.readFileSync', '/node_modules/pkg/index.ts')
   expect(state.reads).toBe(2)
   expect(cached.getCacheStatistics?.()).toMatchObject({ dependenciesEnabled: false, dependencyHits: 0, sourceReads: 2 })
-  cached.dispose?.()
-  cached.dispose?.()
+  void cached.dispose?.()
+  void cached.dispose?.()
   cached.invokeSync('SyncApi.readFileSync', '/file.ts')
   expect(state.hashes).toBe(2)
   expect(state.reads).toBe(3)
@@ -240,8 +237,7 @@ test('the default node_modules cache reuses persisted dependency content while t
   const state = { dependencyHash: firstHash, lockHash: secondHash, reads: 0 }
   const client = {
     invokeSync(method: string, uris: readonly string[]) {
-      if (method === 'FileCache.getHashes')
-        return uris.map((uri) => (uri.includes('.package-lock.json') ? state.lockHash : state.dependencyHash))
+      if (method === 'FileCache.getHashes') return uris.map((uri) => (uri.includes('.package-lock.json') ? state.lockHash : state.dependencyHash))
       if (method === 'SyncApi.readFileSync') {
         state.reads++
         return 'cached dependency'
@@ -302,8 +298,7 @@ test('the default node_modules cache reuses dependency directory snapshots after
   let lockHash = firstHash
   const client = {
     invokeSync(method: string, uris: readonly string[]) {
-      if (method === 'FileCache.getHashes')
-        return uris.map((uri) => (uri.includes('.package-lock.json') ? lockHash : firstHash))
+      if (method === 'FileCache.getHashes') return uris.map((uri) => (uri.includes('.package-lock.json') ? lockHash : firstHash))
       if (method === 'SyncApi.readDirSync') {
         directoryReads++
         return ['pkg']
@@ -314,10 +309,7 @@ test('the default node_modules cache reuses dependency directory snapshots after
   const root = 'file:///project'
   const directory = `${root}/node_modules`
   saved.set(root, JSON.stringify({ hashes: {}, lockHash: firstHash }))
-  createCachedClient(client, createFileSystem(), cache(), cache(), metadata).invokeSync(
-    'SyncApi.readDirSync',
-    directory,
-  )
+  createCachedClient(client, createFileSystem(), cache(), cache(), metadata).invokeSync('SyncApi.readDirSync', directory)
   const resumed = createCachedClient(client, createFileSystem(), cache(), cache(), metadata)
   expect(resumed.invokeSync('SyncApi.readDirSync', directory)).toEqual(['pkg'])
   expect(directoryReads).toBe(1)

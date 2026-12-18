@@ -19,8 +19,7 @@ interface Entry<T> {
   timer?: ReturnType<typeof setTimeout>
 }
 
-const isSameSnapshot = (left: Document, right: Document): boolean =>
-  left.text === right.text && left.languageId === right.languageId
+const isSameSnapshot = (left: Document, right: Document): boolean => left.text === right.text && left.languageId === right.languageId
 
 // Coalesce before entering the synchronous TypeScript worker. An executing
 // analysis cannot be interrupted, but obsolete queued snapshots never reach it.

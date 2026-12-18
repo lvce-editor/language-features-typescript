@@ -5,9 +5,9 @@ import * as TsServerRequests from '../TsServerRequests/TsServerRequests.ts'
 export const languageId = LanguageId.TypeScript
 
 /**
- * @param {import('typescript/lib/protocol').EncodedSemanticClassificationsResponse['body']} tsResult
- * @returns {readonly number[]}
- */
+@param {import('typescript/lib/protocol').EncodedSemanticClassificationsResponse['body']} tsResult
+@returns {readonly number[]}
+*/
 export const getSemanticTokensFromTsResult = (tsResult: any): readonly number[] => {
   if (!tsResult) {
     return []
@@ -16,8 +16,8 @@ export const getSemanticTokensFromTsResult = (tsResult: any): readonly number[] 
 }
 
 /**
- * @type{vscode.SemanticTokenProvider['provideSemanticTokens']}
- */
+@type{vscode.SemanticTokenProvider['provideSemanticTokens']}
+*/
 export const provideSemanticTokens = async (textDocument: any): Promise<readonly number[]> => {
   const { text } = textDocument
   console.warn('start-semantic-tokens', performance.now())

@@ -4,10 +4,9 @@ import * as Character from '../Character/Character.ts'
 import * as TsDisplayPartKind from '../TsDisplayPartKind/TsDisplayPartKind.ts'
 
 /**
- *
- * @param {import('typescript').SymbolDisplayPart[]} displayParts
- * @returns
- */
+@param {import('typescript').SymbolDisplayPart[]} displayParts
+@returns
+*/
 export const getParameterListParts = (displayParts: any[]): any[] => {
   const parts = []
   let isInMethod = false
@@ -45,10 +44,10 @@ export const getParameterListParts = (displayParts: any[]): any[] => {
           ++parenCount
         } else if (part.text === Character.RoundClose) {
           --parenCount
-          if (parenCount <= 0 && isInMethod) {
+          if (isInMethod && parenCount <= 0) {
             break outer
           }
-        } else if (part.text === Character.Ellipsis && parenCount === 1) {
+        } else if (parenCount === 1 && part.text === Character.Ellipsis) {
           // Found rest parameter. Do not fill in any further arguments
           break outer
         } else if (part.text === Character.CurlyOpen) {

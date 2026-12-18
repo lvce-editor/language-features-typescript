@@ -123,14 +123,10 @@ test('createModuleResolver should preserve remote workspace identity when resolv
   const invokeSync = jest.fn((method: string, uri: string) => method === 'SyncApi.exists' && uri === resolvedUri)
   const resolver = createModuleResolver({ invokeSync }, TypeScript)
 
-  const result = resolver(
-    './parts/Main/Main.ts',
-    'remote-ssh://simon@host/workspace/packages/about-view/src/aboutWorkerMain.ts',
-    {
-      module: TypeScript.ModuleKind.NodeNext,
-      moduleResolution: TypeScript.ModuleResolutionKind.NodeNext,
-    },
-  )
+  const result = resolver('./parts/Main/Main.ts', 'remote-ssh://simon@host/workspace/packages/about-view/src/aboutWorkerMain.ts', {
+    module: TypeScript.ModuleKind.NodeNext,
+    moduleResolution: TypeScript.ModuleResolutionKind.NodeNext,
+  })
 
   expect(result.resolvedModule?.resolvedFileName).toBe(resolvedUri)
   expect(invokeSync).toHaveBeenCalledWith('SyncApi.exists', resolvedUri)
@@ -159,9 +155,7 @@ test('createModuleResolver should resolve remote package exports from ancestor n
       return existingUris.has(uri)
     }
     if (method === 'SyncApi.readFileSync' && uri === packageJsonUri) {
-      return JSON.stringify(
-        JSON.parse('{"exports":{"./config":{"types":"./lib/types/config-api.d.ts","default":"./lib/config-api.js"}}}'),
-      )
+      return JSON.stringify(JSON.parse('{"exports":{"./config":{"types":"./lib/types/config-api.d.ts","default":"./lib/config-api.js"}}}'))
     }
     return undefined
   })
@@ -219,10 +213,7 @@ test('createModuleResolver should leave missing remote packages unresolved', () 
   })
 
   expect(result.resolvedModule).toBeUndefined()
-  expect(invokeSync).toHaveBeenCalledWith(
-    'SyncApi.exists',
-    'remote-ssh://simon@host/workspace/node_modules/missing-package/package.json',
-  )
+  expect(invokeSync).toHaveBeenCalledWith('SyncApi.exists', 'remote-ssh://simon@host/workspace/node_modules/missing-package/package.json')
 })
 
 test('createModuleResolver fallback should resolve remote packages from ancestor node_modules', () => {
@@ -238,15 +229,9 @@ test('createModuleResolver fallback should resolve remote packages from ancestor
   })
   const resolver = createModuleResolver({ invokeSync })
 
-  const result = resolver(
-    '@lvce-editor/eslint-config',
-    'remote-ssh://simon@host/workspace/packages/about-view/src/main.ts',
-    {},
-  )
+  const result = resolver('@lvce-editor/eslint-config', 'remote-ssh://simon@host/workspace/packages/about-view/src/main.ts', {})
 
-  expect(result.resolvedModule?.resolvedFileName).toBe(
-    'remote-ssh://simon@host/workspace/node_modules/@lvce-editor/eslint-config/index.d.ts',
-  )
+  expect(result.resolvedModule?.resolvedFileName).toBe('remote-ssh://simon@host/workspace/node_modules/@lvce-editor/eslint-config/index.d.ts')
   expect(invokeSync).toHaveBeenCalledWith('SyncApi.exists', packageJsonUri)
 })
 
@@ -462,21 +447,9 @@ test('createModuleResolver should resolve node modules relative to a file in a m
   })
 
   expect(result.resolvedModule?.resolvedFileName).toBe('/project/packages/build/node_modules/some-package/index.d.ts')
-  expect(invokeSync).toHaveBeenNthCalledWith(
-    1,
-    'SyncApi.exists',
-    '/project/packages/build/src/node_modules/some-package/package.json',
-  )
-  expect(invokeSync).toHaveBeenNthCalledWith(
-    2,
-    'SyncApi.exists',
-    '/project/packages/build/node_modules/some-package/package.json',
-  )
-  expect(invokeSync).toHaveBeenNthCalledWith(
-    3,
-    'SyncApi.readFileSync',
-    '/project/packages/build/node_modules/some-package/package.json',
-  )
+  expect(invokeSync).toHaveBeenNthCalledWith(1, 'SyncApi.exists', '/project/packages/build/src/node_modules/some-package/package.json')
+  expect(invokeSync).toHaveBeenNthCalledWith(2, 'SyncApi.exists', '/project/packages/build/node_modules/some-package/package.json')
+  expect(invokeSync).toHaveBeenNthCalledWith(3, 'SyncApi.readFileSync', '/project/packages/build/node_modules/some-package/package.json')
 })
 
 test('createModuleResolver should resolve hoisted node modules above the configured root directory', () => {
@@ -676,12 +649,8 @@ test('createModuleResolver skips invalid or incomplete package manifests and rep
   })
   const resolver = createModuleResolver({ invokeSync })
 
-  expect(
-    resolver('broken', '/workspace/src/main.ts', { target: TypeScript.ScriptTarget.ES2020 }).resolvedModule,
-  ).toBeUndefined()
-  expect(
-    resolver('incomplete', '/workspace/src/main.ts', { target: TypeScript.ScriptTarget.ES2020 }).resolvedModule,
-  ).toBeUndefined()
+  expect(resolver('broken', '/workspace/src/main.ts', { target: TypeScript.ScriptTarget.ES2020 }).resolvedModule).toBeUndefined()
+  expect(resolver('incomplete', '/workspace/src/main.ts', { target: TypeScript.ScriptTarget.ES2020 }).resolvedModule).toBeUndefined()
 })
 
 test('createModuleResolver should handle JSON parse errors', () => {
@@ -902,11 +871,7 @@ test('createModuleResolver should not resolve a missing relative target from a d
   })
   const resolver = createModuleResolver(syncRpc, TypeScript)
 
-  const result = resolver(
-    './contracts/MissingType.js',
-    '/project/node_modules/incomplete-library/index.d.ts',
-    bundlerOptions,
-  )
+  const result = resolver('./contracts/MissingType.js', '/project/node_modules/incomplete-library/index.d.ts', bundlerOptions)
 
   expect(result.resolvedModule).toBeUndefined()
 })

@@ -10,7 +10,7 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
     `${workspaceUrl}/src/test.ts`,
     '/** Documentation with undefined. */\nexport const hoverExample: string | undefined = undefined\n',
   )
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
   await Editor.setCursor(1, 15)
 
@@ -21,7 +21,8 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   const hover = Locator('.EditorHover')
   const documentation = hover.locator('.HoverDocumentation')
   await expect(hover).toBeVisible()
-  await expect(Locator('.EditorHover > .Sash')).toBeVisible()
+  const hoverSash = Locator('.EditorHover > .Sash')
+  await expect(hoverSash).toBeVisible()
   await expect(hover).toContainText('const hoverExample: string | undefined')
   await expect(documentation).toBeVisible()
   await expect(documentation).toContainText('Documentation with undefined.')

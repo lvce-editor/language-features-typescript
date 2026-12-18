@@ -1,20 +1,16 @@
 import type { SyncClientOptions } from '../SyncClientOptions/SyncClientOptions.ts'
 import type { SyncRpc } from '../SyncRpc/SyncRpc.ts'
 import { createAsyncFileClient } from '../CreateAsyncFileClient/CreateAsyncFileClient.ts'
-import { supportsConcurrentFileHandles } from '../SupportsConcurrentFileHandles/SupportsConcurrentFileHandles.ts'
 import { createBuffer } from '../CreateBuffer/CreateBuffer.ts'
 import { createSharedSyncRpcClient } from '../CreateSharedSyncRpcClient/CreateSharedSyncRpcClient.ts'
 import { trackTransport } from '../FileWatchClient/FileWatchClient.ts'
 import { readJsonFromHandle } from '../ReadJsonFromHandle/ReadJsonFromHandle.ts'
 import * as Rpc from '../Rpc/Rpc.ts'
+import { supportsConcurrentFileHandles } from '../SupportsConcurrentFileHandles/SupportsConcurrentFileHandles.ts'
 import * as WaitForSyncBufferResultType from '../WaitForSyncBufferResultType/WaitForSyncBufferResultType.ts'
 import { waitForSyncRpcResult } from '../WaitForSyncRpcResult/WaitForSyncRpcResult.ts'
 
-export const createSyncRpcClient = async ({
-  crossOriginIsolated,
-  maxDelay,
-  syncId,
-}: SyncClientOptions): Promise<SyncRpc> => {
+export const createSyncRpcClient = async ({ crossOriginIsolated, maxDelay, syncId }: SyncClientOptions): Promise<SyncRpc> => {
   if (crossOriginIsolated) {
     return trackTransport(await createSharedSyncRpcClient(syncId, maxDelay))
   }
@@ -32,18 +28,7 @@ export const createSyncRpcClient = async ({
     root.getFileHandle(errorFileName, { create: true }),
     root.getFileHandle(textFileName, { create: true }),
   ])
-  await Rpc.invoke(
-    'SyncApi.setup',
-    syncId,
-    buffer,
-    statusFileName,
-    resultFileName,
-    errorFileName,
-    draftHandle,
-    resultHandle,
-    errorHandle,
-    textHandle,
-  )
+  await Rpc.invoke('SyncApi.setup', syncId, buffer, statusFileName, resultFileName, errorFileName, draftHandle, resultHandle, errorHandle, textHandle)
 
   const [accessHandle, resultAccessHandle, errorAccessHandle, textAccessHandle] = await Promise.all([
     // @ts-ignore
@@ -71,9 +56,7 @@ export const createSyncRpcClient = async ({
         await Rpc.invoke('SyncApi.dispose', syncId)
       } finally {
         for (const handle of [accessHandle, resultAccessHandle, errorAccessHandle, textAccessHandle]) handle.close()
-        await Promise.all(
-          [statusFileName, resultFileName, errorFileName, textFileName].map((name) => root.removeEntry(name)),
-        )
+        await Promise.all([statusFileName, resultFileName, errorFileName, textFileName].map((name) => root.removeEntry(name)))
       }
     },
     invokeSync(method, ...params) {

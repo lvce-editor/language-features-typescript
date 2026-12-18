@@ -2,11 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.auto-fix-spelling'
 
-export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Workspace }) => {
+export const test: Test = async ({ Editor, EditorSourceAction, expect, FileSystem, Locator, Main, Workspace }) => {
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/auto-fix-spelling')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
   await Editor.setCursor(0, 28)
 
@@ -23,7 +23,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(changeSpellingItem).toBeVisible()
 
   // act
-  await Command.execute('EditorSourceAction.selectItem', "Change spelling to 'abort'")
+  await EditorSourceAction.selectItem("Change spelling to 'abort'")
 
   // assert
   await Editor.shouldHaveText(`globalThis.AbortSignal.abort()

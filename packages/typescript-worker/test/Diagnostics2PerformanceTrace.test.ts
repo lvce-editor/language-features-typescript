@@ -118,14 +118,10 @@ test('limits first-pass trace capture to a bounded number of documents', async (
 
   for (const document of documents) await Diagnostics2.getDiagnostics2(document)
 
-  const lastDocumentTraceArgument = getOrCreateLanguageService.mock.calls.findLast(
-    ([uri]) => uri === documents.at(-1)!.uri,
-  )?.[1]
+  const lastDocumentTraceArgument = getOrCreateLanguageService.mock.calls.findLast(([uri]) => uri === documents.at(-1)!.uri)?.[1]
   expect(lastDocumentTraceArgument).toBeUndefined()
   expect(
-    getOrCreateLanguageService.mock.calls.filter(
-      ([uri, trace]) => uri.startsWith('file:///workspace/first-trace-cap-') && trace,
-    ).length,
+    getOrCreateLanguageService.mock.calls.filter(([uri, trace]) => uri.startsWith('file:///workspace/first-trace-cap-') && trace).length,
   ).toBeGreaterThan(0)
 })
 

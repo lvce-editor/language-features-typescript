@@ -18,3 +18,12 @@ test('convertTsCompletionEntry', () => {
     source: undefined,
   })
 })
+
+test('convertTsCompletionEntry without kind modifiers', () => {
+  const tsResult: Protocol.CompletionEntry = {
+    kind: 'keyword' as Protocol.CompletionEntry['kind'],
+    name: 'abc',
+    sortText: 'abc',
+  }
+  expect(ConvertTsCompletionEntry.convertTsCompletionEntry(tsResult).flags).toBe(0)
+})

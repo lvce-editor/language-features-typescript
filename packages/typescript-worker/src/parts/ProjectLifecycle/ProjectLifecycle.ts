@@ -1,8 +1,4 @@
-import {
-  collectIdleProjects,
-  getProjectCount,
-  getStatistics,
-} from '../GetOrCreateLanguageService/GetOrCreateLanguageService.ts'
+import { collectIdleProjects, getProjectCount, getStatistics } from '../GetOrCreateLanguageService/GetOrCreateLanguageService.ts'
 import * as RequestActivity from '../RequestActivity/RequestActivity.ts'
 import * as Rpc from '../Rpc/Rpc.ts'
 
@@ -21,9 +17,10 @@ export const collect = async (): Promise<void> => {
   const currentGeneration = state.generation
   try {
     const uris = await Rpc.invoke('DocumentLifecycle.getOpenUris')
-    if (!Array.isArray(uris) || uris.some((uri) => typeof uri !== 'string')) return
     // A request may have reopened/edited a document while the snapshot returned.
     if (
+      !Array.isArray(uris) ||
+      uris.some((uri) => typeof uri !== 'string') ||
       state.generation !== currentGeneration ||
       RequestActivity.isActive() ||
       revision !== RequestActivity.getRevision()

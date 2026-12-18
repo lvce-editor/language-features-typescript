@@ -89,8 +89,7 @@ test('flattens diagnostic message chains', () => {
       messageText: {
         category: 1,
         code: 7053,
-        messageText:
-          "Element implicitly has an 'any' type because expression of type 'number' can't be used to index type 'State'.",
+        messageText: "Element implicitly has an 'any' type because expression of type 'number' can't be used to index type 'State'.",
         next: [
           {
             category: 1,

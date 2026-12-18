@@ -55,8 +55,7 @@ const getDependencyRoot = (uri: string): string | undefined => {
   return undefined
 }
 
-const toHex = (buffer: ArrayBuffer): string =>
-  Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('')
+const toHex = (buffer: ArrayBuffer): string => Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('')
 
 /**
 Reports changes for TS7 snapshot reuse. Workspace sources come from an
@@ -204,9 +203,7 @@ export const createChangeTracker = (
       pendingContents.clear()
       try {
         const encoder = new TextEncoder()
-        const hashes = await Promise.all(
-          entries.map(([, content]) => crypto.subtle.digest('SHA-256', encoder.encode(content))),
-        )
+        const hashes = await Promise.all(entries.map(([, content]) => crypto.subtle.digest('SHA-256', encoder.encode(content))))
         for (const [index, [uri]] of entries.entries()) dependencyFiles.set(uri, toHex(hashes[index]))
       } catch {
         digestFailed = true

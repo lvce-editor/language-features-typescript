@@ -5,8 +5,8 @@ import * as Rpc from '../Rpc/Rpc.ts'
 import * as TextDocumentSync from '../TextDocumentSync/TextDocumentSync.ts'
 
 /**
- * @type {vscode.CompletionProvider['provideCompletions']}
- */
+@type {vscode.CompletionProvider['provideCompletions']}
+*/
 export const getCompletion = async (textDocument: any, offset: number): Promise<any> => {
   const { uri } = textDocument
   Assert.string(uri)

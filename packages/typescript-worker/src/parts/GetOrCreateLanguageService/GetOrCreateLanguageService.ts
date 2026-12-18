@@ -35,8 +35,7 @@ export const resetLanguageServices = (): void => {
   LanguageServices.resetDocumentRegistry(1)
 }
 
-const documentVersion = (fs: IFileSystem, uri: string): string =>
-  fs.readFile(uri) === undefined ? 'disk' : fs.getScriptVersion(uri)
+const documentVersion = (fs: IFileSystem, uri: string): string => (fs.readFile(uri) === undefined ? 'disk' : fs.getScriptVersion(uri))
 
 const retireProject = (id: number, project: Project): void => {
   RequestActivity.retire(() => project.service.dispose())
@@ -47,10 +46,7 @@ const retireProject = (id: number, project: Project): void => {
   }
 }
 
-const createTracedClient = (
-  client: ReturnType<typeof LanguageServices.get>['client'],
-  trace: PerformanceTrace.MutablePerformanceTrace,
-) => ({
+const createTracedClient = (client: ReturnType<typeof LanguageServices.get>['client'], trace: PerformanceTrace.MutablePerformanceTrace) => ({
   invokeSync(method: string, ...params: readonly any[]) {
     const start = performance.now()
     try {
@@ -97,10 +93,7 @@ const getProjectKey = (uri: string, tsConfigPath: string, client: SyncRpc): stri
   let inferredRoot = getParentPath(uri)
   try {
     const workspace = client.invokeSync('SyncApi.getWorkspaceUri')
-    if (
-      typeof workspace === 'string' &&
-      normalizeUri(uri).startsWith(`${normalizeUri(workspace).replace(/\/$/, '')}/`)
-    ) {
+    if (typeof workspace === 'string' && normalizeUri(uri).startsWith(`${normalizeUri(workspace).replace(/\/$/, '')}/`)) {
       inferredRoot = workspace
     }
   } catch {
@@ -174,9 +167,7 @@ export const getOrCreateLanguageService = (uri: string, trace?: PerformanceTrace
   const parsed = PerformanceTrace.measure(trace, 'configParsing', () => parseTsconfig(tsConfigPath, readFile, ts))
   const resolved =
     javascriptConfig ||
-    PerformanceTrace.measure(trace, 'configResolution', () =>
-      resolveTsconfig(tsConfigPath, parsed, readFile, readDir, exists, ts),
-    )
+    PerformanceTrace.measure(trace, 'configResolution', () => resolveTsconfig(tsConfigPath, parsed, readFile, readDir, exists, ts))
   const configVersions = new Map(Array.from(configFiles, (path) => [path, documentVersion(fs, path)]))
   const uris = new Set([...resolved.fileNames, uri])
   const languageService = PerformanceTrace.measure(trace, 'languageServiceCreation', () =>
@@ -221,10 +212,7 @@ const releaseClosedFiles = (fs: IFileSystem, references: ReadonlyMap<string, num
   for (const project of Object.values(projectCache)) {
     const closed = project.uris
       .values()
-      .filter(
-        (uri) =>
-          !project.configuredRoots.has(uri) && !references.has(normalizeUri(uri)) && fs.readFile(uri) === undefined,
-      )
+      .filter((uri) => !project.configuredRoots.has(uri) && !references.has(normalizeUri(uri)) && fs.readFile(uri) === undefined)
     for (const uri of closed) {
       project.uris.delete(uri)
       documentProjects.delete(uri)
@@ -239,12 +227,7 @@ export const getStatistics = () => ({
   projects: getProjectCount(),
 })
 
-export const collectIdleProjects = (
-  openUris: readonly string[],
-  idleMs: number,
-  maxIdleProjects: number,
-  now = performance.now(),
-): void => {
+export const collectIdleProjects = (openUris: readonly string[], idleMs: number, maxIdleProjects: number, now = performance.now()): void => {
   if (RequestActivity.isActive()) return
   // Preserve duplicate tab references and overlapping project ownership.
   const references = new Map<string, number>()

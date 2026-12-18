@@ -11,9 +11,9 @@ const getFirstMatchingEntry = (entries: any[], word: string): any => {
 }
 
 /**
- * @param {import('typescript/lib/protocol').CompletionInfo} tsResult
- * @returns {vscode.Completion}
- */
+@param {import('typescript/lib/protocol').CompletionInfo} tsResult
+@returns {vscode.Completion}
+*/
 export const getTabCompletionFromTsResult = (tsResult: any, offset: number, word: string): any => {
   const usefulEntries = tsResult.entries.filter(IsUsefulEntry.isUsefulEntry)
   const firstEntry = getFirstMatchingEntry(usefulEntries, word)

@@ -1,9 +1,4 @@
-import {
-  createFileSystemWatcher,
-  getWorkspaceUri,
-  type FileSystemWatcher,
-  type FileSystemWatchEvent,
-} from '@lvce-editor/api'
+import { createFileSystemWatcher, getWorkspaceUri, type FileSystemWatcher, type FileSystemWatchEvent } from '@lvce-editor/api'
 import { getDiskWatchRoots } from '../GetDiskWatchRoots/GetDiskWatchRoots.ts'
 import { writeResult } from '../WriteResult/WriteResult.ts'
 
@@ -128,8 +123,7 @@ export const startWatching = async (options: WatchOptions = {}): Promise<WatchDe
       }
       session.watchers.push(await createFileSystemWatcher(options, handleEvent))
     }
-    if (!session.active || workspaceUri !== (await getWorkspaceUri()))
-      throw new Error('TypeScript disk watch became unavailable during setup')
+    if (!session.active || workspaceUri !== (await getWorkspaceUri())) throw new Error('TypeScript disk watch became unavailable during setup')
     return { active: true, files, id, revision: session.revision, roots }
   } catch {
     try {

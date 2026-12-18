@@ -36,6 +36,10 @@
   },
   "dependencies": {
     "@lvce-editor/api": "^9.42.1",
+    "@lvce-editor/rpc": "^6.26.0",
     "@noble/hashes": "2.4.0"
+  },
+  "devDependencies": {
+    "@jest/globals": "^30.4.1"
   }
 }

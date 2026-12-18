@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics-varied')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': true })
 
   // act
@@ -30,6 +30,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   ] as const
   const editorId = await Command.execute('GetActiveEditor.getActiveEditorId')
   await Editor.shouldHaveDiagnosticProviderResult(expectedDiagnostics, editorId)
-  await expect(Locator('.Diagnostic')).toHaveCount(expectedDiagnostics.length)
+  const diagnosticElements = Locator('.Diagnostic')
+  await expect(diagnosticElements).toHaveCount(expectedDiagnostics.length)
   await Editor.shouldHaveDiagnostics(expectedDiagnostics)
 }

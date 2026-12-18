@@ -5,7 +5,7 @@ export const name = 'typescript.diagnostics-hoisted-node-modules'
 export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator, Main, Settings, Workspace }) => {
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics-hoisted-node-modules')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': true })
 
   const uri = `${workspaceUrl}/packages/running-extensions-view/src/diagnostics.ts`
@@ -25,6 +25,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
       uri,
     },
   ] as const
-  await expect(Locator('.Diagnostic')).toHaveCount(expectedDiagnostics.length)
+  const diagnosticElements = Locator('.Diagnostic')
+  await expect(diagnosticElements).toHaveCount(expectedDiagnostics.length)
   await Editor.shouldHaveDiagnostics(expectedDiagnostics)
 }

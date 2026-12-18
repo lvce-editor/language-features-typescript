@@ -36,8 +36,7 @@ const messages = []
 try {
   browser = await browserType.launch({
     headless: true,
-    ...(browserType === firefox &&
-      process.env.FIREFOX_EXECUTABLE_PATH && { executablePath: process.env.FIREFOX_EXECUTABLE_PATH }),
+    ...(browserType === firefox && process.env.FIREFOX_EXECUTABLE_PATH && { executablePath: process.env.FIREFOX_EXECUTABLE_PATH }),
   })
   for (const test of ['typescript.rename', 'typescript.rename-cross-file']) {
     const context = await browser.newContext()

@@ -6,7 +6,7 @@ export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   // arrange
   const fixtureUrl = import.meta.resolve('../fixtures/toggle-line-comment')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  await Workspace.setPath(workspaceUrl)
+  await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
   await Editor.setCursor(0, 3)
 
@@ -14,5 +14,5 @@ export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   await Editor.toggleLineComment()
 
   // assert
-  // TODO
+  await Editor.shouldHaveText('// let x = 1\n')
 }

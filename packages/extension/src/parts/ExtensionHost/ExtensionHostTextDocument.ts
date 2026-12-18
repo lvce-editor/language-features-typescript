@@ -3,10 +3,9 @@ import * as Position from '../Position/Position.ts'
 import * as TsServerRequests from '../TsServerRequests/TsServerRequests.ts'
 
 /**
- *
- * @param {vscode.TextDocument} textDocument
- * @returns
- */
+@param {vscode.TextDocument} textDocument
+@returns
+*/
 const isJavaScriptOrTypeScriptDocument = (textDocument: any): boolean => {
   return textDocument.languageId === 'javascript' || textDocument.languageId === 'typescript'
 }
@@ -63,9 +62,9 @@ const getScriptKind = (textDocument: any): string => {
 }
 
 /**
- * @param {vscode.TextDocument} textDocument
- * @returns {import('typescript/lib/protocol').OpenRequestArgs}
- */
+@param {vscode.TextDocument} textDocument
+@returns {import('typescript/lib/protocol').OpenRequestArgs}
+*/
 const getTsFileToOpen = (textDocument: any): any => {
   return {
     file: textDocument.uri,
@@ -75,9 +74,9 @@ const getTsFileToOpen = (textDocument: any): any => {
 }
 
 /**
- * @param {readonly vscode.TextDocument[]} textDocuments
- * @returns
- */
+@param {readonly vscode.TextDocument[]} textDocuments
+@returns
+*/
 export const handleOpenTextDocuments = async (textDocuments: any[]): Promise<void> => {
   const tsDocuments = textDocuments.filter(isJavaScriptOrTypeScriptDocument)
   if (tsDocuments.length === 0) {
@@ -92,9 +91,9 @@ export const handleOpenTextDocuments = async (textDocuments: any[]): Promise<voi
 }
 
 /**
- * @param {vscode.TextDocument} textDocument
- * @returns
- */
+@param {vscode.TextDocument} textDocument
+@returns
+*/
 export const handleOpenTextDocument = (textDocument: any): Promise<void> => {
   return handleOpenTextDocuments([textDocument])
 }
