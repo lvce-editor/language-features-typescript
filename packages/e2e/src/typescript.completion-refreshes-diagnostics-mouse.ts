@@ -22,7 +22,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
   await Editor.openCompletion()
   const completions = Locator('#Completions')
   await expect(completions).toBeVisible()
-  const completionItem = completions.locator('.EditorCompletionItem').first()
+  const completionItem = completions.locator('.EditorCompletionItem').nth(0)
   await expect(completionItem).toHaveText('BoxGeometry')
   // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- this scenario verifies pointer selection.
   await completionItem.click()

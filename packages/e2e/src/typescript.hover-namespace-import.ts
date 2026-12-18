@@ -9,8 +9,8 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   const functions = `${root}/src/Functions.ts`
   const line = 'export const listener: { name: 8 } = { name: Functions.HandleInputBlur }'
   const text = `import * as Functions from './Functions.ts'\n\n${line}\n`
-  const externalWrite = (path: string, content: string) =>
-    Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.writeFile', path, content)
+  const writeFunctionsExternally = (content: string) =>
+    Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.writeFile', functions, content)
   const externalRename = (from: string, to: string) => Command.execute('WebView.compatSharedProcessInvoke', 'FileSystemDisk.rename', from, to)
   await FileSystem.writeFile(
     `${root}/tsconfig.json`,
@@ -59,18 +59,18 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
   await expect(hover).toContainText('const HandleInputBlur: 8')
   const statistics = (await Command.executeExtensionCommand('typescript.getProjectCacheStatistics')) as any
   // Synchronous transports reuse the project instead of reloading it for each request.
-  if (statistics.crossOriginIsolated && (!statistics.watchActive || !(statistics.snapshots?.derived > 0))) {
+  if (statistics.crossOriginIsolated && (!statistics.watchActive || (statistics.snapshots?.derived ?? 0) <= 0)) {
     throw new Error(`Expected a reused TypeScript project: ${JSON.stringify(statistics)}`)
   }
 
   // Reused projects still observe files changed, removed and restored outside the editor.
-  await externalWrite(functions, 'export const HandleInputBlur = 9\n')
+  await writeFunctionsExternally('export const HandleInputBlur = 9\n')
   await diagnostics(1)
   await openHover()
   await expect(hover).toContainText('const HandleInputBlur: 9')
   await externalRename(functions, `${root}/src/Renamed.ts`)
   await diagnostics(1)
   await externalRename(`${root}/src/Renamed.ts`, functions)
-  await externalWrite(functions, 'export const HandleInputBlur = 8\n')
+  await writeFunctionsExternally('export const HandleInputBlur = 8\n')
   await diagnostics(0)
 }

@@ -41,10 +41,10 @@ export const getParameterListParts = (displayParts: readonly TypeScriptProtocol.
           ++parenCount
         } else if (part.text === Character.RoundClose) {
           --parenCount
-          if (parenCount <= 0 && isInMethod) {
+          if (isInMethod && parenCount <= 0) {
             break outer
           }
-        } else if (part.text === Character.Ellipsis && parenCount === 1) {
+        } else if (parenCount === 1 && part.text === Character.Ellipsis) {
           // Found rest parameter. Do not fill in any further arguments
           break outer
         } else if (part.text === Character.CurlyOpen) {

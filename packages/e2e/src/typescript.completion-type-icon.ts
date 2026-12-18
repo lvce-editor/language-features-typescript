@@ -13,5 +13,6 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   await Editor.openCompletion()
 
   const item = Locator('#Completions .EditorCompletionItem', { hasText: 'GPUTextureViewDimension' })
-  await expect(item.locator('.ColoredMaskIcon.SymbolValue')).toBeVisible()
+  const valueIcon = item.locator('.ColoredMaskIcon.SymbolValue')
+  await expect(valueIcon).toBeVisible()
 }

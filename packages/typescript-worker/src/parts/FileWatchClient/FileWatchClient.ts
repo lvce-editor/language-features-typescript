@@ -87,7 +87,7 @@ export const createWatchClient = (client: SyncRpc, descriptor: WatchDescriptor |
       active = false
       clear()
       disposeWatch()
-      client.dispose?.()
+      void client.dispose?.()
     },
     forgetReferences(uris) {
       for (const uri of uris) {

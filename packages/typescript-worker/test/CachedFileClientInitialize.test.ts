@@ -32,8 +32,8 @@ test('opens both cache names asynchronously and releases exclusively owned handl
   expect(invoke).toHaveBeenCalledWith('FileCache.getHandle', 'node-modules-v1')
   expect(invoke).toHaveBeenCalledWith('FileCache.getHandle', 'node-modules-metadata-v1')
   expect(cached.getCacheStatistics?.()).toMatchObject({ dependenciesEnabled: true, generalEnabled: true })
-  cached.dispose?.()
-  cached.dispose?.()
+  void cached.dispose?.()
+  void cached.dispose?.()
   expect(general.close).toHaveBeenCalledTimes(1)
   expect(dependency.close).toHaveBeenCalledTimes(1)
 })
@@ -73,8 +73,8 @@ test('waits for watch readiness before trusting disk contents and stops the sess
   expect(ready).toBe(false)
   resolve({ active: true, files: [], id: 42, revision: 0, roots: ['file:///project'] })
   const client = await pending
-  client.dispose?.()
-  client.dispose?.()
+  void client.dispose?.()
+  void client.dispose?.()
   expect(invoke.mock.calls.filter(([method]) => method === 'FileCache.stopWatching')).toEqual([['FileCache.stopWatching', 42]])
 })
 
@@ -93,5 +93,5 @@ test('failed watcher setup keeps conservative disk identity validation', async (
   content = 'changed'
   expect(client.refresh?.()).toBe(true)
   expect(client.invokeSync('SyncApi.readFileSync', 'file:///project/main.ts')).toBe('changed')
-  client.dispose?.()
+  void client.dispose?.()
 })

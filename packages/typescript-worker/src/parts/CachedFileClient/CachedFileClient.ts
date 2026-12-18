@@ -362,7 +362,7 @@ export const createCachedClient = (
     dispose() {
       if (disposed) return
       disposed = true
-      client.dispose?.()
+      void client.dispose?.()
       general?.close()
       dependencies?.close()
       metadata?.close()

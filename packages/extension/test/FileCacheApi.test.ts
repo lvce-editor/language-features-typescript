@@ -41,6 +41,7 @@ test('validates batched resolution facts in input order with bounded concurrency
   readDirWithFileTypes.mockImplementation(async (uri) => {
     active++
     maxActive = Math.max(active, maxActive)
+    // eslint-disable-next-line unit-test/no-real-timers -- uneven read latency lets the concurrency bound and input ordering be observed
     await new Promise((resolve) => setTimeout(resolve, uri.includes('slow') ? 2 : 0))
     active--
     return [{ name: uri }]

@@ -15,7 +15,6 @@ export const getOffset = (textDocument, position) => {
 }
 
 /**
-
 @param {import('typescript/lib/protocol').Location} tsPosition
 @returns
 */

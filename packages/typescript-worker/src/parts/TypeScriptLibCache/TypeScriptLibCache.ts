@@ -71,7 +71,7 @@ const isCacheValid = async (handle: SyncAccessHandle, manifest: TypeScriptLibMan
 }
 
 const getFileContents = async (manifest: TypeScriptLibManifest): Promise<Uint8Array[]> => {
-  const contents = new Array<Uint8Array>(manifest.files.length)
+  const contents: Uint8Array[] = []
   let nextIndex = 0
   const fetchNext = async (): Promise<void> => {
     const index = nextIndex++
@@ -80,7 +80,7 @@ const getFileContents = async (manifest: TypeScriptLibManifest): Promise<Uint8Ar
     }
     const { byteLength, fileName, sha256 } = manifest.files[index]
     const url = GetLibFileUrl.getLibFileUrl(fileName)
-    // Request declaration text: the development server otherwise transpiles .ts files.
+    // Request declaration text: the development server otherwise compiles .ts files to JavaScript.
     const response = await fetch(url, { headers: { Accept: 'text/plain' } })
     if (!response.ok) {
       throw new Error(`Failed to fetch TypeScript lib ${fileName}: ${response.status}`)
@@ -164,6 +164,9 @@ const createLibCache = (handle: SyncAccessHandle, manifest: TypeScriptLibManifes
 }
 
 const openOrPopulateCache = async (directory: FileSystemDirectoryHandle, manifest: TypeScriptLibManifest) => {
+  if (!navigator.locks) {
+    throw new Error('Web Locks are unavailable')
+  }
   const cacheFileName = `${manifest.hash}.bin`
   const withLock = async (): Promise<SyncAccessHandle> => {
     let fileHandle: FileSystemFileHandle
@@ -195,9 +198,6 @@ const openOrPopulateCache = async (directory: FileSystemDirectoryHandle, manifes
     return getAccessHandle(fileHandle, 'read-only')
   }
 
-  if (!navigator.locks) {
-    throw new Error('Web Locks are unavailable')
-  }
   return navigator.locks.request(`typescript-lib-cache-${cacheFileName}`, withLock)
 }
 

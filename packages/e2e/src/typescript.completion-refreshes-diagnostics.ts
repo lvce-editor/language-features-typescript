@@ -25,7 +25,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
   // assert completion is the correction for the diagnostic
   const completions = Locator('#Completions')
   await expect(completions).toBeVisible()
-  const completionItem = completions.locator('.EditorCompletionItem').first()
+  const completionItem = completions.locator('.EditorCompletionItem').nth(0)
   await expect(completionItem).toHaveText('BoxGeometry')
   await KeyBoard.press('Enter')
 

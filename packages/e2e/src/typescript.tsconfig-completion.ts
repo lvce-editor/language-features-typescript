@@ -17,5 +17,6 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   const completions = Locator('#Completions')
   await expect(completions).toBeVisible()
   const completionItems = completions.locator('.EditorCompletionItem')
-  await expect(completionItems.nth(0)).toHaveText('compilerOptions')
+  const firstCompletionItem = completionItems.nth(0)
+  await expect(firstCompletionItem).toHaveText('compilerOptions')
 }

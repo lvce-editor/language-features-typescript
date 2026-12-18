@@ -112,7 +112,7 @@ test.each([new Error('read timed out'), 'read timed out'])('retains the first fa
   invokeSync.mockImplementationOnce(() => {
     throw error
   })
-  expect(() => client.invokeSync('SyncApi.readFileSync', '/workspace/missing.ts')).toThrow()
+  expect(() => client.invokeSync('SyncApi.readFileSync', '/workspace/missing.ts')).toThrow('read timed out')
   expect(trace.syncRpc.failure).toEqual({
     message: 'read timed out',
     method: 'SyncApi.readFileSync',

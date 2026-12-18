@@ -1,6 +1,8 @@
 import { expect, jest, test } from '@jest/globals'
 import { createCachedSyncRpcClient } from '../src/parts/CreateCachedSyncRpcClient/CreateCachedSyncRpcClient.ts'
 
+// cspell:ignore LONGNA -- Windows 8.3 short file name fixture
+
 test('shares filesystem probes only within synchronous work', async () => {
   const invokeSync = jest.fn((method: string, path: string) => `${method}:${path}`)
   const client = createCachedSyncRpcClient({ invokeSync })

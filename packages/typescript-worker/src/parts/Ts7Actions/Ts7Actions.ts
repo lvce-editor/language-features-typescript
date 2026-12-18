@@ -53,9 +53,11 @@ export const createActions = (project: Project, source: SourceFile) => {
         while (source.text[end] === ' ' || source.text[end] === '\t') end++
         if (source.text[end] === '\r') end++
         if (source.text[end] === '\n') end++
+        // eslint-disable-next-line unicorn/no-unnecessary-array-flat-map -- arrays keep a single callback return type (sonarjs/function-return-type)
         return [{ end, newText: '', pos: start }]
       }
       const replacement = `import ${clause.phaseModifier === SyntaxKind.TypeKeyword ? 'type ' : ''}${bindings.join(', ')} from ${source.text.slice(statement.moduleSpecifier.getStart(source), statement.end)}`
+      // eslint-disable-next-line unicorn/no-unnecessary-array-flat-map -- arrays keep a single callback return type (sonarjs/function-return-type)
       return replacement === original ? [] : [{ end: statement.end, newText: replacement, pos: start }]
     })
   const exportedSymbols = () => {

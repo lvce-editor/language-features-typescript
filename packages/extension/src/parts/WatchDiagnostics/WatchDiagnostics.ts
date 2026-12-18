@@ -49,9 +49,10 @@ export const getRevision = (): number => state.revision
 export const dispose = async (): Promise<void> => {
   const { session } = state
   state.session = undefined
-  if (session) {
-    clearTimeout(session.timer)
-    const watcher = await session.watcher
-    await watcher?.dispose()
+  if (!session) {
+    return
   }
+  clearTimeout(session.timer)
+  const watcher = await session.watcher
+  await watcher?.dispose()
 }

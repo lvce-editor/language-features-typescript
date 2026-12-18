@@ -9,20 +9,21 @@ export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   await Workspace.setUri(workspaceUrl)
   await Main.openUri(`${workspaceUrl}/src/test.ts`)
 
-  // Select the function body to test block comment toggling
-  await Editor.setSelections([1, 0, 3, 0])
+  await Editor.setSelections([1, 2, 1, 31])
 
   // act
   await Editor.toggleBlockComment()
 
   // assert
-  // const editorContent = await Editor.getText()
-  // expect(editorContent).toContain('/*')
-  // expect(editorContent).toContain('*/')
-
-  // // Test toggling back (uncomment)
-  // await Editor.toggleBlockComment()
-  // const editorContentAfterToggle = await Editor.getText()
-  // expect(editorContentAfterToggle).not.toContain('/*')
-  // expect(editorContentAfterToggle).not.toContain('*/')
+  await Editor.shouldHaveText(`function example() {
+  /*const message = 'Hello World'*/
+  return message
+}
+`)
+  await Editor.toggleBlockComment()
+  await Editor.shouldHaveText(`function example() {
+  const message = 'Hello World'
+  return message
+}
+`)
 }

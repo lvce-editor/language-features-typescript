@@ -119,6 +119,7 @@ test('failed watcher trust is reported without waiting for disconnected-backend 
         await Watch.getWatchState(1, descriptor.id)
         return 'reported'
       })(),
+      // eslint-disable-next-line unit-test/no-real-timers -- a zero-delay timer marks the next task: the state must be reported before it runs
       new Promise<string>((complete) => setTimeout(complete, 0, 'waiting for disposal')),
     ])
     expect(result).toBe('reported')

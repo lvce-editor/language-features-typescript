@@ -10,7 +10,7 @@ const getProbe = (path: string): { directory: string; name: string } | undefined
   // Provider directory entries may use raw or escaped names. Keep escaped
   // URI probes exact rather than assuming a provider's decoding policy.
   if (path.includes('://') && name.includes('%')) return undefined
-  if (name === '.' || name === '..' || /[^\x20-\x7E]|[/\\~:]|[. ]$/.test(name)) return undefined
+  if (name === '.' || name === '..' || /[^\u{20}-\u{7E}]|[/\\~:]|(?:[. ]$)/u.test(name)) return undefined
   // Retain the separator, including for POSIX, drive and URI roots.
   return { directory: path.slice(0, end + 1), name: name.toLowerCase() }
 }
@@ -39,7 +39,7 @@ export const createCachedSyncRpcClient = (client: SyncRpc): SyncRpc => {
     // Unknown names/large directories use ordinary existence queries. Unicode
     // normalization and case rules are provider-specific, so do not guess.
     const safe =
-      Array.isArray(entries) && entries.length <= 1024 && entries.every((name) => typeof name === 'string' && !/[^\x20-\x7E]|[/\\]/.test(name))
+      Array.isArray(entries) && entries.length <= 1024 && entries.every((name) => typeof name === 'string' && !/[^\u{20}-\u{7E}]|[/\\]/u.test(name))
     directories.set(directory.endsWith('/') ? directory : `${directory}/`, safe ? new Set(entries.map((name) => name.toLowerCase())) : undefined)
   }
   return {

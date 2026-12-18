@@ -124,7 +124,7 @@ test('project reference cleanup releases in-memory cache entries and client disp
   client.forgetReferences?.([uri])
   client.invokeSync('SyncApi.readFileSync', uri)
   expect(methods.filter((method) => method === 'SyncApi.readFileSync')).toHaveLength(2)
-  client.dispose?.()
+  void client.dispose?.()
   expect(getDisposed()).toBe(1)
 })
 

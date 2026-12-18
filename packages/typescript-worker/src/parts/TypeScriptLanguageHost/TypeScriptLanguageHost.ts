@@ -118,7 +118,7 @@ export const create = (
           projectVersion++
           // Creating/removing an unsaved override can satisfy a failed lookup.
           // Text edits are handled by TypeScript's per-source resolution reuse.
-          if (versions.get(uri) === 'disk' || current === 'disk') resolutionsInvalidated = true
+          if (current === 'disk' || versions.get(uri) === 'disk') resolutionsInvalidated = true
         }
         versions.set(uri, current)
       }

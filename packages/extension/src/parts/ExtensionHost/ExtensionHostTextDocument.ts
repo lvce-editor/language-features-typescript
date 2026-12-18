@@ -3,7 +3,6 @@ import * as Position from '../Position/Position.ts'
 import * as TsServerRequests from '../TsServerRequests/TsServerRequests.ts'
 
 /**
-
 @param {vscode.TextDocument} textDocument
 @returns
 */

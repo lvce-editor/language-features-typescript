@@ -157,7 +157,7 @@ test('failed identity requests fall back to source reads and invalidate old prog
   expect(cached.refresh?.()).toBe(true)
   state.content = 'current'
   expect(cached.invokeSync('SyncApi.readFileSync', '/file.ts')).toBe('current')
-  cached.dispose?.()
+  void cached.dispose?.()
   expect(cached.refresh?.()).toBe(false)
 })
 
@@ -185,8 +185,8 @@ test('partial cache availability keeps the other category on source reads and di
   cached.invokeSync('SyncApi.readFileSync', '/node_modules/pkg/index.ts')
   expect(state.reads).toBe(2)
   expect(cached.getCacheStatistics?.()).toMatchObject({ dependenciesEnabled: false, dependencyHits: 0, sourceReads: 2 })
-  cached.dispose?.()
-  cached.dispose?.()
+  void cached.dispose?.()
+  void cached.dispose?.()
   cached.invokeSync('SyncApi.readFileSync', '/file.ts')
   expect(state.hashes).toBe(2)
   expect(state.reads).toBe(3)

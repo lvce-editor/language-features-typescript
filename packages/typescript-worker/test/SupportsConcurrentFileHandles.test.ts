@@ -4,7 +4,7 @@ import { supportsConcurrentFileHandles } from '../src/parts/SupportsConcurrentFi
 const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
 afterEach(() => {
   if (original) Object.defineProperty(globalThis, 'navigator', original)
-  else Reflect.deleteProperty(globalThis, 'navigator')
+  else delete (globalThis as { navigator?: unknown }).navigator
 })
 
 test.each([true, false])('probes actual concurrent handles and releases the probe when supported=%s', async (supported) => {

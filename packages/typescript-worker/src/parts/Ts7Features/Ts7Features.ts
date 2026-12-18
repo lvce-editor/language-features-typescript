@@ -42,6 +42,16 @@ import { getPositionAt } from '../GetPositionAt/GetPositionAt.ts'
 import { resolveReferencePath } from '../ResolveReferencePath/ResolveReferencePath.ts'
 import { createActions } from '../Ts7Actions/Ts7Actions.ts'
 
+const getSymbolCompletionKind = (flags: SymbolFlags): CompletionItemKind => {
+  if (flags & SymbolFlags.Function) {
+    return CompletionItemKind.Function
+  }
+  if (flags & (SymbolFlags.Type | SymbolFlags.Namespace)) {
+    return CompletionItemKind.Value
+  }
+  return CompletionItemKind.Variable
+}
+
 const walk = (node: Node, visit: (node: Node) => void): void => {
   visit(node)
   node.forEachChild((child) => {
@@ -308,8 +318,7 @@ export const createFeatures = (
         for (const child of getChildren(node, source)) visit(child)
       }
       visit(source)
-      ranges.sort((a, b) => a.end - a.start - (b.end - b.start))
-      const range = ranges[0]
+      const [range] = ranges.toSorted((a, b) => a.end - a.start - (b.end - b.start))
       if (!range) {
         result.push(...[...positions].slice(index, index + 4))
         continue
@@ -379,12 +388,7 @@ export const createFeatures = (
         if (name === 'default' || !name.toLowerCase().startsWith(prefix.toLowerCase())) return []
         return symbols.map((symbol) => {
           const { flags } = resolveAlias(symbol)
-          const kind =
-            flags & SymbolFlags.Function
-              ? CompletionItemKind.Function
-              : flags & (SymbolFlags.Type | SymbolFlags.Namespace)
-                ? CompletionItemKind.Value
-                : CompletionItemKind.Variable
+          const kind = getSymbolCompletionKind(flags)
           return {
             completionSource: uriOf(declarations(symbol)[0].getSourceFile()),
             kind,

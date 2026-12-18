@@ -14,5 +14,5 @@ export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {
   await Editor.toggleLineComment()
 
   // assert
-  // TODO
+  await Editor.shouldHaveText('// let x = 1\n')
 }

@@ -82,5 +82,6 @@ const run = async ({ Command, FileSystem, Main, Settings, Workspace }: Parameter
   }
 }
 
+// eslint-disable-next-line e2e/require-assertion, e2e/prefer-direct-api-destructuring -- run() is shared with testDisk and throws when the cache statistics are wrong
 export const test: Test = (context) => run(context, 'memfs')
 export const testDisk: Test = (context) => run(context, 'file')

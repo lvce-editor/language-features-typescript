@@ -1,13 +1,17 @@
 import { afterEach, expect, jest, test } from '@jest/globals'
 
-let bufferResult: Uint8Array | undefined = new Uint8Array(4)
-let resultType = 0
-let errorSize = 0
+// cspell:ignore héllo -- non-ASCII text fixture
+
+const state: { bufferResult: Uint8Array | undefined; errorSize: number; resultType: number } = {
+  bufferResult: new Uint8Array(4),
+  errorSize: 0,
+  resultType: 0,
+}
 const result = { value: 42 }
 const parsedError = { message: 'remote error' }
 const readJsonFromHandle = jest.fn((_handle: unknown, _size: number) => result as unknown)
 const invoke = jest.fn(async (..._args: unknown[]) => undefined)
-const waitForSyncRpcResult = jest.fn((_handle: unknown, _maxDelay: number, _buffer: Uint8Array | undefined) => resultType)
+const waitForSyncRpcResult = jest.fn((_handle: unknown, _maxDelay: number, _buffer: Uint8Array | undefined) => state.resultType)
 
 const supportsConcurrentFileHandles = jest.fn(async () => true)
 
@@ -16,7 +20,7 @@ jest.unstable_mockModule('../src/parts/SupportsConcurrentFileHandles/SupportsCon
 }))
 
 jest.unstable_mockModule('../src/parts/CreateBuffer/CreateBuffer.ts', () => ({
-  createBuffer: jest.fn(() => bufferResult),
+  createBuffer: jest.fn(() => state.bufferResult),
 }))
 jest.unstable_mockModule('../src/parts/ReadJsonFromHandle/ReadJsonFromHandle.ts', () => ({ readJsonFromHandle }))
 jest.unstable_mockModule('../src/parts/Rpc/Rpc.ts', () => ({ invoke }))
@@ -60,7 +64,7 @@ const setupClient = async () => {
   const removeEntry = jest.fn(async (_name: string) => {})
   const draft = createHandle()
   const resultFile = createHandle(5)
-  const errorFile = createHandle(errorSize)
+  const errorFile = createHandle(state.errorSize)
   const textFile = createHandle()
   const handles: Record<string, ReturnType<typeof createHandle>> = {
     'draft.txt': draft,
@@ -88,11 +92,11 @@ afterEach(() => {
   if (originalNavigator) {
     Object.defineProperty(globalThis, 'navigator', originalNavigator)
   } else {
-    Reflect.deleteProperty(globalThis, 'navigator')
+    delete (globalThis as { navigator?: unknown }).navigator
   }
-  bufferResult = new Uint8Array(4)
-  resultType = 0
-  errorSize = 0
+  state.bufferResult = new Uint8Array(4)
+  state.resultType = 0
+  state.errorSize = 0
   jest.clearAllMocks()
 })
 
@@ -103,7 +107,7 @@ test('sets up the shared handles and returns parsed synchronous results', async 
   expect(invoke).toHaveBeenCalledWith(
     'SyncApi.setup',
     7,
-    bufferResult,
+    state.bufferResult,
     expect.stringMatching(/-draft\.txt$/),
     expect.stringMatching(/-result\.txt$/),
     expect.stringMatching(/-error\.txt$/),
@@ -112,7 +116,7 @@ test('sets up the shared handles and returns parsed synchronous results', async 
     expect.any(Object),
     expect.any(Object),
   )
-  expect(waitForSyncRpcResult).toHaveBeenCalledWith(expect.any(Object), 20, bufferResult)
+  expect(waitForSyncRpcResult).toHaveBeenCalledWith(expect.any(Object), 20, state.bufferResult)
   expect(draft.createSyncAccessHandle).toHaveBeenCalledWith({ mode: 'readwrite-unsafe' })
   expect(readJsonFromHandle).toHaveBeenCalledWith(expect.any(Object), 0)
 })
@@ -122,14 +126,14 @@ test.each([
   [1, 'Buffer did not change'],
   [3, 'Unexpected buffer error'],
 ])('throws a descriptive error when the synchronous result type is %s', async (nextType, message) => {
-  resultType = nextType
+  state.resultType = nextType
   const { client } = await setupClient()
 
   expect(() => client.invokeSync('SyncApi.exists')).toThrow(`Rpc error: ${message}`)
 })
 
 test('throws the remote error message when the error file has content', async () => {
-  errorSize = 4
+  state.errorSize = 4
   readJsonFromHandle.mockReturnValueOnce(parsedError)
   const { client, errorFile } = await setupClient()
   invoke.mockImplementationOnce(async () => {
@@ -146,15 +150,15 @@ test('reads Unicode file text from OPFS when shared buffers are unavailable', as
   const text = 'const greeting = "héllo 😀"\n'.repeat(100)
   waitForSyncRpcResult.mockImplementationOnce(() => {
     textFile.setContents(new TextEncoder().encode(text))
-    bufferResult![0] = 125
-    return resultType
+    state.bufferResult![0] = 125
+    return state.resultType
   })
 
   expect(client.invokeSync('SyncApi.readFileSync', '/large.ts')).toBe(text)
 })
 
 test('supports browsers where shared atomic buffers are unavailable', async () => {
-  bufferResult = undefined
+  state.bufferResult = undefined
   const { client } = await setupClient()
 
   expect(await client.invokeSync('SyncApi.readDirSync')).toEqual(result)

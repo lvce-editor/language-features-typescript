@@ -3,7 +3,6 @@ import * as Position from '../Position/Position.ts'
 import * as Rpc from '../Rpc/Rpc.ts'
 
 /**
-
 @param {vscode.TextDocument} textDocument
 @param {import('typescript/lib/protocol').ImplementationResponse['body']} tsResult
 @returns {Promise<readonly vscode.Location[]>}

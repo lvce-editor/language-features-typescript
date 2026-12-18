@@ -46,6 +46,7 @@ test('makes the language service available while the optional library cache is s
         await initializing
         return 'ready'
       })(),
+      // eslint-disable-next-line unit-test/no-real-timers -- a zero-delay timer marks the next task: initialization must not wait for the cache
       new Promise<string>((resolve) => setTimeout(resolve, 0, 'waiting for cache')),
     ])
     expect(initializeCache).toHaveBeenCalledTimes(1)

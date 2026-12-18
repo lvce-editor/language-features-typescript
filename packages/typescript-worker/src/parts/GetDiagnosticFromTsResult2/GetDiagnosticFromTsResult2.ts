@@ -76,9 +76,6 @@ const convertRelatedInformation = (diagnostic: TypeScriptDiagnostic): ConvertedR
   }
 }
 
-/**
-
-*/
 const convertTsDiagnostic = (text: string, diagnostic: TypeScriptDiagnosticWithLocation): ConvertedDiagnostic => {
   // TODO in api, use only start offset and end offset. problems view can convert locations if needed
   const start = getPositionAt(text, diagnostic.start)

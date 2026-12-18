@@ -83,7 +83,10 @@ const createStorage = (
     locks: {
       request(name: string, callback: () => Promise<unknown>) {
         const previous = locks.get(name) || Promise.resolve()
-        const next = previous.catch(() => {}).then(callback)
+        const next = (async () => {
+          await Promise.allSettled([previous])
+          return callback()
+        })()
         locks.set(name, next)
         return next
       },
@@ -105,7 +108,7 @@ describe('TypeScriptLibCache', () => {
     if (originalNavigator) {
       Object.defineProperty(globalThis, 'navigator', originalNavigator)
     } else {
-      Reflect.deleteProperty(globalThis, 'navigator')
+      delete (globalThis as { navigator?: unknown }).navigator
     }
     globalThis.fetch = originalFetch
   })
@@ -114,11 +117,8 @@ describe('TypeScriptLibCache', () => {
     const storage = createStorage()
     Object.defineProperty(globalThis, 'navigator', { configurable: true, value: storage.navigatorMock })
     globalThis.fetch = jest.fn(async (_url: string | URL | Request, options?: RequestInit) => {
-      // Match the development server, which transpiles declarations unless text is requested.
-      const content =
-        options?.headers && new Headers(options.headers).get('Accept') === 'text/plain'
-          ? 'declare const value: string'
-          : '                           '
+      // Match the development server, which compiles declarations to JavaScript unless text is requested.
+      const content = options?.headers && new Headers(options.headers).get('Accept') === 'text/plain' ? 'declare const value: string' : ' '.repeat(27)
       return new Response(content)
     })
     const manifest = await getManifest('first-hash', 'declare const value: string')

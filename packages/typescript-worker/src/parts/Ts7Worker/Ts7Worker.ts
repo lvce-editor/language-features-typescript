@@ -158,8 +158,14 @@ const analyzeRequest = async (document: Document) => {
   if (!state.firstTraces.has(document.uri) && state.firstTraces.size < 8) state.firstTraces.set(document.uri, result.trace)
   return result
 }
-export const diagnostics = async (document: Document) => (await analyzeRequest(document)).diagnostics
-export const performanceTrace = async (document: Document) => (await analyzeRequest(document)).trace
+export const diagnostics = async (document: Document) => {
+  const { diagnostics } = await analyzeRequest(document)
+  return diagnostics
+}
+export const performanceTrace = async (document: Document) => {
+  const { trace } = await analyzeRequest(document)
+  return trace
+}
 export const firstPerformanceTrace = async (document: Document) => state.firstTraces.get(document.uri) ?? performanceTrace(document)
 
 const statistics = async () => {

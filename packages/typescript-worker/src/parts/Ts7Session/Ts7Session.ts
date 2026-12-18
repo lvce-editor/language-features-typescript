@@ -113,7 +113,7 @@ export const createSession = (
     return files.get(path)
   }
   const readDirectory = (path: string) => {
-    if (path === libraryRoot.slice(0, -1) || path === libraryRoot) {
+    if (path === libraryRoot || path === libraryRoot.slice(0, -1)) {
       return { directories: [], files: Object.keys(libraries) }
     }
     if (!directories.has(path)) {

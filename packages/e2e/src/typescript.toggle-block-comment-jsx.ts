@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'typescript.toggle-block-comment-jsx'
 
+// toggleBlockComment inserts a plain /* */ comment inside JSX children instead of a {/* */} expression comment
 export const skip = 1
 
 export const test: Test = async ({ Editor, FileSystem, Main, Workspace }) => {

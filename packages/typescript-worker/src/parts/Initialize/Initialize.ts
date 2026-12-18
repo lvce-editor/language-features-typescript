@@ -11,7 +11,7 @@ import * as ReadLibFile from '../ReadLibFile/ReadLibFile.ts'
 export const initialize = async (typeScriptPath: string, crossOriginIsolated: boolean, cacheNodeModules = true) => {
   ProjectLifecycle.stop()
   resetLanguageServices()
-  LanguageServices.get(1)?.client.dispose?.()
+  void LanguageServices.get(1)?.client.dispose?.()
   const tsPath = getTypeScriptPath()
   // Warm the optional cache while TypeScript loads; reads can fall back until it is ready.
   void ReadLibFile.initialize()
@@ -36,7 +36,7 @@ export const initialize = async (typeScriptPath: string, crossOriginIsolated: bo
   } catch (error) {
     try {
       const cachedClient = await cachedClientReady
-      cachedClient.dispose?.()
+      void cachedClient.dispose?.()
     } catch {
       // There is no acquired cache handle to release.
     }

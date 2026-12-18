@@ -17,9 +17,15 @@ export const collect = async (): Promise<void> => {
   const currentGeneration = state.generation
   try {
     const uris = await Rpc.invoke('DocumentLifecycle.getOpenUris')
-    if (!Array.isArray(uris) || uris.some((uri) => typeof uri !== 'string')) return
     // A request may have reopened/edited a document while the snapshot returned.
-    if (state.generation !== currentGeneration || RequestActivity.isActive() || revision !== RequestActivity.getRevision()) return
+    if (
+      !Array.isArray(uris) ||
+      uris.some((uri) => typeof uri !== 'string') ||
+      state.generation !== currentGeneration ||
+      RequestActivity.isActive() ||
+      revision !== RequestActivity.getRevision()
+    )
+      return
     collectIdleProjects(uris, state.idleMs, state.maxIdleProjects)
   } catch {
     // Unsupported/failed lifecycle queries must not authorize eviction.

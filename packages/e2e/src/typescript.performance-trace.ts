@@ -5,7 +5,6 @@ export const name = 'typescript.performance-trace'
 export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, Workspace }) => {
   const fixtureUrl = import.meta.resolve('../fixtures/diagnostics')
   const workspaceUrl = await FileSystem.loadFixture(fixtureUrl)
-  // eslint-disable-next-line @typescript-eslint/no-deprecated
   await Workspace.setUri(workspaceUrl)
   await Settings.update({ 'editor.diagnostics': false })
 
