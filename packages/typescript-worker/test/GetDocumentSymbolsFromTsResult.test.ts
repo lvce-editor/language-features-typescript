@@ -24,7 +24,7 @@ test('converts nested navigation items and preserves full and selection ranges',
     text: '"file"',
   }
 
-  expect(getDocumentSymbolsFromTsResult(tree)).toEqual([
+  expect(getDocumentSymbolsFromTsResult(tree)).toStrictEqual([
     {
       children: [
         {
@@ -60,7 +60,7 @@ test('uses the full span when a name span is missing', () => {
       spans: [],
       text: '"file"',
     }),
-  ).toEqual([
+  ).toStrictEqual([
     {
       endOffset: 15,
       kind: 'const',
@@ -86,7 +86,7 @@ test('omits the navigation tree root and items without spans', () => {
       spans: [{ length: 10, start: 0 }],
       text: '"file"',
     }),
-  ).toEqual([])
+  ).toStrictEqual([])
 })
 
 test('returns no symbols when the navigation tree has no children', () => {
@@ -96,5 +96,5 @@ test('returns no symbols when the navigation tree has no children', () => {
       spans: [{ length: 0, start: 0 }],
       text: '"file"',
     }),
-  ).toEqual([])
+  ).toStrictEqual([])
 })

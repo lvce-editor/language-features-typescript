@@ -3,7 +3,7 @@ import { expect, test } from '@jest/globals'
 import { getCompletionFromTsResult2 } from '../src/parts/GetCompletionFromTsResult2/GetCompletionFromTsResult2.ts'
 
 test('returns no completions when TypeScript returns no result', () => {
-  expect(getCompletionFromTsResult2(undefined)).toEqual([])
+  expect(getCompletionFromTsResult2(undefined)).toStrictEqual([])
 })
 
 test('converts useful completion entries to worker completion items', () => {
@@ -17,7 +17,7 @@ test('converts useful completion entries to worker completion items', () => {
     isNewIdentifierLocation: false,
   } as ts.CompletionInfo
 
-  expect(getCompletionFromTsResult2(result)).toEqual([
+  expect(getCompletionFromTsResult2(result)).toStrictEqual([
     {
       completionName: 'value',
       completionSource: undefined,
@@ -47,7 +47,7 @@ test('preserves a TypeScript replacement span for the completion worker', () => 
     isNewIdentifierLocation: false,
   } as ts.CompletionInfo
 
-  expect(getCompletionFromTsResult2(result)).toEqual([
+  expect(getCompletionFromTsResult2(result)).toStrictEqual([
     {
       completionName: 'closeAllEditors',
       completionSource: undefined,
@@ -98,7 +98,7 @@ test('deduplicates identical entries while distinguishing same-name imports', ()
     isNewIdentifierLocation: true,
   } as ts.CompletionInfo
 
-  expect(getCompletionFromTsResult2(result)).toEqual([
+  expect(getCompletionFromTsResult2(result)).toStrictEqual([
     {
       completionName: 'PositionalAudio',
       completionSource: 'three/examples/jsm/audio/PositionalAudio.js',

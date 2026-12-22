@@ -13,8 +13,8 @@ test('identical pending snapshots share diagnostics when a background request ar
 
   await jest.advanceTimersByTimeAsync(150)
 
-  expect(await awaited).toEqual(['fixture error'])
-  expect(await background).toEqual(['fixture error'])
+  expect(await awaited).toStrictEqual(['fixture error'])
+  expect(await background).toStrictEqual(['fixture error'])
   expect(execute).toHaveBeenCalledTimes(1)
 })
 
@@ -29,8 +29,8 @@ test('identical snapshots share an active analysis without suppressing its resul
   active.resolve(['fixture error'])
   await jest.advanceTimersByTimeAsync(150)
 
-  expect(await awaited).toEqual(['fixture error'])
-  expect(await background).toEqual(['fixture error'])
+  expect(await awaited).toStrictEqual(['fixture error'])
+  expect(await background).toStrictEqual(['fixture error'])
   expect(execute).toHaveBeenCalledTimes(1)
 })
 
@@ -49,15 +49,15 @@ test('returning to the active snapshot discards queued edits and leaves the next
   active.resolve(['first'])
   await jest.advanceTimersByTimeAsync(150)
 
-  expect(await first).toEqual(['first'])
-  expect(await obsolete).toEqual([])
-  expect(await restored).toEqual(['first'])
-  expect(seen).toEqual(['first'])
+  expect(await first).toStrictEqual(['first'])
+  expect(await obsolete).toStrictEqual([])
+  expect(await restored).toStrictEqual(['first'])
+  expect(seen).toStrictEqual(['first'])
 
   const next = schedule(document('next'))
   await jest.advanceTimersByTimeAsync(150)
-  expect(await next).toEqual(['next'])
-  expect(seen).toEqual(['first', 'next'])
+  expect(await next).toStrictEqual(['next'])
+  expect(seen).toStrictEqual(['first', 'next'])
 })
 
 test('identical text in a changed language mode requires a new analysis', async () => {
@@ -68,8 +68,8 @@ test('identical text in a changed language mode requires a new analysis', async 
 
   await jest.advanceTimersByTimeAsync(150)
 
-  expect(await first).toEqual([])
-  expect(await latest).toEqual(['javascript'])
+  expect(await first).toStrictEqual([])
+  expect(await latest).toStrictEqual(['javascript'])
 })
 
 test('rapid edits dispatch only the latest document and leave other documents independent', async () => {
@@ -83,10 +83,10 @@ test('rapid edits dispatch only the latest document and leave other documents in
   const other = schedule(document('other', '/other.ts'))
   const duplicateTab = schedule(document('tab', '/main.ts', 2))
   await jest.advanceTimersByTimeAsync(150)
-  expect(seen).toEqual(['9', 'other', 'tab'])
-  expect(await Promise.all(pending)).toEqual([...Array.from({ length: 9 }, () => []), ['9']])
-  expect(await other).toEqual(['other'])
-  expect(await duplicateTab).toEqual(['tab'])
+  expect(seen).toStrictEqual(['9', 'other', 'tab'])
+  expect(await Promise.all(pending)).toStrictEqual([...Array.from({ length: 9 }, () => []), ['9']])
+  expect(await other).toStrictEqual(['other'])
+  expect(await duplicateTab).toStrictEqual(['tab'])
 })
 
 test('during an active job only one latest successor runs and failures do not strand it', async () => {
@@ -109,16 +109,16 @@ test('during an active job only one latest successor runs and failures do not st
   const superseded = schedule(document('obsolete'))
   const latest = schedule(document('latest'))
   await jest.advanceTimersByTimeAsync(1000)
-  expect(seen).toEqual(['first'])
+  expect(seen).toStrictEqual(['first'])
   active.reject(new Error('provider failed'))
   await jest.advanceTimersByTimeAsync(150)
   expect(await handledFirst).toBe('provider failed')
-  expect(await superseded).toEqual([])
-  expect(await latest).toEqual(['latest'])
-  expect(seen).toEqual(['first', 'latest'])
+  expect(await superseded).toStrictEqual([])
+  expect(await latest).toStrictEqual(['latest'])
+  expect(seen).toStrictEqual(['first', 'latest'])
   const next = schedule(document('next'))
   await jest.advanceTimersByTimeAsync(150)
-  expect(await next).toEqual(['next'])
+  expect(await next).toStrictEqual(['next'])
 })
 
 test('successful obsolete active result is suppressed while the newest analysis completes', async () => {
@@ -130,8 +130,8 @@ test('successful obsolete active result is suppressed while the newest analysis 
   const latest = schedule(document('latest'))
   active.resolve(['obsolete error'])
   await jest.advanceTimersByTimeAsync(150)
-  expect(await first).toEqual([])
-  expect(await latest).toEqual(['latest'])
+  expect(await first).toStrictEqual([])
+  expect(await latest).toStrictEqual(['latest'])
 })
 
 test('a dependency revision runs a new analysis of the same open document', async () => {
@@ -149,7 +149,7 @@ test('a dependency revision runs a new analysis of the same open document', asyn
   active.resolve(['missing types', 'real error'])
   await jest.advanceTimersByTimeAsync(150)
 
-  expect(await first).toEqual([])
-  expect(await refreshed).toEqual(['real error'])
+  expect(await first).toStrictEqual([])
+  expect(await refreshed).toStrictEqual(['real error'])
   expect(execute).toHaveBeenCalledTimes(2)
 })

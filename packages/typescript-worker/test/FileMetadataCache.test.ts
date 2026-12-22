@@ -41,7 +41,7 @@ test('discards malformed metadata without exposing partial cache state', () => {
   storage.bytes.push(123, 34, 98, 114, 111, 107, 101, 110)
   const cache = createFileMetadataCache(storage.handle)
   expect(cache.get('project')).toBeUndefined()
-  expect(storage.bytes).toEqual([])
+  expect(storage.bytes).toStrictEqual([])
   cache.close()
 })
 
@@ -64,19 +64,19 @@ test('discards short reads and entries with non-string values', () => {
   shortRead.handle.read = () => 1
   const shortCache = createFileMetadataCache(shortRead.handle)
   expect(shortCache.get('project')).toBeUndefined()
-  expect(shortRead.bytes).toEqual([])
+  expect(shortRead.bytes).toStrictEqual([])
 
   const invalidEntry = createStorage()
   invalidEntry.bytes.push(...new TextEncoder().encode('{"project":null}'))
   const invalidCache = createFileMetadataCache(invalidEntry.handle)
   expect(invalidCache.get('project')).toBeUndefined()
-  expect(invalidEntry.bytes).toEqual([])
+  expect(invalidEntry.bytes).toStrictEqual([])
 
   const arrayValue = createStorage()
   arrayValue.bytes.push(...new TextEncoder().encode('[]'))
   const invalidArray = createFileMetadataCache(arrayValue.handle)
   expect(invalidArray.get('project')).toBeUndefined()
-  expect(arrayValue.bytes).toEqual([])
+  expect(arrayValue.bytes).toStrictEqual([])
 })
 
 test('coalesces metadata updates made before the next microtask', async () => {

@@ -14,7 +14,7 @@ test('skips diagnostics without a source location', () => {
     },
   ] as const
 
-  expect(getDiagnosticsFromTsResult2('const value = 1', diagnostics)).toEqual([])
+  expect(getDiagnosticsFromTsResult2('const value = 1', diagnostics)).toStrictEqual([])
 })
 
 test('converts diagnostics with a source location', () => {
@@ -31,7 +31,7 @@ test('converts diagnostics with a source location', () => {
     },
   ] as const
 
-  expect(getDiagnosticsFromTsResult2('const value = 1', diagnostics)).toEqual([
+  expect(getDiagnosticsFromTsResult2('const value = 1', diagnostics)).toStrictEqual([
     {
       code: 2322,
       columnIndex: 6,
@@ -61,7 +61,7 @@ test('preserves unnecessary tags from TypeScript diagnostics', () => {
     },
   ] as const
 
-  expect(getDiagnosticsFromTsResult2('const unused = 1', diagnostics)).toEqual([
+  expect(getDiagnosticsFromTsResult2('const unused = 1', diagnostics)).toStrictEqual([
     {
       code: 6133,
       columnIndex: 6,
@@ -102,7 +102,7 @@ test('flattens diagnostic message chains', () => {
     },
   ] as const
 
-  expect(getDiagnosticsFromTsResult2('const value = 1', diagnostics)).toEqual([
+  expect(getDiagnosticsFromTsResult2('const value = 1', diagnostics)).toStrictEqual([
     {
       code: 7053,
       columnIndex: 6,
@@ -146,7 +146,7 @@ test('converts related diagnostic locations', () => {
     },
   ] as const
 
-  expect(getDiagnosticsFromTsResult2('const user: User = { name: 456 }', diagnostics)).toEqual([
+  expect(getDiagnosticsFromTsResult2('const user: User = { name: 456 }', diagnostics)).toStrictEqual([
     {
       code: 2322,
       columnIndex: 12,
@@ -201,7 +201,7 @@ test('omits related information without complete locations or source text', () =
     },
   ] as const
 
-  expect(getDiagnosticsFromTsResult2('value', diagnostics)).toEqual([
+  expect(getDiagnosticsFromTsResult2('value', diagnostics)).toStrictEqual([
     {
       code: 2322,
       columnIndex: 0,

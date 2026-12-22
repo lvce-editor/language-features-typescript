@@ -6,7 +6,7 @@ test('code actions can cross the isolated worker boundary', async () => {
   const action = actions[0]
 
   expect(typeof action.execute).toBe('function')
-  expect(structuredClone(action)).toEqual({
+  expect(structuredClone(action)).toStrictEqual({
     kind: 'source.organizeImports',
     name: 'Organize Imports',
   })
@@ -17,7 +17,7 @@ test('missing import action can cross the isolated worker boundary', async () =>
   const action = actions.find((action) => action.kind === 'source.addMissingImports')
 
   expect(typeof action.execute).toBe('function')
-  expect(structuredClone(action)).toEqual({
+  expect(structuredClone(action)).toStrictEqual({
     kind: 'source.addMissingImports',
     name: 'Add All Missing Imports',
   })

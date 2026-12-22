@@ -23,7 +23,7 @@ test('loads files that are not present in the in-memory file system', async () =
   )
 
   expect(readFile).toHaveBeenCalledWith('file:///workspace/src/App.tsx')
-  expect(references).toEqual([
+  expect(references).toStrictEqual([
     {
       endColumnIndex: 27,
       endRowIndex: 0,
@@ -38,7 +38,7 @@ test('returns an empty list when TypeScript has no reference result', async () =
   const fs = createFileSystem()
   const readFile = jest.fn<(uri: string) => Promise<string>>()
 
-  await expect(getReferencesFromTsResult2(undefined, fs, readFile)).resolves.toEqual([])
+  await expect(getReferencesFromTsResult2(undefined, fs, readFile)).resolves.toStrictEqual([])
   expect(readFile).not.toHaveBeenCalled()
 })
 
@@ -49,7 +49,7 @@ test('formats TypeScript library references as openable library URLs', async () 
 
   await expect(
     getReferencesFromTsResult2([{ fileName: 'lib.es5.d.ts', isWriteAccess: false, textSpan: { length: 5, start: 15 } }], fs, readFile),
-  ).resolves.toEqual([
+  ).resolves.toStrictEqual([
     {
       endColumnIndex: 20,
       endRowIndex: 0,

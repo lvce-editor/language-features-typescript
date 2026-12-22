@@ -26,7 +26,7 @@ test.skip('diagnostics', async () => {
     uri: '',
   }
   const Position = {}
-  expect(await Diagnostics.getDiagnostics(typescriptRpc, Position, textDocument)).toEqual([
+  expect(await Diagnostics.getDiagnostics(typescriptRpc, Position, textDocument)).toStrictEqual([
     {
       code: undefined,
       columnIndex: 0,

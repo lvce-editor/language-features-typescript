@@ -228,7 +228,7 @@ test('readDirectory should call syncRpc', () => {
   const host = create(TypeScript, mockFileSystem, mockSyncRpc, mockOptions)
 
   const result = host.readDirectory?.('/some/path')
-  expect(result).toEqual(['/some/path/file1.ts', '/some/path/file2.ts'])
+  expect(result).toStrictEqual(['/some/path/file1.ts', '/some/path/file2.ts'])
 })
 
 test('getDirectories should handle @types paths', () => {
@@ -252,9 +252,9 @@ test('getDirectories should handle @types paths', () => {
 
   const host = create(TypeScript, mockFileSystem, mockSyncRpc, mockOptions)
 
-  expect(host.getDirectories?.('/node_modules/@types')).toEqual([])
-  expect(host.getDirectories?.('node_modules/@types')).toEqual([])
-  expect(host.getDirectories?.('/other/path')).toEqual([])
+  expect(host.getDirectories?.('/node_modules/@types')).toStrictEqual([])
+  expect(host.getDirectories?.('node_modules/@types')).toStrictEqual([])
+  expect(host.getDirectories?.('/other/path')).toStrictEqual([])
 })
 
 test('getDirectories exposes import folders and handles missing directories', () => {
@@ -269,8 +269,8 @@ test('getDirectories exposes import folders and handles missing directories', ()
     },
     emptyTsconfig,
   )
-  expect(host.getDirectories?.('/workspace')).toEqual(['node_modules', 'empty'])
-  expect(host.getDirectories?.('/missing')).toEqual([])
+  expect(host.getDirectories?.('/workspace')).toStrictEqual(['node_modules', 'empty'])
+  expect(host.getDirectories?.('/missing')).toStrictEqual([])
 })
 
 test('useCaseSensitiveFileNames should return true', () => {
@@ -342,7 +342,7 @@ test('getScriptFileNames should return only project roots', () => {
 
   const host = create(TypeScript, mockFileSystem, mockSyncRpc, mockOptions)
 
-  expect(host.getScriptFileNames?.()).toEqual(['configured.ts', 'file1.ts'])
+  expect(host.getScriptFileNames?.()).toStrictEqual(['configured.ts', 'file1.ts'])
 })
 
 test('missing file reads should return undefined', () => {
@@ -480,10 +480,10 @@ test('language service should discover and refresh in-memory files', () => {
   const languageService = TypeScript.createLanguageService(host)
 
   fileSystem.writeFile(uri, "let value: number = ''")
-  expect(languageService.getSemanticDiagnostics(uri).map((diagnostic) => diagnostic.code)).toEqual([2322])
+  expect(languageService.getSemanticDiagnostics(uri).map((diagnostic) => diagnostic.code)).toStrictEqual([2322])
 
   fileSystem.writeFile(uri, 'let value: number = 1')
-  expect(languageService.getSemanticDiagnostics(uri)).toEqual([])
+  expect(languageService.getSemanticDiagnostics(uri)).toStrictEqual([])
 })
 
 test('default project should report JavaScript diagnostics', () => {
@@ -602,7 +602,7 @@ test('React TSX project should use installed JSX declarations', () => {
 
   expect(sourceFileNames).toContain('/project/node_modules/@types/react/index.d.ts')
   expect(sourceFileNames).toContain('/project/node_modules/@types/react/global.d.ts')
-  expect(languageService.getSemanticDiagnostics(uri)).toEqual([])
+  expect(languageService.getSemanticDiagnostics(uri)).toStrictEqual([])
 })
 
 test('writeFile should throw error', () => {
@@ -659,7 +659,7 @@ test('getCompilationSettings should return options', () => {
 
   const host = create(TypeScript, mockFileSystem, mockSyncRpc, mockOptions)
 
-  expect(host.getCompilationSettings?.()).toEqual(mockOptions.options)
+  expect(host.getCompilationSettings?.()).toStrictEqual(mockOptions.options)
 })
 
 test('getCustomTransformers should throw error', () => {
@@ -759,5 +759,5 @@ test('getProjectReferences should return empty array', () => {
 
   const host = create(TypeScript, mockFileSystem, mockSyncRpc, mockOptions)
 
-  expect(host.getProjectReferences?.()).toEqual([])
+  expect(host.getProjectReferences?.()).toStrictEqual([])
 })

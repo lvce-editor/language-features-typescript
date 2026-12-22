@@ -56,7 +56,7 @@ test('createFileSystem should return empty array when no files', () => {
   const fileSystem = createFileSystem()
 
   const fileNames = fileSystem.getScriptFileNames()
-  expect(fileNames).toEqual([])
+  expect(fileNames).toStrictEqual([])
 })
 
 test('createFileSystem should update version when files change', () => {
@@ -161,8 +161,8 @@ test('createFileSystem should maintain separate instances', () => {
 
   expect(fileSystem1.readFile('file.ts')).toBe('content1')
   expect(fileSystem2.readFile('file.ts')).toBe('content2')
-  expect(fileSystem1.getScriptFileNames()).toEqual(['file.ts'])
-  expect(fileSystem2.getScriptFileNames()).toEqual(['file.ts'])
+  expect(fileSystem1.getScriptFileNames()).toStrictEqual(['file.ts'])
+  expect(fileSystem2.getScriptFileNames()).toStrictEqual(['file.ts'])
 })
 
 test('releases saved overrides and observes disk changes without retaining version tombstones', () => {
@@ -173,7 +173,7 @@ test('releases saved overrides and observes disk changes without retaining versi
   disk = 'changed after closure'
   expect(fs.releaseFile?.('/file.ts')).toBe(true)
   expect(fs.readFile('/file.ts')).toBeUndefined()
-  expect(fs.getScriptFileNames()).toEqual([])
+  expect(fs.getScriptFileNames()).toStrictEqual([])
   expect(fs.getScriptVersion('/file.ts')).not.toBe(previousVersion)
   fs.writeFile('/file.ts', disk)
   expect(fs.getScriptVersion('/file.ts')).not.toBe(previousVersion)

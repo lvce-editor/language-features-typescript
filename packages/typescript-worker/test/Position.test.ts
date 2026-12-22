@@ -19,7 +19,7 @@ test('getPosition', async () => {
     uri: '',
   }
   const offset = 0
-  expect(await Position.getTsPosition(textDocument, offset)).toEqual({
+  expect(await Position.getTsPosition(textDocument, offset)).toStrictEqual({
     line: 1,
     offset: 1,
   })

@@ -9,10 +9,10 @@ test('getCompletionFromTsResult', () => {
     isMemberCompletion: false,
     isNewIdentifierLocation: false,
   }
-  expect(GetCompletionFromTsResult.getCompletionFromTsResult(tsResult)).toEqual([])
+  expect(GetCompletionFromTsResult.getCompletionFromTsResult(tsResult)).toStrictEqual([])
 })
 
 test('getCompletionFromTsResult - empty', () => {
   const tsResult = undefined
-  expect(GetCompletionFromTsResult.getCompletionFromTsResult(tsResult)).toEqual([])
+  expect(GetCompletionFromTsResult.getCompletionFromTsResult(tsResult)).toStrictEqual([])
 })

@@ -28,7 +28,7 @@ const { getCodeActions2 } = await import('../src/parts/CodeActions2/CodeActions2
 test('converts fixes for diagnostics at the cursor and skips diagnostics elsewhere', async () => {
   const textDocument = { text: 'abc', uri: '/workspace/main.ts' }
 
-  await expect(getCodeActions2(textDocument, 2)).resolves.toEqual([{ description: 'Add missing property' }])
+  await expect(getCodeActions2(textDocument, 2)).resolves.toStrictEqual([{ description: 'Add missing property' }])
   expect(mockLanguageService.getCodeFixesAtPosition).toHaveBeenCalledWith('/workspace/main.ts', 1, 4, [2339], {}, {})
   expect(getCodeActionsFromTsResult).toHaveBeenCalledWith('/workspace/main.ts', [{ description: 'Add missing property' }])
 })

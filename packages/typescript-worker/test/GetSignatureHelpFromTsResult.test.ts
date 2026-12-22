@@ -37,7 +37,7 @@ test('getSignatureHelpFromTsResult converts TypeScript signature help', () => {
     selectedItemIndex: 0,
   }
 
-  expect(getSignatureHelpFromTsResult(result)).toEqual({
+  expect(getSignatureHelpFromTsResult(result)).toStrictEqual({
     activeParameter: 1,
     activeSignature: 0,
     signatures: [

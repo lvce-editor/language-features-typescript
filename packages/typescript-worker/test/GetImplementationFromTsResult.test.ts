@@ -44,7 +44,7 @@ test('getGetImplementationFromTsResult', async () => {
       },
     },
   ]
-  expect(await GetImplementationFromTsResult.getImplementationsFromTsResult(tsResult)).toEqual([
+  expect(await GetImplementationFromTsResult.getImplementationsFromTsResult(tsResult)).toStrictEqual([
     {
       endOffset: 0,
       lineText: 'abc',
@@ -64,5 +64,5 @@ test('getGetImplementationFromTsResult - empty', async () => {
     return 'abc'
   })
   const tsResult = undefined
-  expect(await GetImplementationFromTsResult.getImplementationsFromTsResult(tsResult)).toEqual([])
+  expect(await GetImplementationFromTsResult.getImplementationsFromTsResult(tsResult)).toStrictEqual([])
 })

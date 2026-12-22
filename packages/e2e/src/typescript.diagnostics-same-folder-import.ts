@@ -28,7 +28,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, Locator,
       uri,
     },
   ] as const
-  const editorId = (await Command.execute('GetActiveEditor.getActiveEditorId')) as number
+  const editorId = await Command.execute<number>('GetActiveEditor.getActiveEditorId')
   await Editor.shouldHaveDiagnosticProviderResult(expectedDiagnostics, editorId)
   const diagnosticElements = Locator('.Diagnostic')
   await expect(diagnosticElements).toHaveCount(expectedDiagnostics.length)

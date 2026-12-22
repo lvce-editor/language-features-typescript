@@ -18,7 +18,7 @@ const { getDefinition2 } = await import('../src/parts/Definition2/Definition2.ts
 test('repeated definitions use the analyzed source snapshot without additional filesystem RPCs', async () => {
   const document = { text: 'target', uri: '/workspace/main.ts' }
   for (let index = 0; index < 10; index++) {
-    expect(await getDefinition2(document, 0)).toEqual({
+    expect(await getDefinition2(document, 0)).toStrictEqual({
       endColumnIndex: 19,
       endOffset: 19,
       endRowIndex: 0,

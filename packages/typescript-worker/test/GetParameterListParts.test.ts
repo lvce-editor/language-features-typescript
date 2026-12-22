@@ -9,7 +9,7 @@ test('getParameterListParts', () => {
       text: 'a',
     },
   ]
-  expect(GetParameterListParts.getParameterListParts(displayParts)).toEqual([])
+  expect(GetParameterListParts.getParameterListParts(displayParts)).toStrictEqual([])
 })
 
 test('getParameterListParts - object', () => {
@@ -115,7 +115,7 @@ test('getParameterListParts - object', () => {
       text: 'void',
     },
   ]
-  expect(GetParameterListParts.getParameterListParts(displayParts)).toEqual([])
+  expect(GetParameterListParts.getParameterListParts(displayParts)).toStrictEqual([])
 })
 
 test('getParameterListParts - rest parameters', () => {
@@ -181,7 +181,7 @@ test('getParameterListParts - rest parameters', () => {
       text: 'void',
     },
   ]
-  expect(GetParameterListParts.getParameterListParts(displayParts)).toEqual([])
+  expect(GetParameterListParts.getParameterListParts(displayParts)).toStrictEqual([])
 })
 
 test('skips this and optional parameters while retaining required parameters', () => {
@@ -199,5 +199,5 @@ test('skips this and optional parameters while retaining required parameters', (
     { kind: 'punctuation', text: ')' },
   ]
 
-  expect(GetParameterListParts.getParameterListParts(displayParts)).toEqual([{ kind: 'parameterName', text: 'required' }])
+  expect(GetParameterListParts.getParameterListParts(displayParts)).toStrictEqual([{ kind: 'parameterName', text: 'required' }])
 })

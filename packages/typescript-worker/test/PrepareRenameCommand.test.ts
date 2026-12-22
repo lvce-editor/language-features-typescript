@@ -30,7 +30,7 @@ beforeEach(() => {
 })
 
 test('preparation command passes the document and offset through the worker wrapper', async () => {
-  await expect(prepareRename(textDocument, 8)).resolves.toEqual({
+  await expect(prepareRename(textDocument, 8)).resolves.toStrictEqual({
     placeholder: 'alpha',
     range: { length: 5, start: 6 },
   })

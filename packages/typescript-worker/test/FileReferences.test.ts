@@ -29,7 +29,7 @@ test('getFileReferences', async () => {
   const textDocument = {
     uri: '',
   }
-  expect(await FileReferences.getFileReferences(textDocument)).toEqual([
+  expect(await FileReferences.getFileReferences(textDocument)).toStrictEqual([
     {
       endOffset: 0,
       lineText: 'abc',

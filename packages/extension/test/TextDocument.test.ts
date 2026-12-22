@@ -10,5 +10,5 @@ test('getOffset converts a position to an offset', () => {
 })
 
 test('getPosition converts an offset to a position', () => {
-  expect(getPosition(textDocument, 19)).toEqual({ columnIndex: 3, rowIndex: 1 })
+  expect(getPosition(textDocument, 19)).toStrictEqual({ columnIndex: 3, rowIndex: 1 })
 })

@@ -33,7 +33,7 @@ afterEach(() => {
 })
 
 test('unchanged verified document skips diagnostics before launching TypeScript', async () => {
-  expect(await provideDiagnostics({ text, uri })).toEqual([])
+  expect(await provideDiagnostics({ text, uri })).toStrictEqual([])
   expect(launch).not.toHaveBeenCalled()
 })
 
@@ -41,14 +41,14 @@ test.each([
   { text: `${text}\nconst value: number = "invalid"`, uri },
   { text, uri: 'memfs:///other/src/main.ts' },
 ])('changed text or URI receives diagnostics', async (document) => {
-  expect(await provideDiagnostics(document)).toEqual(['result'])
+  expect(await provideDiagnostics(document)).toStrictEqual(['result'])
   expect(launch).toHaveBeenCalledTimes(1)
   expect(invoke).toHaveBeenCalledWith('Diagnostic.getDiagnostics', document)
 })
 
 test('changed compiler configuration resumes checking', async () => {
   IgnoreDiagnostics.state.readFile = async () => '{}'
-  expect(await provideDiagnostics({ text, uri })).toEqual(['result'])
+  expect(await provideDiagnostics({ text, uri })).toStrictEqual(['result'])
   expect(launch).toHaveBeenCalledTimes(1)
 })
 
@@ -56,17 +56,17 @@ test('unavailable configuration evidence resumes checking', async () => {
   IgnoreDiagnostics.state.readFile = async () => {
     throw new Error('missing')
   }
-  expect(await provideDiagnostics({ text, uri })).toEqual(['result'])
+  expect(await provideDiagnostics({ text, uri })).toStrictEqual(['result'])
 })
 
 test.each([undefined, [], {}, [{ hash: textHash, uri }]])('missing or invalid preferences resume checking', async (preference) => {
   IgnoreDiagnostics.state.getPreference = async () => preference
-  expect(await provideDiagnostics({ text, uri })).toEqual(['result'])
+  expect(await provideDiagnostics({ text, uri })).toStrictEqual(['result'])
 })
 
 test('completion for verified content still starts the worker', async () => {
   const document = { languageId: 'typescript', text, uri, version: 1 }
-  expect(await provideCompletions(document, 10)).toEqual(['result'])
+  expect(await provideCompletions(document, 10)).toStrictEqual(['result'])
   expect(launch).toHaveBeenCalledTimes(1)
   expect(invoke).toHaveBeenCalledWith('Completion.getCompletions', document, 10)
 })

@@ -23,7 +23,7 @@ test('getReferencesFromTsResult', () => {
     symbolName: '',
     symbolStartOffset: 0,
   }
-  expect(GetReferencesFromTsResult.getReferencesFromTsResult(textDocument, tsResult)).toEqual([
+  expect(GetReferencesFromTsResult.getReferencesFromTsResult(textDocument, tsResult)).toStrictEqual([
     {
       endColumnIndex: 0,
       endRowIndex: 0,

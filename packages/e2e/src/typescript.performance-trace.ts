@@ -25,7 +25,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
   if (trace.commandDurationMs < trace.totalDurationMs) {
     throw new Error(`Unexpected command duration: ${JSON.stringify(trace)}`)
   }
-  const outputDocument = (await Command.execute('GetActiveEditor.getTextDocument')) as { readonly uri: string }
+  const outputDocument = await Command.execute<{ readonly uri: string }>('GetActiveEditor.getTextDocument')
   if (!/typescript-performance-trace-\d+\.json$/.test(outputDocument.uri) || outputDocument.uri.includes('?')) {
     throw new Error(`Expected a query-free JSON trace URI, received ${outputDocument.uri}`)
   }
@@ -38,7 +38,7 @@ export const test: Test = async ({ Command, Editor, FileSystem, Main, Settings, 
   if (warmTrace.languageService?.cache !== 'reused') {
     throw new Error(`Expected warm trace, received ${JSON.stringify(warmTrace)}`)
   }
-  const latestOutputDocument = (await Command.execute('GetActiveEditor.getTextDocument')) as { readonly uri: string }
+  const latestOutputDocument = await Command.execute<{ readonly uri: string }>('GetActiveEditor.getTextDocument')
   if (latestOutputDocument.uri === outputDocument.uri || latestOutputDocument.uri.includes('?')) {
     throw new Error(`Expected a fresh query-free trace URI, received ${latestOutputDocument.uri}`)
   }

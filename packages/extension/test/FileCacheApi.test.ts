@@ -25,14 +25,14 @@ test('uses disk identities without reading contents, and hashes unsupported cust
     if (uri === 'memfs:///empty') return ''
     throw new Error('Not found')
   })
-  expect(await getIdentities(['/project/file.ts', '/project/missing.ts', 'memfs:///empty', 'memfs:///missing'])).toEqual([
+  expect(await getIdentities(['/project/file.ts', '/project/missing.ts', 'memfs:///empty', 'memfs:///missing'])).toStrictEqual([
     hash,
     null,
     'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     null,
   ])
   expect(getFileHashes).toHaveBeenCalledWith(['file:///project/file.ts', 'file:///project/missing.ts'])
-  expect(readFile.mock.calls.map((call) => call[0])).toEqual(['memfs:///empty', 'memfs:///missing'])
+  expect(readFile.mock.calls.map((call) => call[0])).toStrictEqual(['memfs:///empty', 'memfs:///missing'])
 })
 
 test('validates batched resolution facts in input order with bounded concurrency and provider URI handling', async () => {
@@ -51,21 +51,21 @@ test('validates batched resolution facts in input order with bounded concurrency
   const missing = ['/project/missing.ts', 'memfs:///created.ts']
   const toUri = (uri: string) => (uri.startsWith('memfs:') ? uri : `file://${uri}`)
   await getValidation(7, directories, missing)
-  expect(results.get(7)).toEqual({
+  expect(results.get(7)).toStrictEqual({
     available: [false, true],
     entries: directories.map((uri) => [toUri(uri)]),
   })
   expect(maxActive).toBeLessThanOrEqual(16)
   expect(readDirWithFileTypes.mock.calls.map(([uri]) => uri)).toContain('memfs:///slow')
   expect(readDirWithFileTypes.mock.calls.map(([uri]) => uri)).toContain('file:///project/19')
-  expect(exists.mock.calls.map(([uri]) => uri)).toEqual(['file:///project/missing.ts', 'memfs:///created.ts'])
+  expect(exists.mock.calls.map(([uri]) => uri)).toStrictEqual(['file:///project/missing.ts', 'memfs:///created.ts'])
 })
 
 test('validates empty batches without issuing filesystem requests', async () => {
   readDirWithFileTypes.mockClear()
   exists.mockClear()
   await getValidation(8, [], [])
-  expect(results.get(8)).toEqual({ available: [], entries: [] })
+  expect(results.get(8)).toStrictEqual({ available: [], entries: [] })
   expect(readDirWithFileTypes).not.toHaveBeenCalled()
   expect(exists).not.toHaveBeenCalled()
 })

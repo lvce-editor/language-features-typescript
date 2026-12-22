@@ -6,7 +6,7 @@ export const test: Test = async ({ Command, Editor, expect, FileSystem, KeyBoard
   const shouldHaveActiveDiagnostics = async (expected: readonly Record<string, unknown>[]) => {
     // The legacy helper selects the newest editor, which can be an inactive
     // imported file after switching back to an existing tab.
-    const actual = (await Command.execute('GetActiveEditor.getDiagnostics')) as Record<string, unknown>[]
+    const actual = await Command.execute<Record<string, unknown>[]>('GetActiveEditor.getDiagnostics')
     if (
       actual.length !== expected.length ||
       expected.some((item, index) => Object.entries(item).some(([key, value]) => actual[index]?.[key] !== value))

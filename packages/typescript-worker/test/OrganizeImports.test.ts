@@ -19,5 +19,5 @@ test.skip('organizeImports', async () => {
   const textDocument = {
     uri: '',
   }
-  expect(await OrganizeImports.organizeImports(typeScriptRpc, Position, textDocument)).toEqual([])
+  expect(await OrganizeImports.organizeImports(typeScriptRpc, Position, textDocument)).toStrictEqual([])
 })

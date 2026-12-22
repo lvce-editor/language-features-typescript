@@ -129,7 +129,7 @@ test('streams raw Unicode text through shared memory if synchronous OPFS access 
 test('returns a response published before the synchronous wait begins', async () => {
   configure(() => respond(JSON.stringify({ result: ['file.ts'] })))
   const client = await createSharedSyncRpcClient(7, 100)
-  expect(client.invokeSync('SyncApi.readDirSync', '/workspace')).toEqual(['file.ts'])
+  expect(client.invokeSync('SyncApi.readDirSync', '/workspace')).toStrictEqual(['file.ts'])
 })
 
 test('decodes successive response chunks', async () => {

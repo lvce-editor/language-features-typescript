@@ -113,8 +113,8 @@ test('independent roots and programs stay isolated while configured tests and de
   const second = await service(b)
   fs.writeFile(b, 'export const b: number = 2')
   const before = second.getProgram()
-  expect(first.getProgram()?.getRootFileNames()).toEqual([a, '/workspace/a/test/check.ts', '/workspace/a/types/global.d.ts'])
-  expect(second.getProgram()?.getRootFileNames()).toEqual([b])
+  expect(first.getProgram()?.getRootFileNames()).toStrictEqual([a, '/workspace/a/test/check.ts', '/workspace/a/types/global.d.ts'])
+  expect(second.getProgram()?.getRootFileNames()).toStrictEqual([b])
   fs.writeFile(a, 'export const a: number = "bad"')
   expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toContain(2322)
   expect(await service(b)).toBe(second)
@@ -141,8 +141,8 @@ test('cross-project imports and shared override edits update dependent programs 
   disk.set(b, 'import { shared } from "../../shared.ts"; export const b: number = shared')
   const first = await service(a)
   const second = await service(b)
-  expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toEqual([])
-  expect(second.getSemanticDiagnostics(b).map((item) => item.code)).toEqual([])
+  expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toStrictEqual([])
+  expect(second.getSemanticDiagnostics(b).map((item) => item.code)).toStrictEqual([])
   const before = second.getProgram()
   fs.writeFile('/workspace/shared.ts', 'export const shared: string = "changed"')
   expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toContain(2322)
@@ -156,7 +156,7 @@ test('external dependencies invalidate only consumers and unchanged project iden
   const { disk, service } = fixture()
   disk.set(a, 'import { shared } from "../../shared.ts"; export const value: number = shared')
   const first = await service(a)
-  expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toEqual([])
+  expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toStrictEqual([])
   const second = await service(b)
   const before = second.getProgram()
   disk.set('/workspace/shared.ts', 'export const shared = "changed"')
@@ -175,7 +175,7 @@ test('external refresh sees current snapshots while old services are awaiting di
   const { disk, service } = fixture()
   disk.set(a, 'import { shared } from "../../shared.ts"; export const value: number = shared')
   const first = await service(a)
-  expect(first.getSemanticDiagnostics(a)).toEqual([])
+  expect(first.getSemanticDiagnostics(a)).toStrictEqual([])
   const unrelated = await service(b)
   const before = unrelated.getProgram()
   disk.set('/workspace/shared.ts', 'export const shared = "changed"')
@@ -204,7 +204,7 @@ test('configuration changes retain references, explicit rootDir and user JavaScr
   expect(program.getCompilerOptions().rootDir).toBe('/workspace/a/src')
   expect(program.getCompilerOptions().allowJs).toBe(false)
   expect(program.getCompilerOptions().checkJs).toBe(false)
-  expect(program.getProjectReferences()?.map((reference) => reference.path)).toEqual(['/workspace/b'])
+  expect(program.getProjectReferences()?.map((reference) => reference.path)).toStrictEqual(['/workspace/b'])
 })
 
 test('inferred documents share workspace identity without acquiring configured documents', async () => {
@@ -216,7 +216,7 @@ test('inferred documents share workspace identity without acquiring configured d
   const first = await service(firstUri)
   expect(await service(secondUri)).toBe(first)
   await service(a)
-  expect(first.getProgram()?.getRootFileNames()).toEqual([firstUri, secondUri])
+  expect(first.getProgram()?.getRootFileNames()).toStrictEqual([firstUri, secondUri])
   expect(getProjectCount()).toBe(2)
 })
 
@@ -229,10 +229,10 @@ test('a newly created missing import and removal of a saved override refresh onl
   const before = second.getProgram()
   const added = '/workspace/a/src/added.ts'
   fs.writeFile(added, 'export const added: number = 1')
-  expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toEqual([])
+  expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toStrictEqual([])
   disk.set(added, 'export const added: number = 1')
   expect(fs.releaseFile?.(added)).toBe(true)
-  expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toEqual([])
+  expect(first.getSemanticDiagnostics(a).map((item) => item.code)).toStrictEqual([])
   expect(second.getProgram()).toBe(before)
 })
 
@@ -272,7 +272,7 @@ test('extends preserves compiler file matching, declarations and excluded direct
   )
   disk.set('/workspace/a/tsconfig.json', JSON.stringify({ extends: './base.json' }))
   const first = await service(a)
-  expect(first.getProgram()?.getRootFileNames()).toEqual([a, '/workspace/a/types/global.d.ts'])
+  expect(first.getProgram()?.getRootFileNames()).toStrictEqual([a, '/workspace/a/types/global.d.ts'])
   disk.set(
     '/workspace/a/base.json',
     JSON.stringify({
@@ -282,7 +282,7 @@ test('extends preserves compiler file matching, declarations and excluded direct
   )
   const updated = await service(a)
   expect(updated).not.toBe(first)
-  expect(updated.getProgram()?.getRootFileNames()).toEqual([a, '/workspace/a/test/check.ts'])
+  expect(updated.getProgram()?.getRootFileNames()).toStrictEqual([a, '/workspace/a/test/check.ts'])
 })
 
 test('referenced composite projects retain declaration output diagnostics', async () => {
@@ -311,8 +311,8 @@ test('referenced composite projects retain declaration output diagnostics', asyn
       .getProgram()
       ?.getProjectReferences()
       ?.map((reference) => reference.path),
-  ).toEqual(['/workspace/b'])
-  expect(first.getProgram()?.getRootFileNames()).toEqual([a])
+  ).toStrictEqual(['/workspace/b'])
+  expect(first.getProgram()?.getRootFileNames()).toStrictEqual([a])
 })
 
 test('closing an excluded saved document drops its extra root while configured roots remain', async () => {

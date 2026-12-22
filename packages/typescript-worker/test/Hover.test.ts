@@ -20,7 +20,7 @@ test.skip('getHover', async () => {
     uri: '',
   }
   const offset = 0
-  expect(await Hover.getHover(typeScriptRpc, Position, textDocument, offset)).toEqual({
+  expect(await Hover.getHover(typeScriptRpc, Position, textDocument, offset)).toStrictEqual({
     displayString: undefined,
     documentation: undefined,
     languageId: 'typescript',

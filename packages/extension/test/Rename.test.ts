@@ -58,7 +58,7 @@ test.skip('getPrepareRenameFromTsResult - can rename', () => {
         },
       ],
     }),
-  ).toEqual({
+  ).toStrictEqual({
     canRename: true,
   })
 })
@@ -126,7 +126,7 @@ test.skip('getRenameResultFromTsResult - can rename', () => {
       },
       'abc',
     ),
-  ).toEqual([
+  ).toStrictEqual([
     {
       edits: [
         {

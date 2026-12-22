@@ -26,7 +26,10 @@ test('resolveCompletion', async () => {
   const offset = 0
   const name = ''
   const completionItem = {}
-  expect(await ResolveCompletion.resolveCompletion(typeScriptRpc, Position, textDocument, offset, name, completionItem)).toEqual({})
+  expect(await ResolveCompletion.resolveCompletion(typeScriptRpc, Position, textDocument, offset, name, completionItem)).toStrictEqual({
+    name: undefined,
+    snippet: undefined,
+  })
 })
 
 test('resolveCompletion - no item', async () => {

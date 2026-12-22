@@ -56,7 +56,7 @@ test('shares compatible documents and preserves edits, option-specific diagnosti
   const second = createTypeScriptLanguageService(TypeScript, fs, rpc, makeConfig('project-b', false), registry)
 
   expect(first.getSemanticDiagnostics('/workspace/project-a/main.ts').map((diagnostic) => diagnostic.code)).toContain(2322)
-  expect(second.getSemanticDiagnostics('/workspace/project-b/main.ts')).toEqual([])
+  expect(second.getSemanticDiagnostics('/workspace/project-b/main.ts')).toStrictEqual([])
 
   const firstSource = first.getProgram()?.getSourceFile(sharedFileName)
   const secondSource = second.getProgram()?.getSourceFile(sharedFileName)
@@ -72,7 +72,7 @@ test('shares compatible documents and preserves edits, option-specific diagnosti
   first.dispose()
   expect(second.getSemanticDiagnostics('/workspace/project-b/main.ts').map((diagnostic) => diagnostic.code)).toContain(2322)
   second.dispose()
-  expect(JSON.parse(registry.reportStats())).toEqual([])
+  expect(JSON.parse(registry.reportStats())).toStrictEqual([])
 })
 
 test('keeps different script kinds, path casing, and source-file compiler options in separate registry entries', () => {
@@ -99,5 +99,5 @@ test('keeps different script kinds, path casing, and source-file compiler option
   registry.releaseDocument('/workspace/Case.ts', options, TypeScript.ScriptKind.TS, undefined)
   registry.releaseDocument('/workspace/case.js', options, TypeScript.ScriptKind.JS, undefined)
   registry.releaseDocument('/workspace/case.ts', { target: TypeScript.ScriptTarget.ES2015 }, TypeScript.ScriptKind.TS, undefined)
-  expect(JSON.parse(registry.reportStats())).toEqual([])
+  expect(JSON.parse(registry.reportStats())).toStrictEqual([])
 })

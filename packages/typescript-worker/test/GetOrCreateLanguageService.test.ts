@@ -88,7 +88,7 @@ test('records newly created and reused project details in a performance trace', 
   const trace = PerformanceTrace.createPerformanceTrace('/workspace/trace-main.tsx')
   const first = getOrCreateLanguageService('/workspace/trace-main.tsx', trace)
 
-  expect(trace.languageService).toEqual({
+  expect(trace.languageService).toStrictEqual({
     cache: 'created',
     configPath: '/workspace/tsconfig.json',
     fileCount: 2,
@@ -113,7 +113,7 @@ test.each([new Error('read timed out'), 'read timed out'])('retains the first fa
     throw error
   })
   expect(() => client.invokeSync('SyncApi.readFileSync', '/workspace/missing.ts')).toThrow('read timed out')
-  expect(trace.syncRpc.failure).toEqual({
+  expect(trace.syncRpc.failure).toStrictEqual({
     message: 'read timed out',
     method: 'SyncApi.readFileSync',
     uri: '/workspace/missing.ts',
