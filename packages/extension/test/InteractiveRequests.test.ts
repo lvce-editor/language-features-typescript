@@ -17,7 +17,7 @@ test.each([provideDefinition, provideHover])('a burst only executes the newest p
 
   expect(invoke).toHaveBeenCalledTimes(1)
   expect(invoke).toHaveBeenLastCalledWith(expect.any(String), document, 9)
-  expect(results).toEqual([...Array(9).fill(null), { offset: 9 }])
+  expect(results).toStrictEqual([...Array(9).fill(null), { offset: 9 }])
 })
 
 test.each([provideDefinition, provideHover])('replaces pending work while a request is active: %p', async (provide) => {
@@ -36,8 +36,8 @@ test.each([provideDefinition, provideHover])('replaces pending work while a requ
   const rest = Array.from({ length: 9 }, (_, index) => provide(document, index + 1))
   active.resolve({ offset: 0 })
 
-  expect(await Promise.all([first, ...rest])).toEqual([...Array(9).fill(null), { offset: 9 }])
-  expect(invoke.mock.calls.map((call) => call[2])).toEqual([0, 9])
+  expect(await Promise.all([first, ...rest])).toStrictEqual([...Array(9).fill(null), { offset: 9 }])
+  expect(invoke.mock.calls.map((call) => call[2])).toStrictEqual([0, 9])
 })
 
 test('documents, tabs, and providers do not supersede each other', async () => {
@@ -78,6 +78,6 @@ test('a superseded failure is consumed and the latest failure rejects without po
   })()
   active.reject(new Error('obsolete failed'))
   await expect(first).resolves.toBeNull()
-  expect(await failure).toEqual(new Error('latest failed'))
-  await expect(provideDefinition(document, 2)).resolves.toEqual({ offset: 2 })
+  expect(await failure).toStrictEqual(new Error('latest failed'))
+  await expect(provideDefinition(document, 2)).resolves.toStrictEqual({ offset: 2 })
 })

@@ -7,7 +7,7 @@ test('rejects rename results that TypeScript marks as unavailable', async () => 
 })
 
 test('returns an empty set of workspace edits for a valid rename with no locations', async () => {
-  await expect(getRenameResultFromTsResult2('', { canRename: true } as ts.RenameInfo, [], 'nextName')).resolves.toEqual({
+  await expect(getRenameResultFromTsResult2('', { canRename: true } as ts.RenameInfo, [], 'nextName')).resolves.toStrictEqual({
     canRename: true,
     edits: [],
   })

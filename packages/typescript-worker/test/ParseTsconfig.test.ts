@@ -12,7 +12,7 @@ test('parses comments supported by tsconfig files', () => {
     }`
   })
 
-  expect(parseTsconfig('file:///workspace/tsconfig.json', readFile, TypeScript)).toEqual({
+  expect(parseTsconfig('file:///workspace/tsconfig.json', readFile, TypeScript)).toStrictEqual({
     compilerOptions: {
       jsx: 'react-jsx',
     },
@@ -22,7 +22,7 @@ test('parses comments supported by tsconfig files', () => {
 test('returns an empty config when parsing fails', () => {
   const readFile = jest.fn(() => '{')
 
-  expect(parseTsconfig('file:///workspace/tsconfig.json', readFile, TypeScript)).toEqual({})
+  expect(parseTsconfig('file:///workspace/tsconfig.json', readFile, TypeScript)).toStrictEqual({})
 })
 
 test('returns an empty config for a missing path or an unreadable file', () => {
@@ -30,8 +30,8 @@ test('returns an empty config for a missing path or an unreadable file', () => {
     throw new Error('unavailable')
   })
 
-  expect(parseTsconfig('', readFile, TypeScript)).toEqual({})
+  expect(parseTsconfig('', readFile, TypeScript)).toStrictEqual({})
   expect(readFile).not.toHaveBeenCalled()
-  expect(parseTsconfig('file:///workspace/tsconfig.json', readFile, TypeScript)).toEqual({})
+  expect(parseTsconfig('file:///workspace/tsconfig.json', readFile, TypeScript)).toStrictEqual({})
   expect(readFile).toHaveBeenCalledWith('file:///workspace/tsconfig.json')
 })

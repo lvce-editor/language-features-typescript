@@ -39,7 +39,7 @@ const action = (packageRoot: string): unknown => ({
 test('offers npm ci when the package has a lockfile but no node_modules', async () => {
   existingUris.add('/workspace/package-lock.json')
   const diagnostics = await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', [missingModule, missingDeclaration])
-  expect(diagnostics).toEqual([
+  expect(diagnostics).toStrictEqual([
     { ...missingModule, actions: [action('/workspace')] },
     { ...missingDeclaration, actions: [action('/workspace')] },
   ])
@@ -49,13 +49,13 @@ test('uses the nearest lockfile directory', async () => {
   existingUris.add('/workspace/package-lock.json')
   existingUris.add('/workspace/packages/server/package-lock.json')
   const diagnostics = await InstallDependencies.addInstallDependenciesActions('/workspace/packages/server/src/server.js', [missingDeclaration])
-  expect(diagnostics).toEqual([{ ...missingDeclaration, actions: [action('/workspace/packages/server')] }])
+  expect(diagnostics).toStrictEqual([{ ...missingDeclaration, actions: [action('/workspace/packages/server')] }])
 })
 
 test('supports file uris', async () => {
   existingUris.add('file:///workspace/package-lock.json')
   const diagnostics = await InstallDependencies.addInstallDependenciesActions('file:///workspace/src/index.ts', [missingModule])
-  expect(diagnostics).toEqual([{ ...missingModule, actions: [action('file:///workspace')] }])
+  expect(diagnostics).toStrictEqual([{ ...missingModule, actions: [action('file:///workspace')] }])
 })
 
 test('does not offer an action when node_modules exists', async () => {
@@ -92,7 +92,7 @@ test('only adds actions to missing package diagnostics', async () => {
   existingUris.add('/workspace/package-lock.json')
   const unrelated = { code: 2322, message: "Type 'string' is not assignable to type 'number'.", type: 'error' }
   const diagnostics = await InstallDependencies.addInstallDependenciesActions('/workspace/src/index.ts', [unrelated, missingModule])
-  expect(diagnostics).toEqual([unrelated, { ...missingModule, actions: [action('/workspace')] }])
+  expect(diagnostics).toStrictEqual([unrelated, { ...missingModule, actions: [action('/workspace')] }])
 })
 
 test('runs npm ci in the package directory', async () => {

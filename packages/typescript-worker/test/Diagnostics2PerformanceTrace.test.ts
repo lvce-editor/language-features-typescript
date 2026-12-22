@@ -45,13 +45,13 @@ test('records diagnostic stages and result count', async () => {
   const diagnostics = await Diagnostics2.getDiagnostics2(document, trace)
 
   expect(diagnostics).toHaveLength(1)
-  expect(trace.diagnostics).toEqual({ count: 1, items: diagnostics })
-  expect(trace.loadedFiles).toEqual([
+  expect(trace.diagnostics).toStrictEqual({ count: 1, items: diagnostics })
+  expect(trace.loadedFiles).toStrictEqual([
     { fileName: '/workspace/main.ts', sizeBytes: 20 },
     { fileName: '/typescript/lib.d.ts', sizeBytes: 14 },
     { fileName: '/workspace/empty.d.ts', sizeBytes: 0 },
   ])
-  expect(trace.stages).toEqual(
+  expect(trace.stages).toStrictEqual(
     expect.objectContaining({
       conversion: expect.any(Object),
       documentUpdate: expect.any(Object),
@@ -75,7 +75,7 @@ test('captures and returns the first ordinary diagnostic trace for its document'
   expect(trace).toBe(laterTrace)
   expect(trace.file.uri).toBe(document.uri)
   expect(trace.totalDurationMs).toBeGreaterThanOrEqual(0)
-  expect(trace.diagnostics).toEqual({ count: 1, items: [expect.objectContaining({ code: 2304 })] })
+  expect(trace.diagnostics).toStrictEqual({ count: 1, items: [expect.objectContaining({ code: 2304 })] })
   expect(trace.loadedFiles).toHaveLength(3)
   expect(getOrCreateLanguageService).toHaveBeenLastCalledWith(
     document.uri,
@@ -102,7 +102,7 @@ test('retains a failed first diagnostic trace for inspection', async () => {
   await expect(Diagnostics2.getDiagnostics2(document)).rejects.toThrow('first diagnostic failed')
 
   const trace = await Diagnostics2.getFirstPerformanceTrace(document)
-  expect(trace.error).toEqual(
+  expect(trace.error).toStrictEqual(
     expect.objectContaining({
       details: expect.objectContaining({ message: 'first diagnostic failed' }),
       stage: 'semanticDiagnostics',
@@ -143,11 +143,11 @@ test('reports a cached source file snapshot for a reused language service', asyn
   repeatedTrace.languageService.cache = 'reused'
   await Diagnostics2.getDiagnostics2({ text: 'const value = 2', uri: trace.file.uri }, repeatedTrace)
 
-  expect(trace.loadedFiles).toEqual([
+  expect(trace.loadedFiles).toStrictEqual([
     { fileName: '/workspace/main.ts', sizeBytes: 20 },
     { fileName: '/typescript/lib.d.ts', sizeBytes: 14 },
   ])
-  expect(repeatedTrace.loadedFiles).toEqual(trace.loadedFiles)
+  expect(repeatedTrace.loadedFiles).toStrictEqual(trace.loadedFiles)
   expect(getSourceFiles).toHaveBeenCalledTimes(1)
 })
 
@@ -159,7 +159,7 @@ test('measures work without a trace and records repeated synchronous RPC calls',
   const trace = PerformanceTrace.createPerformanceTrace('/workspace/main.ts')
   PerformanceTrace.recordSyncRpc(trace, 'SyncApi.exists', 2)
   PerformanceTrace.recordSyncRpc(trace, 'SyncApi.exists', 3)
-  expect(trace.syncRpc).toEqual({
+  expect({ ...trace.syncRpc, methods: { ...trace.syncRpc.methods } }).toStrictEqual({
     callCount: 2,
     durationMs: 5,
     methods: {
@@ -172,13 +172,13 @@ test('measures work without a trace and records repeated synchronous RPC calls',
 })
 
 test('normalizes non-error values and errors without stacks for trace output', () => {
-  expect(PerformanceTrace.toErrorDetails('failure')).toEqual({
+  expect(PerformanceTrace.toErrorDetails('failure')).toStrictEqual({
     message: 'failure',
     name: 'Error',
   })
   const error = new Error('failure')
   Object.defineProperty(error, 'stack', { value: undefined })
-  expect(PerformanceTrace.toErrorDetails(error)).toEqual({
+  expect(PerformanceTrace.toErrorDetails(error)).toStrictEqual({
     message: 'failure',
     name: 'Error',
   })

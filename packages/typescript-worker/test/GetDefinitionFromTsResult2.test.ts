@@ -29,7 +29,7 @@ test('loads the target file and converts its symbol span', async () => {
   )
 
   expect(readFile).toHaveBeenCalledWith('file:///workspace/src/App.tsx')
-  expect(definition).toEqual({
+  expect(definition).toStrictEqual({
     endColumnIndex: 27,
     endOffset: 27,
     endRowIndex: 0,

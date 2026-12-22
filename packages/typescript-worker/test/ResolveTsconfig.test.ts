@@ -16,8 +16,8 @@ test('resolveTsconfig should return empty tsconfig for empty path', () => {
   expect(result.options).toBeDefined()
   expect(result.options.allowJs).toBe(true)
   expect(result.options.checkJs).toBe(true)
-  expect(result.errors).toEqual([])
-  expect(result.fileNames).toEqual([])
+  expect(result.errors).toStrictEqual([])
+  expect(result.fileNames).toStrictEqual([])
 })
 
 test('resolveTsconfig should parse valid tsconfig', () => {
@@ -60,7 +60,7 @@ test('resolveTsconfig should parse valid tsconfig', () => {
   expect(result.options.strict).toBe(true)
   expect(result.options.allowJs).toBeUndefined()
   expect(result.options.checkJs).toBeUndefined()
-  expect(result.errors).toEqual([])
+  expect(result.errors).toStrictEqual([])
   expect(Array.isArray(result.fileNames)).toBe(true)
 })
 
@@ -101,7 +101,7 @@ test('resolveTsconfig should handle include patterns', () => {
   expect(result).toBeDefined()
   expect(result.options).toBeDefined()
   expect(result.options.target).toBe(TypeScript.ScriptTarget.ES2015)
-  expect(result.errors).toEqual([])
+  expect(result.errors).toStrictEqual([])
   expect(Array.isArray(result.fileNames)).toBe(true)
 })
 
@@ -172,7 +172,7 @@ test('resolveTsconfig should handle missing include property', () => {
 
   expect(result).toBeDefined()
   expect(result.options).toBeDefined()
-  expect(result.errors).toEqual([])
+  expect(result.errors).toStrictEqual([])
   expect(Array.isArray(result.fileNames)).toBe(true)
 })
 
@@ -200,7 +200,7 @@ test('resolveTsconfig reports invalid compiler options', () => {
   expect(result).toBeDefined()
   expect(result.options).toBeDefined()
   expect(result.errors.map((error) => error.code)).toContain(6046)
-  expect(result.fileNames).toEqual([])
+  expect(result.fileNames).toStrictEqual([])
 })
 
 test('explicit files take precedence over automatic discovery unless include is specified', () => {
@@ -209,7 +209,7 @@ test('explicit files take precedence over automatic discovery unless include is 
   const parsed = { files: ['configured.ts'] }
 
   const withoutInclude = resolveTsconfig('/project/tsconfig.json', parsed, () => '', readDir, fileExists, TypeScript)
-  expect(withoutInclude.fileNames).toEqual(['/project/configured.ts'])
+  expect(withoutInclude.fileNames).toStrictEqual(['/project/configured.ts'])
 
   const withInclude = resolveTsconfig(
     '/project/tsconfig.json',
@@ -265,7 +265,7 @@ test('resolveTsconfig should include nested files from configured source directo
   )
 
   expect(result.options.configFilePath).toBe('/project/tsconfig.json')
-  expect(result.fileNames).toEqual([
+  expect(result.fileNames).toStrictEqual([
     '/project/src/parts/ElectronDialog/ElectronDialog.ts',
     '/project/src/parts/GetWindowId/GetWindowId.ts',
     '/project/test/ElectronDialog.test.ts',
@@ -341,6 +341,6 @@ test('resolveTsconfig should handle complex tsconfig with multiple options', () 
   expect(result.options.noImplicitThis).toBe(true)
   expect(result.options.useUnknownInCatchVariables).toBe(true)
   expect(result.options.alwaysStrict).toBe(true)
-  expect(result.errors).toEqual([])
+  expect(result.errors).toStrictEqual([])
   expect(Array.isArray(result.fileNames)).toBe(true)
 })

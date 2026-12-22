@@ -18,7 +18,7 @@ test('getHoverFromTsResult', () => {
     },
     tags: [],
   }
-  expect(GetHoverFromTsResult.getHoverFromTsResult(tsResult)).toEqual({
+  expect(GetHoverFromTsResult.getHoverFromTsResult(tsResult)).toStrictEqual({
     displayString: 'abc',
     documentation: 'def',
     languageId: 'typescript',

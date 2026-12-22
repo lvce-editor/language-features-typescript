@@ -18,7 +18,7 @@ test('getPositionsFomTsResult', () => {
       },
     },
   ]
-  expect(GetPositionsFromTsResult.getPositionsFromTsResult(positions, tsResult)).toEqual([1, 2, 1, 8])
+  expect(GetPositionsFromTsResult.getPositionsFromTsResult(positions, tsResult)).toStrictEqual([1, 2, 1, 8])
 })
 
 test('getPositionsFomTsResult - no matching selection', () => {
@@ -37,7 +37,7 @@ test('getPositionsFomTsResult - no matching selection', () => {
       },
     },
   ]
-  expect(GetPositionsFromTsResult.getPositionsFromTsResult(positions, tsResult)).toEqual([])
+  expect(GetPositionsFromTsResult.getPositionsFromTsResult(positions, tsResult)).toStrictEqual([])
 })
 
 test('getPositionsFomTsResult - with parent range', () => {
@@ -68,11 +68,11 @@ test('getPositionsFomTsResult - with parent range', () => {
       },
     },
   ]
-  expect(GetPositionsFromTsResult.getPositionsFromTsResult(positions, tsResult)).toEqual([0, 0, 4, 4])
+  expect(GetPositionsFromTsResult.getPositionsFromTsResult(positions, tsResult)).toStrictEqual([0, 0, 4, 4])
 })
 
 test('getPositionsFomTsResult - no result', () => {
   const positions = new Uint32Array([1, 7, 1, 7])
   const tsResult = undefined as any
-  expect(GetPositionsFromTsResult.getPositionsFromTsResult(positions, tsResult)).toEqual([])
+  expect(GetPositionsFromTsResult.getPositionsFromTsResult(positions, tsResult)).toStrictEqual([])
 })

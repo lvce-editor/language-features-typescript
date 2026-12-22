@@ -44,18 +44,18 @@ test('editing a root reuses unchanged dependency resolutions and observes unsave
   try {
     const text = "import { value } from './dependency.ts'; const result: number = value;"
     fs.writeFile('/project/main.ts', text)
-    expect(service.getSemanticDiagnostics('/project/main.ts')).toEqual([])
+    expect(service.getSemanticDiagnostics('/project/main.ts')).toStrictEqual([])
     await Promise.resolve()
     reads = 0
     fs.writeFile('/project/main.ts', text.replace('result: number', 'changed: number'))
-    expect(service.getSemanticDiagnostics('/project/main.ts')).toEqual([])
+    expect(service.getSemanticDiagnostics('/project/main.ts')).toStrictEqual([])
     expect(reads).toBe(0)
     fs.writeFile('/project/main.ts', "import { value } from './missing.ts'; const result: number = value;")
     expect(service.getSemanticDiagnostics('/project/main.ts').map((item) => item.code)).toContain(2307)
     fs.writeFile('/project/missing.ts', 'export const value = "text";')
-    expect(service.getSemanticDiagnostics('/project/main.ts').map((item) => item.code)).toEqual([2322])
+    expect(service.getSemanticDiagnostics('/project/main.ts').map((item) => item.code)).toStrictEqual([2322])
     fs.writeFile('/project/missing.ts', 'export const value = 42;')
-    expect(service.getSemanticDiagnostics('/project/main.ts')).toEqual([])
+    expect(service.getSemanticDiagnostics('/project/main.ts')).toStrictEqual([])
   } finally {
     service.dispose()
   }

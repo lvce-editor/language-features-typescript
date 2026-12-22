@@ -9,7 +9,7 @@ test('convertTsCompletionEntry', () => {
     name: 'abc',
     sortText: 'abc',
   }
-  expect(ConvertTsCompletionEntry.convertTsCompletionEntry(tsResult)).toEqual({
+  expect(ConvertTsCompletionEntry.convertTsCompletionEntry(tsResult)).toStrictEqual({
     data: undefined,
     flags: 0,
     kind: 5,

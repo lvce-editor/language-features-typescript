@@ -35,7 +35,7 @@ test('runs real TypeScript rename against asynchronously loaded source and refre
     return service.findRenameLocations(sourceUri, contents.indexOf('value'), false, false, {})
   }
   const locations = await client.runRequest!(rename, reset)
-  expect(locations.map((location: ts.RenameLocation) => location.textSpan.start)).toEqual([13, 36])
+  expect(locations.map((location: ts.RenameLocation) => location.textSpan.start)).toStrictEqual([13, 36])
   contents = 'export const value = 1;'
   expect(await client.runRequest!(rename, reset)).toHaveLength(1)
   expect(invoke.mock.calls.filter(([method]) => method === 'FileSystem.readFile')).toHaveLength(2)
@@ -57,7 +57,7 @@ test('serializes callers, isolates their snapshots and recovers after rejection'
   }, reset)
   await expect(first).rejects.toThrow('failed query')
   await expect(second).resolves.toBe('content')
-  expect(order).toEqual(['first', 'first', 'second', 'second'])
+  expect(order).toStrictEqual(['first', 'first', 'second', 'second'])
   expect(client.invokeSync('SyncApi.readFileSync', '/file')).toBeUndefined()
   void client.dispose!()
   await expect(client.runRequest!(async () => '', reset)).rejects.toThrow('disposed')
@@ -77,7 +77,7 @@ test('resolves directory, existence and workspace queries and preserves filesyst
   const client = createAsyncFileClient(invoke)
   const methods = ['SyncApi.readDirSync', 'SyncApi.getDirectoriesSync', 'SyncApi.exists', 'SyncApi.getWorkspaceUri']
   const query = async () => methods.map((method) => client.invokeSync(method, '/project'))
-  expect(await client.runRequest!(query, () => {})).toEqual([['src', 'main.ts'], ['src'], true, '/project'])
+  expect(await client.runRequest!(query, () => {})).toStrictEqual([['src', 'main.ts'], ['src'], true, '/project'])
   await expect(
     client.runRequest!(
       async () => client.invokeSync('SyncApi.readFileSync', '/secret'),
@@ -149,9 +149,9 @@ test('TS7 directory snapshots include files and directories and refresh between 
       async () => client.invokeSync('SyncApi.readDirectoryEntries', uri),
       () => {},
     )
-  await expect(read('/project')).resolves.toEqual({ directories: ['src'], files: ['main.ts'] })
+  await expect(read('/project')).resolves.toStrictEqual({ directories: ['src'], files: ['main.ts'] })
   names = []
-  await expect(read('/project')).resolves.toEqual({ directories: [], files: [] })
+  await expect(read('/project')).resolves.toStrictEqual({ directories: [], files: [] })
   await expect(read('/missing')).resolves.toBeNull()
   await expect(read('/denied')).rejects.toThrow('Permission denied')
   await expect(read('/invalid-error')).rejects.toBe('disconnected')

@@ -24,7 +24,7 @@ test('getDefinitionFromTsResult', async () => {
       },
     },
   ]
-  expect(await GetDefinitionFromTsResult.getDefinitionFromTsResult(textDocument, Position, tsResult)).toEqual({
+  expect(await GetDefinitionFromTsResult.getDefinitionFromTsResult(textDocument, Position, tsResult)).toStrictEqual({
     endOffset: 0,
     startOffset: 0,
     uri: '/test/index.ts',
@@ -66,7 +66,7 @@ test('getDefinitionFromTsResult - different file', async () => {
       },
     },
   ]
-  expect(await GetDefinitionFromTsResult.getDefinitionFromTsResult(textDocument, Position, tsResult)).toEqual({
+  expect(await GetDefinitionFromTsResult.getDefinitionFromTsResult(textDocument, Position, tsResult)).toStrictEqual({
     endColumnIndex: 0,
     endOffset: 0,
     endRowIndex: 0,

@@ -103,7 +103,7 @@ afterEach(() => {
 test('sets up the shared handles and returns parsed synchronous results', async () => {
   const { client, draft } = await setupClient()
 
-  expect(await client.invokeSync('SyncApi.exists', '/file.ts')).toEqual(result)
+  expect(await client.invokeSync('SyncApi.exists', '/file.ts')).toStrictEqual(result)
   expect(invoke).toHaveBeenCalledWith(
     'SyncApi.setup',
     7,
@@ -161,14 +161,14 @@ test('supports browsers where shared atomic buffers are unavailable', async () =
   state.bufferResult = undefined
   const { client } = await setupClient()
 
-  expect(await client.invokeSync('SyncApi.readDirSync')).toEqual(result)
+  expect(await client.invokeSync('SyncApi.readDirSync')).toStrictEqual(result)
   expect(waitForSyncRpcResult).toHaveBeenCalledWith(expect.any(Object), 20, undefined)
 })
 
 test('uses asynchronous filesystem requests when concurrent OPFS handles are unavailable', async () => {
   supportsConcurrentFileHandles.mockResolvedValueOnce(false)
   const client = await createSyncRpcClient({ crossOriginIsolated: false, maxDelay: 20, syncId: 7 })
-  expect(client.runRequest).toEqual(expect.any(Function))
+  expect(client.runRequest).toStrictEqual(expect.any(Function))
   await client.runRequest!(
     async () => client.invokeSync('SyncApi.readFileSync', '/file.ts'),
     () => {},

@@ -85,7 +85,7 @@ test('scheduled cleanup repeats, waits for observable retirement, and has a boun
   expect(collectIdleProjects).toHaveBeenCalled()
   getProjectCount.mockReturnValue(0)
   await jest.advanceTimersByTimeAsync(100)
-  await expect(waiting).resolves.toEqual(getStatistics())
+  await expect(waiting).resolves.toStrictEqual(getStatistics())
   await collect()
   getProjectCount.mockReturnValue(1)
   await expect(waitForIdle(0)).rejects.toThrow('did not become idle')

@@ -86,7 +86,7 @@ test('getCompletion', async () => {
       tags: [],
     },
   ]
-  expect(GetResolvedCompletionItemFromTsResult.getResolveCompletionItemFromTsResult(tsResult)).toEqual({
+  expect(GetResolvedCompletionItemFromTsResult.getResolveCompletionItemFromTsResult(tsResult)).toStrictEqual({
     name: 'add',
     snippet: 'add(a, b)',
   })

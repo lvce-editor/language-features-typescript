@@ -9,7 +9,7 @@ test.skip('getCompletionFromTsResult - empty entries', () => {
       isMemberCompletion: false,
       isNewIdentifierLocation: false,
     }),
-  ).toEqual([])
+  ).toStrictEqual([])
 })
 
 test.skip('getCompletionFromTsResult - normal entries', () => {
@@ -28,7 +28,7 @@ test.skip('getCompletionFromTsResult - normal entries', () => {
       isMemberCompletion: false,
       isNewIdentifierLocation: false,
     }),
-  ).toEqual([
+  ).toStrictEqual([
     {
       kind: 5,
       label: 'const',

@@ -7,9 +7,11 @@ export const getImplementationsFromTsResult = async (tsResult: ImplementationRes
     return []
   }
   const implementations: any[] = []
-  for (const span of tsResult) {
+  const files = await Promise.all(tsResult.map((span) => Rpc.invoke('FileSystem.readFile', span.file)))
+  for (const [index, span] of tsResult.entries()) {
     // TODO handle error when readfile sync fails
-    const file = await Rpc.invoke('FileSystem.readFile', span.file) // TODO this is very inefficient, especially for large files / many implementations
+    // TODO this is very inefficient, especially for large files / many implementations
+    const file = files[index]
     const lines = file.split('\n')
     const line = lines[Position.getRowIndex(span.start)]
     implementations.push({

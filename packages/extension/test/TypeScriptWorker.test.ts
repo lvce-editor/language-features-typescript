@@ -21,7 +21,7 @@ test('creates the worker lazily and shares the first request', async () => {
 
   expect(launchTypeScriptWorker).toHaveBeenCalledTimes(1)
   resolveWorker(rpc)
-  await expect(Promise.all([firstRequest, secondRequest])).resolves.toEqual([rpc, rpc])
+  await expect(Promise.all([firstRequest, secondRequest])).resolves.toStrictEqual([rpc, rpc])
 })
 
 test('failed initialization can be retried', async () => {

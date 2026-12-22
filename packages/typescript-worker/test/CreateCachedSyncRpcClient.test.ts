@@ -89,7 +89,7 @@ test('directory snapshot eliminates different missing extension probes', () => {
   expect(client.invokeSync('SyncApi.exists', '/project/missing.ts')).toBe(false)
   expect(client.invokeSync('SyncApi.exists', '/project/missing.tsx')).toBe(false)
   expect(client.invokeSync('SyncApi.exists', '/project/missing.d.ts')).toBe(false)
-  expect(invokeSync.mock.calls).toEqual([
+  expect(invokeSync.mock.calls).toStrictEqual([
     ['SyncApi.exists', '/project/missing.ts'],
     ['SyncApi.readDirSync', '/project/'],
   ])

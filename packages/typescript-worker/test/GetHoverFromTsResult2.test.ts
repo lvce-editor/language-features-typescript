@@ -16,7 +16,7 @@ test('getHoverFromTsResult2 - converts display parts to strings', () => {
     ],
   } as ts.QuickInfo
 
-  expect(GetHoverFromTsResult2.getHoverFromTsResult2(tsResult)).toEqual({
+  expect(GetHoverFromTsResult2.getHoverFromTsResult2(tsResult)).toStrictEqual({
     displayString: 'const foo: string',
     documentation: 'A documented value',
     languageId: 'typescript',
@@ -29,7 +29,7 @@ test('getHoverFromTsResult2 - empty documentation', () => {
     documentation: [],
   } as unknown as ts.QuickInfo
 
-  expect(GetHoverFromTsResult2.getHoverFromTsResult2(tsResult)).toEqual({
+  expect(GetHoverFromTsResult2.getHoverFromTsResult2(tsResult)).toStrictEqual({
     displayString: '',
     documentation: '',
     languageId: 'typescript',

@@ -50,7 +50,7 @@ test('provideReferences', async () => {
     uri: 'file:///test.ts',
   }
   const offset = 7
-  expect(await References.provideReferences(textDocument, offset)).toEqual([
+  expect(await References.provideReferences(textDocument, offset)).toStrictEqual([
     {
       endColumnIndex: 11,
       endRowIndex: 0,
@@ -83,5 +83,5 @@ test('provideFileReferences', async () => {
   const textDocument = {
     uri: '',
   }
-  expect(await References.provideFileReferences(textDocument)).toEqual([])
+  expect(await References.provideFileReferences(textDocument)).toStrictEqual([])
 })

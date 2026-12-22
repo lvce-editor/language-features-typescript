@@ -29,7 +29,7 @@ test('getEditsFromTsResult', async () => {
       ],
     },
   ]
-  expect(await GetOrganizeImportEditsFromTsResult.getEditsFromTsResult(Position, textDocument, tsResult)).toEqual([
+  expect(await GetOrganizeImportEditsFromTsResult.getEditsFromTsResult(Position, textDocument, tsResult)).toStrictEqual([
     {
       endOffset: 0,
       inserted: 'abc',

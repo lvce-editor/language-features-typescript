@@ -75,7 +75,7 @@ test('waits for watch readiness before trusting disk contents and stops the sess
   const client = await pending
   void client.dispose?.()
   void client.dispose?.()
-  expect(invoke.mock.calls.filter(([method]) => method === 'FileCache.stopWatching')).toEqual([['FileCache.stopWatching', 42]])
+  expect(invoke.mock.calls.filter(([method]) => method === 'FileCache.stopWatching')).toStrictEqual([['FileCache.stopWatching', 42]])
 })
 
 test('failed watcher setup keeps conservative disk identity validation', async () => {

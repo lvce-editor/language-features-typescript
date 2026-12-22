@@ -311,12 +311,12 @@ test('the default node_modules cache reuses dependency directory snapshots after
   saved.set(root, JSON.stringify({ hashes: {}, lockHash: firstHash }))
   createCachedClient(client, createFileSystem(), cache(), cache(), metadata).invokeSync('SyncApi.readDirSync', directory)
   const resumed = createCachedClient(client, createFileSystem(), cache(), cache(), metadata)
-  expect(resumed.invokeSync('SyncApi.readDirSync', directory)).toEqual(['pkg'])
+  expect(resumed.invokeSync('SyncApi.readDirSync', directory)).toStrictEqual(['pkg'])
   expect(directoryReads).toBe(1)
   expect(resumed.refresh?.()).toBe(false)
   lockHash = secondHash
   expect(resumed.refresh?.()).toBe(true)
-  expect(resumed.invokeSync('SyncApi.readDirSync', directory)).toEqual(['pkg'])
+  expect(resumed.invokeSync('SyncApi.readDirSync', directory)).toStrictEqual(['pkg'])
   expect(directoryReads).toBe(2)
 })
 

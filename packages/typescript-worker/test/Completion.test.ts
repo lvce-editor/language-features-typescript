@@ -22,5 +22,5 @@ test.skip('getCompletion', async () => {
     uri: '',
   }
   const offset = 0
-  expect(await Completion.getCompletion(typeScriptRpc, Position, textDocument, offset)).toEqual([])
+  expect(await Completion.getCompletion(typeScriptRpc, Position, textDocument, offset)).toStrictEqual([])
 })

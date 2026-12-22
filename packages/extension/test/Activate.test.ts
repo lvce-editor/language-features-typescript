@@ -121,7 +121,7 @@ test('readiness waits for backend registration and native startup cannot execute
   preference.resolve(true)
   await activating
   await Promise.resolve(ready)
-  await expect(commandResult).resolves.toEqual([
+  await expect(commandResult).resolves.toStrictEqual([
     {
       reason: expect.objectContaining({ message: 'This command requires the TypeScript web-worker backend' }),
       status: 'rejected',
@@ -160,7 +160,7 @@ test('file reference lookup uses the worker even when symbol features use native
   const { activate } = await import('../src/parts/Activate/Activate.ts')
   await activate()
 
-  expect(registerFileReferenceProvider.mock.calls.map(([provider]) => provider.languageId)).toEqual([
+  expect(registerFileReferenceProvider.mock.calls.map(([provider]) => provider.languageId)).toStrictEqual([
     'javascript',
     'javascriptreact',
     'typescript',
@@ -170,6 +170,6 @@ test('file reference lookup uses the worker even when symbol features use native
 
   const document = { languageId: 'typescript', text: '', uri: '/target.ts' }
   invokeWorker.mockReturnValueOnce([{ uri: '/consumer.ts' }])
-  await expect(registerFileReferenceProvider.mock.calls[2][0].provideFileReferences(document)).resolves.toEqual([{ uri: '/consumer.ts' }])
+  await expect(registerFileReferenceProvider.mock.calls[2][0].provideFileReferences(document)).resolves.toStrictEqual([{ uri: '/consumer.ts' }])
   expect(invokeWorker).toHaveBeenCalledWith('References.provideFileReferences', document)
 })

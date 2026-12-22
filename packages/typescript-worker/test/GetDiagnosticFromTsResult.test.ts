@@ -20,7 +20,7 @@ test('empty string', () => {
       text: 'test text',
     },
   ]
-  expect(GetDiagnosticFromTsResult.getDiagnosticsFromTsResult(textDocument, tsResult)).toEqual([
+  expect(GetDiagnosticFromTsResult.getDiagnosticsFromTsResult(textDocument, tsResult)).toStrictEqual([
     {
       code: undefined,
       columnIndex: 0,

@@ -71,7 +71,7 @@ test('unchanged warm requests make no filesystem or hash transport probes, inclu
     expect(client.invokeSync('SyncApi.readFileSync', 'file:///project/main.ts')).toBe('original')
     client.invokeSync('SyncApi.readDirSync', 'file:///project')
   }
-  expect(probes(methods)).toEqual(before)
+  expect(probes(methods)).toStrictEqual(before)
   expect(client.getCacheStatistics?.().transport?.['FileCache.getWatchState']).toBe(3)
 })
 
@@ -187,7 +187,7 @@ test('transport evidence includes direct source reads outside the cache and fail
   watched.invokeSync('SyncApi.readFileSync', 'file:///project/main.ts')
   source.invokeSync('SyncApi.readFileSync', 'file:///project/main.ts')
   expect(() => source.invokeSync('failing')).toThrow('failed')
-  expect(watched.getTransportStatistics?.()).toEqual({ failing: 1, 'SyncApi.readFileSync': 2 })
+  expect(watched.getTransportStatistics?.()).toStrictEqual({ failing: 1, 'SyncApi.readFileSync': 2 })
   const snapshot = watched.getTransportStatistics?.()
   source.invokeSync('SyncApi.readFileSync', 'file:///project/main.ts')
   expect(snapshot?.['SyncApi.readFileSync']).toBe(2)

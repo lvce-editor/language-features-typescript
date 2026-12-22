@@ -8,7 +8,7 @@ test('getFiles should return empty array for empty directory', () => {
 
   const result = getFiles('/empty', [], readDir)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getFiles should filter TypeScript files', () => {
@@ -21,7 +21,7 @@ test('getFiles should filter TypeScript files', () => {
 
   const result = getFiles('/project', undefined, readDir)
 
-  expect(result).toEqual(['/project/file1.ts', '/project/file2.js'])
+  expect(result).toStrictEqual(['/project/file1.ts', '/project/file2.js'])
 })
 
 test('getFiles should recursively search src directories', () => {
@@ -129,7 +129,7 @@ test('getFiles should handle empty include array', () => {
 
   const result = getFiles('/project', [], readDir)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('getFiles should handle mixed file types', () => {
@@ -179,7 +179,7 @@ test('getFiles should handle deep nesting', () => {
 
   const result = getFiles('/project', undefined, readDir)
 
-  expect(result).toEqual(['/project/src/level1/level2/level3/deep.ts'])
+  expect(result).toStrictEqual(['/project/src/level1/level2/level3/deep.ts'])
 })
 
 test('getFiles should handle readDir errors gracefully', () => {
@@ -193,7 +193,7 @@ test('getFiles should handle readDir errors gracefully', () => {
     return []
   }
 
-  expect(getFiles('/project', undefined, readDir)).toEqual(['/project/file1.ts'])
+  expect(getFiles('/project', undefined, readDir)).toStrictEqual(['/project/file1.ts'])
 })
 
 test('getFiles should include explicit file patterns and skip excluded or duplicate directories', () => {
@@ -210,7 +210,7 @@ test('getFiles should include explicit file patterns and skip excluded or duplic
     throw new Error(`unexpected directory ${uri}`)
   }
 
-  expect(getFiles('/project', ['entry.ts', 'src/**/*.ts'], readDir).toSorted((a, b) => a.localeCompare(b))).toEqual([
+  expect(getFiles('/project', ['entry.ts', 'src/**/*.ts'], readDir).toSorted((a, b) => a.localeCompare(b))).toStrictEqual([
     '/project/entry.ts',
     '/project/src/entry.ts',
     '/project/src/nested/other.d.ts',

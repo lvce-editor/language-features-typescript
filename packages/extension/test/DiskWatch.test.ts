@@ -32,15 +32,15 @@ afterEach(async () => {
 
 test('root planning uses recursive dependencies and shallow config parents on Unix and Windows', () => {
   const unix = getDiskWatchRoots('file:///project/workspace')
-  expect(unix.roots).toEqual(['file:///project/workspace/', 'file:///project/node_modules/', 'file:///node_modules/'])
-  expect(unix.parents).toEqual(['file:///project/', 'file:///'])
+  expect(unix.roots).toStrictEqual(['file:///project/workspace/', 'file:///project/node_modules/', 'file:///node_modules/'])
+  expect(unix.parents).toStrictEqual(['file:///project/', 'file:///'])
   expect(unix.files).toContain('file:///tsconfig.json')
   const windows = getDiskWatchRoots('file:///C:/project/workspace')
-  expect(windows.parents).toEqual(['file:///C:/project/', 'file:///C:/'])
+  expect(windows.parents).toStrictEqual(['file:///C:/project/', 'file:///C:/'])
   expect(windows.files).toContain('file:///C:/tsconfig.json')
   const unc = getDiskWatchRoots('file://server/share/project')
-  expect(unc.roots).toEqual(['file://server/share/project/', 'file://server/share/node_modules/'])
-  expect(unc.parents).toEqual(['file://server/share/'])
+  expect(unc.roots).toStrictEqual(['file://server/share/project/', 'file://server/share/node_modules/'])
+  expect(unc.parents).toStrictEqual(['file://server/share/'])
   expect(unc.files).toContain('file://server/share/tsconfig.json')
 })
 
@@ -53,7 +53,7 @@ test('disk watches include dependencies and filter unrelated shallow-parent even
   })
   handlers[1]({ eventName: 'add', uri: 'file:///project/unrelated.txt' })
   await Watch.getWatchState(1, descriptor.id)
-  expect(state.result).toEqual({
+  expect(state.result).toStrictEqual({
     active: true,
     eventCount: 1,
     lastEvent: { eventName: 'add', uri: 'file:///project/unrelated.txt' },
@@ -62,7 +62,7 @@ test('disk watches include dependencies and filter unrelated shallow-parent even
   handlers[1]({ eventName: 'add', uri: 'file:///project/tsconfig.json' })
   handlers[0]({ eventName: 'change', uri: 'file:///project/node_modules/example/index.d.ts' })
   await Watch.getWatchState(1, descriptor.id)
-  expect(state.result).toEqual({
+  expect(state.result).toStrictEqual({
     active: true,
     eventCount: 3,
     lastEvent: { eventName: 'change', uri: 'file:///project/node_modules/example/index.d.ts' },
@@ -136,7 +136,7 @@ test('Windows and UNC metadata events use filesystem casing semantics', async ()
   handlers[1]({ eventName: 'change', uri: 'file:///c:/PROJECT/TSCONFIG.JSON' })
   handlers[0]({ eventName: 'change', uri: 'file:///c:/PROJECT/WORKSPACE/main.ts' })
   await Watch.getWatchState(1, descriptor.id)
-  expect(state.result).toEqual({
+  expect(state.result).toStrictEqual({
     active: true,
     eventCount: 2,
     lastEvent: { eventName: 'change', uri: 'file:///c:/PROJECT/WORKSPACE/main.ts' },
@@ -150,7 +150,7 @@ test('escaped unreserved event paths match Windows short-name roots and parent m
   handlers[0]({ eventName: 'add', uri: 'file:///C:/Users/RUNNER%7E1/project/value.ts' })
   handlers[1]({ eventName: 'add', uri: 'file:///C:/Users/RUNNER%7E1/tsconfig.json' })
   await Watch.getWatchState(1, descriptor.id)
-  expect(state.result).toEqual({
+  expect(state.result).toStrictEqual({
     active: true,
     eventCount: 2,
     lastEvent: { eventName: 'add', uri: 'file:///C:/Users/RUNNER%7E1/tsconfig.json' },
@@ -169,39 +169,39 @@ test('disk watches report changed URIs once and mark overflowed journals as unkn
   handlers[1]({ eventName: 'add', uri: 'file:///project/tsconfig.json' })
   handlers[1]({ eventName: 'add', uri: 'file:///project/unrelated.txt' })
   await Watch.getChanges(1, descriptor.id, descriptor.revision)
-  expect(state.result).toEqual({
+  expect(state.result).toStrictEqual({
     active: true,
     revision: 3,
     uris: ['file:///project/workspace/a.ts', 'file:///project/tsconfig.json'],
   })
   await Watch.getChanges(1, descriptor.id, 3)
-  expect(state.result).toEqual({ active: true, revision: 3, uris: [] })
+  expect(state.result).toStrictEqual({ active: true, revision: 3, uris: [] })
   // A revision before the acknowledged journal cannot be answered precisely.
   await Watch.getChanges(1, descriptor.id, 1)
-  expect(state.result).toEqual({ active: true, revision: 3 })
+  expect(state.result).toStrictEqual({ active: true, revision: 3 })
   for (let index = 0; index < 10_001; index++) {
     handlers[0]({ eventName: 'change', uri: `file:///project/workspace/${index}.ts` })
   }
   await Watch.getChanges(1, descriptor.id, 3)
-  expect(state.result).toEqual({ active: true, revision: 10_004 })
+  expect(state.result).toStrictEqual({ active: true, revision: 10_004 })
   await Watch.getChanges(1, descriptor.id, 10_004)
-  expect(state.result).toEqual({ active: true, revision: 10_004, uris: [] })
+  expect(state.result).toStrictEqual({ active: true, revision: 10_004, uris: [] })
   state.workspaceUri = 'file:///other'
   await Watch.getChanges(1, descriptor.id, 10_004)
-  expect(state.result).toEqual({ active: false, revision: 10_004 })
+  expect(state.result).toStrictEqual({ active: false, revision: 10_004 })
   await Watch.getChanges(1, 12_345, 0)
-  expect(state.result).toEqual({ active: false, revision: 0 })
+  expect(state.result).toStrictEqual({ active: false, revision: 0 })
 })
 
 test('disk watches can leave dependency folders to package manager state', async () => {
   const descriptor = await Watch.startWatching({ dependencies: false })
   expect(descriptor).toMatchObject({ active: true, roots: ['file:///project/workspace/'] })
-  expect(create.mock.calls[0][0]).toEqual({ exclude: ['.git', 'node_modules'], roots: ['file:///project/workspace/'] })
+  expect(create.mock.calls[0][0]).toStrictEqual({ exclude: ['.git', 'node_modules'], roots: ['file:///project/workspace/'] })
   expect(create.mock.calls[1][0]).toMatchObject({ recursive: false, roots: ['file:///project/', 'file:///'] })
   handlers[0]({ eventName: 'change', uri: 'file:///project/workspace/src/a.ts' })
   handlers[1]({ eventName: 'change', uri: 'file:///project/package.json' })
   await Watch.getChanges(1, descriptor.id, 0)
-  expect(state.result).toEqual({
+  expect(state.result).toStrictEqual({
     active: true,
     revision: 2,
     uris: ['file:///project/workspace/src/a.ts', 'file:///project/package.json'],

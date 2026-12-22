@@ -41,7 +41,7 @@ test('getImplementations', async () => {
   }
   const offset = 7
 
-  expect(await Implementation.getImplementations(textDocument, offset)).toEqual([
+  expect(await Implementation.getImplementations(textDocument, offset)).toStrictEqual([
     {
       endColumnIndex: 11,
       endOffset: 11,
@@ -69,5 +69,5 @@ test('getImplementations - empty', async () => {
     },
   } as any)
 
-  expect(await Implementation.getImplementations({ text: '', uri: 'file:///test.ts' }, 0)).toEqual([])
+  expect(await Implementation.getImplementations({ text: '', uri: 'file:///test.ts' }, 0)).toStrictEqual([])
 })

@@ -56,7 +56,7 @@ test('returns and opens the worker performance trace', async () => {
   })
 
   expect(getPerformanceTrace).toHaveBeenCalledWith(document)
-  expect(trace).toEqual({
+  expect(trace).toStrictEqual({
     ...workerTrace,
     commandDurationMs: expect.any(Number),
   })
@@ -78,7 +78,7 @@ test('opens a loading trace before replacing it with the completed trace', async
 
   await Promise.resolve()
   expect(openTrace).toHaveBeenCalledWith({ status: 'loading' })
-  expect(openedTraces).toEqual([{ status: 'loading' }])
+  expect(openedTraces).toStrictEqual([{ status: 'loading' }])
 
   const workerTrace = {
     file: { uri: document.uri },
@@ -91,7 +91,7 @@ test('opens a loading trace before replacing it with the completed trace', async
 
   const result = await resultPromise
   expect(result).toMatchObject(workerTrace)
-  expect(openedTraces).toEqual([{ status: 'loading' }, result])
+  expect(openedTraces).toStrictEqual([{ status: 'loading' }, result])
 })
 
 test('replaces a loading trace with the structured diagnostic error', async () => {
@@ -108,7 +108,7 @@ test('replaces a loading trace with the structured diagnostic error', async () =
     openTrace,
   })
 
-  expect(openedTraces[0]).toEqual({ status: 'loading' })
+  expect(openedTraces[0]).toStrictEqual({ status: 'loading' })
   expect(result.error).toMatchObject({
     details: { message: 'diagnostic failed' },
     stage: 'diagnostics',
@@ -150,7 +150,7 @@ test('keeps the newest result when trace commands overlap', async () => {
   resolveFirst(createTrace('2026-09-22T00:00:00.000Z'))
   await firstResult
 
-  expect(openedTraces).toEqual([{ status: 'loading' }, { status: 'loading' }, expect.objectContaining(newerTrace)])
+  expect(openedTraces).toStrictEqual([{ status: 'loading' }, { status: 'loading' }, expect.objectContaining(newerTrace)])
 })
 
 test('writes a pretty-printed trace to a named document', async () => {

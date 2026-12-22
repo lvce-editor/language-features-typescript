@@ -26,7 +26,7 @@ test('getCodeActionsFromTsResult converts TypeScript spelling fixes', () => {
     },
   ]
 
-  expect(getCodeActionsFromTsResult('/workspace/src/test.ts', fixes)).toEqual([
+  expect(getCodeActionsFromTsResult('/workspace/src/test.ts', fixes)).toStrictEqual([
     {
       edits: [
         {
@@ -57,5 +57,5 @@ test('getCodeActionsFromTsResult ignores edits for other files', () => {
     },
   ]
 
-  expect(getCodeActionsFromTsResult('/workspace/src/test.ts', fixes)).toEqual([])
+  expect(getCodeActionsFromTsResult('/workspace/src/test.ts', fixes)).toStrictEqual([])
 })
