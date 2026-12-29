@@ -9,6 +9,12 @@ npm ci &&
 npm test
 ```
 
+## Updating imports on file move
+
+Renaming or moving a TypeScript or JavaScript file, or a folder that contains such files, in the explorer updates the relative imports that point to it and the relative imports inside the moved files. Imports of packages and path aliases stay unchanged. Files with unsaved changes stay unsaved.
+
+This is enabled by default. Set `"typescript.updateImportsOnFileMove.enabled": false` to rename files without changing any imports.
+
 ## Credits
 
 This extension is based on https://github.com/microsoft/vscode/tree/main/extensions/typescript-language-features by Microsoft (License MIT)

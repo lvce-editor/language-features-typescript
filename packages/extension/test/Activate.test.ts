@@ -15,6 +15,15 @@ const registerFileReferenceProvider = jest.fn(
     dispose: fileProviderDispose,
   }),
 )
+const registerFileRenameProvider = jest.fn(
+  (_provider: {
+    readonly id: string
+    readonly provideFileRenameEdits: (files: readonly any[], textDocuments: readonly any[]) => Promise<unknown>
+  }) => ({
+    dispose: jest.fn(),
+  }),
+)
+const registerFileChangeHandler = jest.fn((_handler: unknown) => ({ dispose: jest.fn() }))
 const invokeWorker = jest.fn()
 const serverDispose = jest.fn()
 const registerLanguageServer = jest.fn((_options: unknown) => ({ dispose: serverDispose }))
@@ -23,10 +32,14 @@ const activateApi = jest.fn<() => Promise<void>>()
 
 jest.unstable_mockModule('@lvce-editor/api', () => ({
   activate: activateApi,
+  executeCommand: jest.fn(),
   getPreference,
   getWorkspaceUri,
+  readDirWithFileTypes: jest.fn(),
   registerCommand,
+  registerFileChangeHandler,
   registerFileReferenceProvider,
+  registerFileRenameProvider,
   registerLanguageServer,
   runInTerminal: jest.fn(),
   stat: jest.fn(),
@@ -172,4 +185,20 @@ test('file reference lookup uses the worker even when symbol features use native
   invokeWorker.mockReturnValueOnce([{ uri: '/consumer.ts' }])
   await expect(registerFileReferenceProvider.mock.calls[2][0].provideFileReferences(document)).resolves.toStrictEqual([{ uri: '/consumer.ts' }])
   expect(invokeWorker).toHaveBeenCalledWith('References.provideFileReferences', document)
+})
+
+test.each([true, false])('file renames use the worker when useTs7 is %p', async (useTs7) => {
+  getPreference.mockImplementation(async (key) => (key === 'typescript.useTs7' ? useTs7 : undefined))
+  const { activate } = await import('../src/parts/Activate/Activate.ts')
+  await activate()
+
+  expect(registerFileChangeHandler).toHaveBeenCalledTimes(1)
+  expect(registerFileRenameProvider).toHaveBeenCalledTimes(1)
+  const [provider] = registerFileRenameProvider.mock.calls[0]
+  expect(provider.id).toBe('typescript.provideFileRenameEdits')
+  const files = [{ isFolder: false, newUri: 'file:///b.ts', oldUri: 'file:///a.ts' }]
+  const edits = [{ edits: [{ deleted: 3, inserted: './b', offset: 1 }], uri: 'file:///c.ts' }]
+  invokeWorker.mockReturnValueOnce(edits)
+  await expect(provider.provideFileRenameEdits(files, [])).resolves.toStrictEqual(edits)
+  expect(invokeWorker).toHaveBeenCalledWith('FileRename.getEdits', files, [])
 })

@@ -3,7 +3,7 @@ import { createSyncRpcClient } from '../CreateSyncRpcClient/CreateSyncRpcClient.
 import { getOffset } from '../GetOffset/GetOffset.ts'
 import * as Rpc from '../Rpc/Rpc.ts'
 import { createChangeTracker, type WatchDescriptor } from '../Ts7ChangeTracker/Ts7ChangeTracker.ts'
-import { createSession, type Document, type Host, version } from '../Ts7Session/Ts7Session.ts'
+import { createSession, type Document, type FileChanges, type FileRename, type Host, version } from '../Ts7Session/Ts7Session.ts'
 
 type Backend = ReturnType<typeof createSession>
 const state = {
@@ -227,6 +227,9 @@ export const commandMap = {
   'Diagnostic.getFirstPerformanceTrace': firstPerformanceTrace,
   'Diagnostic.getPerformanceTrace': performanceTrace,
   'DocumentSymbols.getDocumentSymbols': feature((features) => features.documentSymbols()),
+  'FileRename.getEdits': (files: readonly FileRename[], textDocuments: readonly Document[]) =>
+    request((backend) => backend.fileRenameEdits(files, textDocuments)),
+  'FileRename.handleFileChanges': (changes: FileChanges) => request((backend) => backend.handleFileChanges(changes)),
   'Hover.getHover': feature((features, offset: number) => features.hover(offset)),
   'Implementation.getImplementations': feature((features, offset: number) => features.implementations(offset)),
   'Initialize.initialize': initialize,

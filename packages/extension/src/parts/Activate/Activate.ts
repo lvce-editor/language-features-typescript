@@ -3,10 +3,14 @@ import {
   getPreference,
   getWorkspaceUri,
   registerCommand,
+  registerFileChangeHandler,
   registerFileReferenceProvider,
+  registerFileRenameProvider,
   registerLanguageServer,
 } from '@lvce-editor/api'
 import * as DiskWatch from '../DiskWatch/DiskWatch.ts'
+import * as FileChanges from '../FileChanges/FileChanges.ts'
+import * as FileRename from '../FileRename/FileRename.ts'
 import * as InstallDependencies from '../InstallDependencies/InstallDependencies.ts'
 import * as Providers from '../Providers/Providers.ts'
 import * as RegisterProviders from '../RegisterProviders/RegisterProviders.ts'
@@ -69,6 +73,14 @@ export const activate = async (): Promise<void> => {
       },
     })
   }
+  // The native language server has no file rename support, so both backends use the worker.
+  registerFileRenameProvider({
+    id: FileRename.id,
+    async provideFileRenameEdits(files, textDocuments) {
+      await activation.promise
+      return FileRename.provideFileRenameEdits(files, textDocuments)
+    },
+  })
   const nativeServers = languageIds.map((languageId) =>
     registerLanguageServer({
       argv: ['--lsp', '--stdio'],
@@ -89,6 +101,7 @@ export const activate = async (): Promise<void> => {
     } else {
       for (const server of nativeServers) server.dispose()
     }
+    registerFileChangeHandler(FileChanges.handleFileChanges)
     activation.resolve()
   } catch (error) {
     activation.reject(error)

@@ -1,15 +1,42 @@
 import { DiagnosticTag } from '@lvce-editor/api'
 import { createFileSystemLayer, serverFS, type FileSystemCallbacks } from 'typescript7/fs'
-import { API, documentURIToFileName, fileNameToDocumentURI, type Diagnostic, type CompletionEntry, type Snapshot } from 'typescript7/sync'
+import {
+  API,
+  documentURIToFileName,
+  fileNameToDocumentURI,
+  type Diagnostic,
+  type CompletionEntry,
+  type Project,
+  type Snapshot,
+} from 'typescript7/sync'
 import { WasmTransport, type WasmReactorInstance } from 'typescript7/wasm'
 import { convertTs7CompletionItemKind } from '../ConvertTs7CompletionItemKind/ConvertTs7CompletionItemKind.ts'
 import { getDiagnosticSeverity } from '../GetDiagnosticSeverity/GetDiagnosticSeverity.ts'
+import { getFileRenameEdits, type TextEdit } from '../GetFileRenameEdits/GetFileRenameEdits.ts'
 import { getPositionAt } from '../GetPositionAt/GetPositionAt.ts'
+import { getRenamedPath, isSourceFile, type PathRename } from '../GetRenamedSpecifier/GetRenamedSpecifier.ts'
 import { createFeatures } from '../Ts7Features/Ts7Features.ts'
 
 export interface Document {
   readonly text: string
   readonly uri: string
+}
+
+export interface FileRename {
+  readonly isFolder: boolean
+  readonly newUri: string
+  readonly oldUri: string
+}
+
+export interface FileRenameEdit {
+  readonly edits: readonly TextEdit[]
+  readonly uri: string
+}
+
+export interface FileChanges {
+  readonly changed?: readonly string[]
+  readonly deleted?: readonly string[]
+  readonly renamed?: readonly (readonly [oldUri: string, newUri: string])[]
 }
 
 export interface HostChanges {
@@ -156,6 +183,11 @@ export const createSession = (
       directory = parent
     }
   }
+  const forgetDocument = (uri: string): void => {
+    documents.delete(uri)
+    savedDocuments.delete(uri)
+    pinnedDocuments.delete(uri)
+  }
   const retireOverrides = (document: Document, openUris: readonly string[]): boolean => {
     let retired = false
     for (const uri of documents.keys()) {
@@ -178,9 +210,7 @@ export const createSession = (
         pinnedDocuments.add(uri)
         continue
       }
-      documents.delete(uri)
-      savedDocuments.delete(uri)
-      pinnedDocuments.delete(uri)
+      forgetDocument(uri)
       retired = true
     }
     return retired
@@ -278,6 +308,29 @@ export const createSession = (
       releaseSnapshot()
       throw error
     }
+  }
+  const collectSourceFiles = (path: string): readonly string[] => {
+    const entries = readDirectory(path)
+    if (!entries) return []
+    return [
+      ...entries.files.filter(isSourceFile).map((name) => `${path}/${name}`),
+      ...entries.directories.filter((name) => name !== 'node_modules' && name !== '.git').flatMap((name) => collectSourceFiles(`${path}/${name}`)),
+    ]
+  }
+  // Offsets must refer to the editor content or the disk, never to an override
+  // of a closed document that did not reach the disk.
+  const dropStaleOverrides = (textDocuments: readonly Document[]): void => {
+    const openDocuments = new Set(textDocuments.map((document) => document.uri))
+    for (const [uri, text] of documents) {
+      if (openDocuments.has(uri) || host.readFile(uri) === text) continue
+      forgetDocument(uri)
+      dropBase()
+    }
+  }
+  const findProjects = (paths: readonly string[]): readonly string[] => {
+    const directories = new Map(paths.map((path) => [path.slice(0, path.lastIndexOf('/')), path]))
+    const configs = directories.values().map((path) => findProject(fileNameToDocumentURI(path)))
+    return [...new Set(configs.filter((config) => config !== undefined))]
   }
   const featuresFor = (project: Parameters<typeof createFeatures>[0], source: Parameters<typeof createFeatures>[1]) =>
     createFeatures(project, source, libraryUri, (path) => documentUris.get(path) ?? fileNameToDocumentURI(path))
@@ -387,6 +440,96 @@ export const createSession = (
       } finally {
         release()
       }
+    },
+    /**
+    Edits that keep relative imports working after the renames. Runs before the
+    files are renamed, on a temporary snapshot that contains the open documents.
+    */
+    fileRenameEdits(fileRenames: readonly FileRename[], textDocuments: readonly Document[]): readonly FileRenameEdit[] {
+      if (fileRenames.length === 0) return []
+      documentUrl = new URL(fileRenames[0].oldUri)
+      files.clear()
+      directories.clear()
+      const renames: readonly PathRename[] = fileRenames.map(({ isFolder, newUri, oldUri }) => ({
+        isFolder,
+        newPath: compilerPath(newUri),
+        oldPath: compilerPath(oldUri),
+      }))
+      const renamedFiles = renames.flatMap(({ isFolder, oldPath }) => (isFolder ? collectSourceFiles(oldPath) : [oldPath].filter(isSourceFile)))
+      if (renamedFiles.length === 0) return []
+      readHostChanges()
+      dropStaleOverrides(textDocuments)
+      const openDocuments = new Map(textDocuments.map((document) => [compilerPath(document.uri), document] as const))
+      const layer = new Map([
+        ...Array.from(documents, ([uri, text]) => [compilerPath(uri), text] as const),
+        ...Array.from(openDocuments, ([path, document]) => [path, document.text] as const),
+      ])
+      const openProjects = findProjects([...renamedFiles, ...openDocuments.keys()])
+      const params = { fileSystem: createFileSystemLayer([...layer]), openProjects }
+      let snapshot = base ? base.update({ ...params, fileNotifications: getFileNotifications() }) : api.createSnapshot(params)
+      const getProgramFiles = () => {
+        const programs = new Map<string, Project['program']>()
+        for (const { program } of snapshot.getProjects()) {
+          for (const path of program.getSourceFileNames()) {
+            if (!programs.has(path) && !path.startsWith(libraryRoot) && !path.includes('/node_modules/')) programs.set(path, program)
+          }
+        }
+        return programs
+      }
+      const toUri = (path: string): string => {
+        const openUri = openDocuments.get(path)?.uri
+        const newPath = getRenamedPath(path, renames)
+        if (newPath === path) return openUri ?? fileNameToDocumentURI(path)
+        // Open editors keep the spelling of their uri when a parent folder is renamed.
+        const rename = openUri && fileRenames.find(({ oldUri }) => openUri === oldUri || openUri.startsWith(`${oldUri}/`))
+        return rename ? rename.newUri + openUri.slice(rename.oldUri.length) : fileNameToDocumentURI(newPath)
+      }
+      try {
+        let programs = getProgramFiles()
+        // Files outside of every configured project, for example without a tsconfig.
+        const missing = [...new Set([...renamedFiles, ...openDocuments.keys()])].filter((path) => isSourceFile(path) && !programs.has(path))
+        if (missing.length > 0) {
+          const previous = snapshot
+          snapshot = previous.update({ openFiles: missing })
+          previous.dispose()
+          programs = getProgramFiles()
+        }
+        const exists = (path: string): boolean => readFile(path) !== undefined || readDirectory(path) !== undefined
+        const result: FileRenameEdit[] = []
+        for (const [path, program] of programs) {
+          const file = program.getSourceFile(path)
+          const edits = file ? getFileRenameEdits(program, file, renames, exists) : []
+          if (edits.length > 0) result.push({ edits, uri: toUri(path) })
+        }
+        return result
+      } finally {
+        snapshot.dispose()
+      }
+    },
+    /**
+    Applies file operations of the editor without waiting for a file watcher.
+    Returns whether diagnostics may differ because of it. Writing a document that
+    was opened in an editor is a save, and its edits were already reported.
+    */
+    handleFileChanges({ changed = [], deleted = [], renamed = [] }: FileChanges): boolean {
+      const isChanged = changed.some((uri) => !documents.has(uri))
+      // The disk is up to date now, so the override can be retired once its editor is closed.
+      for (const uri of changed) if (documents.has(uri)) savedDocuments.add(uri)
+      const removedUris = [...deleted, ...renamed.map(([oldUri]) => oldUri)]
+      const removed = removedUris.map((uri) => ({ isFolder: true, newPath: '', oldPath: compilerPath(uri) }))
+      const removedDocuments = documents
+        .keys()
+        .filter((uri) => getRenamedPath(compilerPath(uri), removed) !== compilerPath(uri))
+        .toArray()
+      for (const uri of removedDocuments) forgetDocument(uri)
+      const uris = [...changed, ...removedUris, ...renamed.map(([, newUri]) => newUri)]
+      // Derived snapshots keep serving removed overrides and cannot tell which files a folder contained.
+      if (removedDocuments.length > 0 || [...deleted, ...renamed.flat()].some((uri) => !isSourceFile(uri))) {
+        dropBase()
+        return true
+      }
+      if (base) for (const uri of uris) pendingChanges.set(compilerPath(uri), uri)
+      return isChanged || removedUris.length > 0
     },
     statistics() {
       return {
