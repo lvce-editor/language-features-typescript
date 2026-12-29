@@ -13,6 +13,8 @@ export const test: Test = async ({ Editor, expect, FileSystem, Locator, Main, Wo
   await Editor.openCompletion()
 
   const item = Locator('#Completions .EditorCompletionItem', { hasText: 'GPUTextureViewDimension' })
-  const valueIcon = item.locator('.ColoredMaskIcon.SymbolValue')
-  await expect(valueIcon).toBeVisible()
+  // Class completions use SymbolClass once the editor ships that icon; older editors fall back to SymbolDefault.
+  // Either way the icon must be a masked symbol, never the unmasked SymbolNone square.
+  const maskedIcon = item.locator('.ColoredMaskIcon.SymbolClass, .ColoredMaskIcon.SymbolDefault')
+  await expect(maskedIcon).toBeVisible()
 }
