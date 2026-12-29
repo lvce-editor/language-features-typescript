@@ -75,14 +75,14 @@ test('official WASM resolves imported source and npm declarations for completion
   assert(diagnostics('import { model } from "./model.js"; const x: string = model.count;').some((item) => item.code === 2322))
 })
 
-test('TS7 completion uses editor kinds for DOM type aliases and value symbols', async (t) => {
+test('TS7 completion uses editor kinds for DOM classes, type aliases and value symbols', async (t) => {
   const { document, session } = await setup(t)
   const kindFor = (text, label) => {
     const doc = document(text)
     return session.completion(doc, text.length, [doc.uri]).find((item) => item.label === label)?.kind
   }
 
-  assert.equal(kindFor('const texture: GPUTextureViewDim', 'GPUTextureViewDimension'), CompletionKind.Value)
+  assert.equal(kindFor('const texture: GPUTextureViewDim', 'GPUTextureViewDimension'), CompletionKind.Class)
   assert.equal(kindFor('const show = () => window; win', 'window'), CompletionKind.Variable)
   assert.equal(kindFor('const model = { title: "" }; model.', 'title'), CompletionKind.Field)
 })
