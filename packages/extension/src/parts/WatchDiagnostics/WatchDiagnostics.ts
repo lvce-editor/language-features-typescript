@@ -1,4 +1,5 @@
 import { createFileSystemWatcher, executeCommand, getWorkspaceUri, type FileSystemWatcher, type FileSystemWatchEvent } from '@lvce-editor/api'
+import { isSourceFile } from '../IsSourceFile/IsSourceFile.ts'
 
 interface Session {
   timer?: ReturnType<typeof setTimeout>
@@ -7,11 +8,7 @@ interface Session {
 
 const state: { session?: Session; revision: number } = { revision: 0 }
 
-const handleChange = (session: Session, event: FileSystemWatchEvent, watchSources: boolean): void => {
-  if (state.session !== session || event.eventName === 'error') return
-  const path = new URL(event.uri).pathname
-  const affectsSources = watchSources && /(?:\.[cm]?[jt]sx?|\/(?:[jt]sconfig|package)\.json)$/i.test(path)
-  if (!affectsSources && !path.split('/').includes('node_modules')) return
+const refreshLater = (session: Session): void => {
   clearTimeout(session.timer)
   session.timer = setTimeout(() => {
     state.revision++
@@ -19,6 +16,29 @@ const handleChange = (session: Session, event: FileSystemWatchEvent, watchSource
       console.warn('TypeScript dependency diagnostic refresh failed', error)
     })
   }, 250)
+}
+
+const movedEvents: ReadonlySet<string> = new Set(['add', 'addDir', 'unlink', 'unlinkDir'])
+
+const isAffected = (event: FileSystemWatchEvent, watchSources: boolean): boolean => {
+  const path = new URL(event.uri).pathname
+  // Folder events cover moves that are reported without their files.
+  if (path.split('/').includes('node_modules') || event.eventName === 'addDir' || event.eventName === 'unlinkDir') return true
+  // Editors refresh after saving, so plain edits matter only for remote sources.
+  if (!watchSources && !movedEvents.has(event.eventName)) return false
+  return isSourceFile(path) || /\/(?:[jt]sconfig|package)\.json$/i.test(path)
+}
+
+const handleChange = (session: Session, event: FileSystemWatchEvent, watchSources: boolean): void => {
+  if (state.session !== session || event.eventName === 'error' || !isAffected(event, watchSources)) return
+  refreshLater(session)
+}
+
+/**
+Refreshes the diagnostics of all open documents once pending changes settle.
+*/
+export const scheduleRefresh = (): void => {
+  if (state.session) refreshLater(state.session)
 }
 
 const start = async (session: Session): Promise<FileSystemWatcher | undefined> => {

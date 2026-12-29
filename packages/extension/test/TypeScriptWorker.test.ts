@@ -32,3 +32,17 @@ test('failed initialization can be retried', async () => {
   await expect(TypeScriptWorker.getInstance()).rejects.toThrow('WASM fetch failed')
   await expect(TypeScriptWorker.getInstance()).resolves.toBe(rpc)
 })
+
+test('a running instance is available only after a successful launch', async () => {
+  const rpc = { invoke: jest.fn() }
+  const launch = jest.fn<() => Promise<any>>()
+  launch.mockRejectedValueOnce(new Error('WASM fetch failed')).mockResolvedValueOnce(rpc)
+  TypeScriptWorker.state.launchTypeScriptWorker = launch
+  await expect(TypeScriptWorker.getRunningInstance()).resolves.toBeUndefined()
+  expect(launch).not.toHaveBeenCalled()
+  const failed = TypeScriptWorker.getInstance()
+  await expect(TypeScriptWorker.getRunningInstance()).resolves.toBeUndefined()
+  await expect(failed).rejects.toThrow('WASM fetch failed')
+  await TypeScriptWorker.getInstance()
+  await expect(TypeScriptWorker.getRunningInstance()).resolves.toBe(rpc)
+})

@@ -17,6 +17,11 @@
       "type": "boolean",
       "default": true,
       "description": "When accepting a completion for an export that is not imported yet, also add its import statement. Disable to insert only the completion text."
+    },
+    "typescript.updateImportsOnFileMove.enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Update relative imports automatically when a TypeScript or JavaScript file or a folder is renamed or moved in the explorer. Disable to rename files without changing any imports."
     }
   },
   "rpc": [
@@ -107,6 +112,12 @@
     {
       "id": "typescript.provideDiagnostics.javascriptreact",
       "languageId": "javascriptreact"
+    }
+  ],
+  "fileRenameProviders": [
+    {
+      "id": "typescript.provideFileRenameEdits",
+      "extensions": [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"]
     }
   ],
   "commands": [

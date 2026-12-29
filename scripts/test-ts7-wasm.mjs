@@ -701,3 +701,193 @@ test('TS7 rebuilds snapshots after untracked reads or unknown host changes', asy
   assert.equal(reset.result.displayString, 'const model: "unknown"')
   assert(reset.reads > warm.reads, `unknown changes read ${reset.reads} entries, warm read ${warm.reads}`)
 })
+
+const renameFile = (base, oldName, newName, isFolder = false) => ({ isFolder, newUri: `${base}/${newName}`, oldUri: `${base}/${oldName}` })
+
+// Applies rename edits the way the editor does: rename first, then edit by offset.
+const applyRename = (files, renames, edits) => {
+  for (const { newUri, oldUri } of renames) {
+    for (const [uri, text] of [...files]) {
+      if (uri !== oldUri && !uri.startsWith(`${oldUri}/`)) continue
+      files.delete(uri)
+      files.set(newUri + uri.slice(oldUri.length), text)
+    }
+  }
+  for (const { edits: changes, uri } of edits) {
+    let text = files.get(uri)
+    assert.notEqual(text, undefined, `edited file ${uri} must exist after the rename`)
+    for (const { deleted, inserted, offset } of changes.toSorted((left, right) => right.offset - left.offset)) {
+      text = text.slice(0, offset) + inserted + text.slice(offset + deleted)
+    }
+    files.set(uri, text)
+  }
+}
+
+test('TS7 file rename updates importers and keeps quotes, extension style and package imports', async (t) => {
+  const { base, files, session } = await setup(t)
+  files.set(`${base}/a.ts`, `import { model } from './model'\nimport type { M } from "./model.js"\nimport { dependency } from 'example'\n`)
+  files.set(`${base}/b.ts`, `export * from './model.ts'\nconst later = import('./model')\nconst text = './model'\n`)
+  files.set(`${base}/c.ts`, `/// <reference path="model.ts" />\nimport './missing'\nimport { later } from './b'\n`)
+  const renames = [renameFile(base, 'model.ts', 'renamed.ts')]
+  const edits = session.fileRenameEdits(renames, [])
+  assert.deepEqual(edits.map((edit) => edit.uri).toSorted(), [`${base}/a.ts`, `${base}/b.ts`, `${base}/c.ts`])
+  applyRename(files, renames, edits)
+  assert.equal(
+    files.get(`${base}/a.ts`),
+    `import { model } from './renamed'\nimport type { M } from "./renamed.js"\nimport { dependency } from 'example'\n`,
+  )
+  assert.equal(files.get(`${base}/b.ts`), `export * from './renamed.ts'\nconst later = import('./renamed')\nconst text = './model'\n`)
+  assert.equal(files.get(`${base}/c.ts`), `/// <reference path="renamed.ts" />\nimport './missing'\nimport { later } from './b'\n`)
+})
+
+test('TS7 file move updates the imports of the moved file and of its importers', async (t) => {
+  const { base, files, session } = await setup(t)
+  files.set(
+    `${base}/src/a.ts`,
+    `import { model } from '../model.ts'\nimport { b } from './b.ts'\nimport { dependency } from 'example'\nexport const a = 1\n`,
+  )
+  files.set(`${base}/src/b.ts`, `import { a } from './a.ts'\nexport const b = 1\n`)
+  const renames = [renameFile(base, 'src/a.ts', 'src/deep/a.ts')]
+  applyRename(files, renames, session.fileRenameEdits(renames, []))
+  assert.equal(
+    files.get(`${base}/src/deep/a.ts`),
+    `import { model } from '../../model.ts'\nimport { b } from '../b.ts'\nimport { dependency } from 'example'\nexport const a = 1\n`,
+  )
+  assert.equal(files.get(`${base}/src/b.ts`), `import { a } from './deep/a.ts'\nexport const b = 1\n`)
+  const moved = { text: files.get(`${base}/src/deep/a.ts`), uri: `${base}/src/deep/a.ts` }
+  session.handleFileChanges({ renamed: renames.map(({ newUri, oldUri }) => [oldUri, newUri]) })
+  assert.deepEqual(
+    session.diagnostics(moved, [moved.uri]).filter((item) => item.code === 2307),
+    [],
+  )
+})
+
+test('TS7 folder rename updates only imports that cross its boundary', async (t) => {
+  const { base, files, session } = await setup(t)
+  files.set(`${base}/lib/index.ts`, `export * from './inner.ts'\n`)
+  files.set(`${base}/lib/inner.ts`, `import { model } from '../model.ts'\nexport const inner = 1\n`)
+  files.set(`${base}/main.ts`, `import { inner } from './lib'\nimport { inner as other } from './lib/inner.ts'\n`)
+  files.set(`${base}/library.ts`, `import { model } from './model.ts'\n`)
+  const renames = [renameFile(base, 'lib', 'core/shared', true)]
+  const edits = session.fileRenameEdits(renames, [])
+  assert.deepEqual(edits.map((edit) => edit.uri).toSorted(), [`${base}/core/shared/inner.ts`, `${base}/main.ts`])
+  applyRename(files, renames, edits)
+  assert.equal(files.get(`${base}/core/shared/index.ts`), `export * from './inner.ts'\n`)
+  assert.equal(files.get(`${base}/core/shared/inner.ts`), `import { model } from '../../model.ts'\nexport const inner = 1\n`)
+  assert.equal(files.get(`${base}/main.ts`), `import { inner } from './core/shared'\nimport { inner as other } from './core/shared/inner.ts'\n`)
+})
+
+test('TS7 file rename computes offsets from unsaved editors and batches several files', async (t) => {
+  const { base, files, session } = await setup(t)
+  files.set(`${base}/one.ts`, `export const one = 1\n`)
+  files.set(`${base}/two.ts`, `import { one } from './one.ts'\nexport const two = one\n`)
+  files.set(`${base}/user.ts`, `import { one } from './one.ts'\n`)
+  const user = { text: `// unsaved ü\nimport { two } from './two.ts'\nimport { one } from './one.ts'\n`, uri: `${base}/user.ts` }
+  const renames = [renameFile(base, 'one.ts', 'group/one.ts'), renameFile(base, 'two.ts', 'group/two.ts')]
+  const edits = session.fileRenameEdits(renames, [user])
+  assert.deepEqual(
+    edits.map((edit) => edit.uri),
+    [user.uri],
+  )
+  const editor = new Map([[user.uri, user.text]])
+  applyRename(editor, [], edits)
+  assert.equal(editor.get(user.uri), `// unsaved ü\nimport { two } from './group/two.ts'\nimport { one } from './group/one.ts'\n`)
+  // The unsaved text must not leak into later requests.
+  assert.equal(files.get(user.uri), `import { one } from './one.ts'\n`)
+})
+
+test('TS7 file rename handles index files, output extensions and files without a project', async (t) => {
+  const { base, files, session } = await setup(t)
+  files.set(`${base}/lib/index.ts`, `export const lib = 1\n`)
+  files.set(`${base}/main.ts`, `import { lib } from './lib'\nimport { lib as other } from "./lib/index.js"\n`)
+  const renames = [renameFile(base, 'lib/index.ts', 'lib/entry.ts')]
+  applyRename(files, renames, session.fileRenameEdits(renames, []))
+  assert.equal(files.get(`${base}/main.ts`), `import { lib } from './lib/entry'\nimport { lib as other } from "./lib/entry.js"\n`)
+  files.delete(`${base}/tsconfig.json`)
+  session.handleFileChanges({ deleted: [`${base}/tsconfig.json`] })
+  const move = [renameFile(base, 'main.ts', 'app/main.ts')]
+  applyRename(files, move, session.fileRenameEdits(move, []))
+  assert.equal(files.get(`${base}/app/main.ts`), `import { lib } from '../lib/entry'\nimport { lib as other } from "../lib/entry.js"\n`)
+})
+
+test('TS7 file rename ignores files that are not sources', async (t) => {
+  const { base, files, session } = await setup(t)
+  files.set(`${base}/docs/readme.md`, `# readme`)
+  assert.deepEqual(session.fileRenameEdits([renameFile(base, 'docs/readme.md', 'readme.md')], []), [])
+  assert.deepEqual(session.fileRenameEdits([renameFile(base, 'docs', 'documentation', true)], []), [])
+})
+
+test('TS7 moved open documents stop resolving at their old location', async (t) => {
+  const { base, files, session } = await setup(t)
+  const importer = { text: `import { added } from './folder/added.ts'\nadded\n`, uri: `${base}/importer.ts` }
+  const oldUser = { text: `import { added } from './added.ts'\nadded\n`, uri: `${base}/old.ts` }
+  const text = 'export const added = 1\n// unsaved\n'
+  files.set(`${base}/added.ts`, 'export const added = 1\n')
+  files.set(importer.uri, importer.text)
+  files.set(oldUser.uri, oldUser.text)
+  const missing = (document, openUris) => session.diagnostics(document, openUris).filter((item) => item.code === 2307).length
+  session.diagnostics({ text, uri: `${base}/added.ts` }, [`${base}/added.ts`])
+  assert.equal(missing(importer, [importer.uri, `${base}/added.ts`]), 1)
+  assert.equal(missing(oldUser, [oldUser.uri, `${base}/added.ts`]), 0)
+  files.delete(`${base}/added.ts`)
+  files.set(`${base}/folder/added.ts`, 'export const added = 1\n')
+  const openUris = [importer.uri, oldUser.uri, `${base}/folder/added.ts`]
+  assert.equal(missing(oldUser, openUris), 0, 'the unsaved override hides the move until it is reported')
+  session.handleFileChanges({ renamed: [[`${base}/added.ts`, `${base}/folder/added.ts`]] })
+  assert.equal(missing(oldUser, openUris), 1)
+  assert.equal(missing(importer, openUris), 0)
+})
+
+test('TS7 file rename finds importers through a referenced project', async (t) => {
+  const { base, files, session } = await setup(t)
+  files.set(`${base}/tsconfig.json`, '{"files":[],"references":[{"path":"./tsconfig.app.json"}]}')
+  files.set(
+    `${base}/tsconfig.app.json`,
+    '{"compilerOptions":{"composite":true,"module":"esnext","moduleResolution":"bundler","types":[]},"include":["src"]}',
+  )
+  files.set(`${base}/src/a.ts`, 'export const a = 1\n')
+  files.set(`${base}/src/main.ts`, `import { a } from './a'\n`)
+  const renames = [renameFile(base, 'src/a.ts', 'src/lib/a.ts')]
+  applyRename(files, renames, session.fileRenameEdits(renames, []))
+  assert.equal(files.get(`${base}/src/main.ts`), `import { a } from './lib/a'\n`)
+})
+
+test('TS7 reused snapshots observe renames that the watcher did not report yet', async (t) => {
+  const { base, document, files, session, state } = await trackedSetup(t)
+  const main = document('import { model } from "./model.ts";\nexport const value = model;\n')
+  const codes = (doc, openUris) => session.diagnostics(doc, openUris).map((item) => item.code)
+  files.set(main.uri, main.text)
+  assert.deepEqual(codes(main, [main.uri]), [])
+  for (const [oldName, newName] of [
+    ['model.ts', 'data.ts'],
+    ['data.ts', 'lib/data.ts'],
+  ]) {
+    const renames = [renameFile(base, oldName, newName)]
+    const current = document(files.get(main.uri))
+    applyRename(files, renames, session.fileRenameEdits(renames, [current]))
+    session.handleFileChanges({ renamed: renames.map(({ newUri, oldUri }) => [oldUri, newUri]) })
+    // The previous import is broken, the updated one resolves.
+    assert.deepEqual(codes(current, [main.uri]), [2307])
+    assert.deepEqual(codes(document(files.get(main.uri)), [main.uri]), [])
+  }
+  assert.match(files.get(main.uri), /from ".\/lib\/data.ts"/)
+  assert.deepEqual(state.changes, [])
+})
+
+test('TS7 saved documents need no new diagnostics and are read from the disk after closing', async (t) => {
+  const { base, files, session } = await setup(t)
+  const main = { text: `import { value } from './value.ts'\nvalue\n`, uri: `${base}/main.ts` }
+  const value = { text: 'export const old = 1\n', uri: `${base}/value.ts` }
+  files.set(main.uri, main.text)
+  files.set(value.uri, '')
+  session.diagnostics(value, [main.uri, value.uri])
+  const missingExports = (openUris) => session.diagnostics(main, openUris).filter((item) => item.code === 2305).length
+  assert.equal(missingExports([main.uri, value.uri]), 1)
+  // Saved and closed before the latest text was analyzed.
+  files.set(value.uri, 'export const value = 1\n')
+  assert.equal(session.handleFileChanges({ changed: [value.uri] }), false)
+  assert.equal(missingExports([main.uri]), 0)
+  files.set(`${base}/created.ts`, 'export {}\n')
+  assert.equal(session.handleFileChanges({ changed: [main.uri, `${base}/created.ts`] }), true)
+  assert.equal(session.handleFileChanges({ deleted: [`${base}/created.ts`] }), true)
+})

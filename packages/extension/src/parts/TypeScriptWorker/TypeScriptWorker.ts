@@ -25,6 +25,15 @@ export const getInstance = async () => {
   return rpc
 }
 
+// Notifications are only relevant for a worker that already holds state.
+export const getRunningInstance = async () => {
+  try {
+    return await state.rpcPromise
+  } catch {
+    return undefined
+  }
+}
+
 export const dispose = async (): Promise<void> => {
   if (!state.rpcPromise) return
   const pending = state.rpcPromise
