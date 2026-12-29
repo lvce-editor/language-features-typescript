@@ -401,6 +401,49 @@ test('TS7 auto-import completion omits the import when completionAutoImport is d
   assert.deepEqual(resolve(true).additionalEdits, [{ endOffset: 0, inserted: 'import { model } from "./model.js";\n\n', startOffset: 0 }])
 })
 
+test('TS7 auto-import adds a sibling-folder import with the .ts specifier style of its file', async (t) => {
+  const { base, document, files, session } = await setup(t, 'file:///workspace')
+  files.set(
+    `${base}/tsconfig.json`,
+    JSON.stringify({
+      compilerOptions: { strict: true, types: [], module: 'nodenext', moduleResolution: 'nodenext', allowImportingTsExtensions: true, noEmit: true },
+      include: ['src'],
+    }),
+  )
+  files.set(`${base}/package.json`, '{"type":"module"}')
+  files.set(`${base}/src/CommandMap/CommandMap.ts`, 'export const commandMap = {}')
+  files.set(`${base}/src/ExtensionSearchViewStates/ExtensionSearchViewStates.ts`, 'export const registerCommands = () => {}')
+  files.set(
+    `${base}/src/InitializeRendererWorker/InitializeRendererWorker.ts`,
+    'export const initializeRendererWorker = async (): Promise<void> => {}',
+  )
+  const text = [
+    "import { registerCommands } from '../ExtensionSearchViewStates/ExtensionSearchViewStates.ts'",
+    "import * as CommandMap from '../CommandMap/CommandMap.ts'",
+    '',
+    'export const listen = async (): Promise<void> => {',
+    '  initializeRend',
+    '}',
+    '',
+  ].join('\n')
+  const doc = document(text, 'src/extension-search-view/Listen.ts')
+  files.set(doc.uri, text)
+  const offset = text.indexOf('initializeRend') + 'initializeRend'.length
+  const item = session.completion(doc, offset, [doc.uri]).find((item) => item.label === 'initializeRendererWorker')
+  assert(item)
+  const resolved = session.feature(doc, [doc.uri], (features) => features.resolveCompletion(offset, 'initializeRendererWorker', item, true), true)
+  assert.equal(resolved.snippet, 'initializeRendererWorker()')
+  // The import goes after the existing imports, before the blank line that separates them from the declaration.
+  const importOffset = text.indexOf('\n\nexport const listen') + 1
+  assert.deepEqual(resolved.additionalEdits, [
+    {
+      endOffset: importOffset,
+      inserted: "import { initializeRendererWorker } from '../InitializeRendererWorker/InitializeRendererWorker.ts';\n",
+      startOffset: importOffset,
+    },
+  ])
+})
+
 test('TS7 auto-import fixture offers its unreferenced exported function', async (t) => {
   const { base, document, files, session } = await setup(t, 'memfs:///fixture')
   files.clear()
