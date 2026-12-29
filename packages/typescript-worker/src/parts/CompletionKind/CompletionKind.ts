@@ -1,9 +1,16 @@
+export const Class = 9
+export const Constant = 14
+export const Enum = 12
+export const EnumMember = 13
 export const Field = 8
 export const File = 7
 export const Folder = 6
 export const Function = 3
+export const Interface = 10
 export const Keyword = 5
+export const Module = 11
 export const Property = 1
+export const Struct = 15
 export const Value = 2
 export const Variable = 4
 export const Unknown = 0
